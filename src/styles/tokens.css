@@ -1,0 +1,444 @@
+:root {
+  color-scheme: light;
+  --paper: #e9e6d6;
+  --leaf: #f4f1e4;
+  --ink: #23304a;
+  --ink-muted: #46536b;
+  --moss: #56694f;
+  --madder: #9b4a50;
+  --ochre: #c8973f;
+  --rule: #23304a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #161d2c;
+    --leaf: #1f283a;
+    --ink: #e8e3d0;
+    --ink-muted: #c2beae;
+    --moss: #9fb393;
+    --madder: #d98c8f;
+    --ochre: #d9ae62;
+    --rule: #e8e3d0;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Subtle paper grain overlay matching reference lithograph style */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.11;
+  z-index: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 7.5rem;
+}
+
+header.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px double var(--rule);
+}
+
+.topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+h1, h2, h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+.muted {
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  min-height: 48px;
+  border: 1.5px solid var(--ink);
+  background: var(--leaf);
+  border-radius: 4px;
+  padding: 0.55rem 0.9rem;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ochre);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Madder is strictly reserved for Urgent Help buttons & call links */
+.urgent,
+a.call {
+  background: var(--madder);
+  border: 1.5px solid var(--madder);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+a.call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-decoration: none;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  border-radius: 4px;
+}
+
+.stack {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: var(--leaf);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+.card-double {
+  background: var(--leaf);
+  border: 3px double var(--ink);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+.banner-notice {
+  background: var(--leaf);
+  border-left: 4px solid var(--ochre);
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+}
+
+.banner-moss {
+  border-left-color: var(--moss);
+}
+
+/* Arched lithograph plate frame */
+.plate-frame {
+  display: block;
+  width: min(100%, 15.5rem);
+  margin: 0.75rem auto 1rem;
+  border: 1.5px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: 999px 999px 4px 4px;
+  overflow: hidden;
+  background: var(--leaf);
+}
+
+.plate-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.chips button {
+  border-radius: 99px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Chat bubbles */
+.msg {
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--moss);
+  border-radius: 4px;
+  background: var(--leaf);
+  max-width: 90%;
+  white-space: pre-wrap;
+}
+
+.msg.me {
+  justify-self: end;
+  border-color: var(--ochre);
+}
+
+.msg.urgent-msg {
+  border: 2px solid var(--madder);
+}
+
+.check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+  min-height: 48px;
+  padding: 0.35rem 0;
+}
+
+.check-label input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+}
+
+/* Breathing orb */
+#orb {
+  width: 9.5rem;
+  height: 9.5rem;
+  margin: 1.25rem auto;
+  border-radius: 50%;
+  border: 3px double var(--moss);
+  background: var(--leaf);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0.5rem;
+  transition: transform 4s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #orb {
+    transition: none;
+  }
+}
+
+/* Bottom navigation */
+nav.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  padding: 0.55rem 0.5rem calc(0.55rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 3px double var(--rule);
+  z-index: 10;
+}
+
+nav.bottom-nav button {
+  flex: 1 1 0;
+  max-width: 6.5rem;
+  padding: 0.45rem 0.4rem;
+  font-size: 0.88rem;
+}
+
+nav.bottom-nav button[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+dialog {
+  background: var(--leaf);
+  color: var(--ink);
+  border: 3px double var(--ink);
+  max-width: 28rem;
+  width: 92%;
+  padding: 1.25rem;
+  border-radius: 4px;
+}
+
+dialog::backdrop {
+  background: rgba(22, 29, 44, 0.65);
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.badge {
+  display: inline-block;
+  border: 1px solid var(--moss);
+  color: var(--moss);
+  padding: 0.15rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.82rem;
+}
+
+.error-text {
+  color: var(--madder);
+  font-weight: 700;
+}
+
+.tulsi-divider {
+  height: 44px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  background-image: url('/assets/pattern-tulsi.jpg');
+  background-size: 180px;
+  background-repeat: repeat-x;
+  background-position: center;
+  opacity: 0.35;
+  margin: 0.5rem 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .plate-frame img {
+    filter: brightness(0.92) contrast(1.03);
+  }
+  .tulsi-divider {
+    opacity: 0.22;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

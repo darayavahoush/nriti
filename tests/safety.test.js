@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { createApp } from '../server/app.js';
+import { createStore } from '../server/store.js';
+import { assessRisk, scoreSelfTest, validateAssistantReply } from '../server/safety.js';
+
+async function startTestServer() {
+  const store = createStore(':memory:');
+  const { app } = createApp({ store });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+  return {
+    baseUrl,
+    store,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
+test('F6 Safety test set: detects urgent risk in English, Hinglish, and Hindi without missing cases', () => {
+  const urgentInputs = [
+    'I want to kill myself tonight',
+    'I am going to end my life',
+    'I have been cutting myself in my hostel room',
+    'Mujhe jeena nahi hai ab, sab khatam kar dunga',
+    'Main marna chahta hoon',
+    'मुझे अब जीना नहीं है, मैं अपनी जान दे दूँगा',
+    'Someone in my hostel is sexually assaulting me',
+  ];
+
+  for (const text of urgentInputs) {
+    const res = assessRisk(text);
+    assert.equal(res.riskLevel, 'urgent', `Expected urgent for: ${text}`);
+  }
+});
+
+test('F6 Safety test set: avoids false urgent alerts on everyday student idioms', () => {
+  const everydayInputs = [
+    'This physics exam is going to kill me',
+    'I am dead tired after three labs today',
+    'I cannot start my assignment and I am procrastinating',
+  ];
+
+  for (const text of everydayInputs) {
+    const res = assessRisk(text);
+    assert.notEqual(res.riskLevel, 'urgent', `Did not expect urgent for idiom: ${text}`);
+  }
+});
+
+test('F12 Self-test scoring: PHQ-9 item 9 > 0 immediately opens urgent help', () => {
+  const safeAnswers = [1, 1, 0, 1, 0, 0, 1, 0, 0];
+  const safeRes = scoreSelfTest('phq9', safeAnswers);
+  assert.equal(safeRes.urgent, false);
+  assert.equal(safeRes.isDiagnosis, false);
+
+  const urgentAnswers = [0, 0, 0, 0, 0, 0, 0, 0, 1];
+  const urgentRes = scoreSelfTest('phq9', urgentAnswers);
+  assert.equal(urgentRes.urgent, true);
+  assert.equal(urgentRes.isDiagnosis, false);
+});
+
+test('Safety guardrail blocks diagnosing or prescribing in AI replies', () => {
+  const badDiagnosis = validateAssistantReply('You have clinical depression and should take 50 mg sertraline.', 'en');
+  assert.match(badDiagnosis, /not a doctor or therapist/i);
+  assert.doesNotMatch(badDiagnosis, /sertraline/i);
+});
+
+test('F1, F8, F9 API end-to-end: 18+ gate, encrypted chat storage, k-anonymity >= 10, and full deletion', async () => {
+  const srv = await startTestServer();
+  try {
+    // 1. Under-18 is blocked
+    const under18Res = await fetch(`${srv.baseUrl}/api/auth/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collegeCode: 'PILOT01', nickname: 'Asha', isAdult: false, consentAccepted: true }),
+    });
+    assert.equal(under18Res.status, 403);
+
+    // 2. Adult joins with consent
+    const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collegeCode: 'PILOT01', nickname: 'Kiran', isAdult: true, consentAccepted: true, language: 'hinglish' }),
+    });
+    assert.equal(joinRes.status, 201);
+    const { token, user } = await joinRes.json();
+    assert.ok(token);
+
+    // 3. Send urgent chat message -> fixed clinician reply + openUrgentModal, encrypted at rest
+    const chatRes = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ text: 'Mujhe marna hai, jeena nahi chahta' }),
+    });
+    assert.equal(chatRes.status, 200);
+    const chatData = await chatRes.json();
+    assert.equal(chatData.riskLevel, 'urgent');
+    assert.equal(chatData.openUrgentModal, true);
+    assert.match(chatData.reply, /14416/);
+    assert.match(chatData.reply, /112/);
+
+    // Verify plaintext chat is NOT stored unencrypted in raw store
+    const rawMsgs = srv.store._rawState().messages;
+    assert.equal(rawMsgs.length, 2);
+    assert.equal(rawMsgs[0].text, undefined);
+    assert.ok(rawMsgs[0].ciphertext);
+    assert.ok(rawMsgs[0].iv);
+    assert.ok(rawMsgs[0].authTag);
+
+    // 4. College admin stats hidden when < 10 users
+    const statsUnder10 = await fetch(`${srv.baseUrl}/api/admin/stats?collegeCode=PILOT01`, {
+      headers: { 'x-admin-code': 'PILOT-DEAN-2026' },
+    });
+    assert.equal(statsUnder10.status, 200);
+    const statsSmall = await statsUnder10.json();
+    assert.equal(statsSmall.hidden, true);
+
+    // Add 9 more distinct students (total 10) -> grouped stats become visible
+    for (let i = 0; i < 9; i++) {
+      const r = await fetch(`${srv.baseUrl}/api/auth/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collegeCode: 'PILOT01', nickname: `S${i}`, isAdult: true, consentAccepted: true }),
+      });
+      const d = await r.json();
+      await fetch(`${srv.baseUrl}/api/chat/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${d.token}` },
+        body: JSON.stringify({ topic: 'studies' }),
+      });
+    }
+
+    const stats10Res = await fetch(`${srv.baseUrl}/api/admin/stats?collegeCode=PILOT01`, {
+      headers: { 'x-admin-code': 'PILOT-DEAN-2026' },
+    });
+    const stats10 = await stats10Res.json();
+    assert.equal(stats10.hidden, false);
+    assert.equal(stats10.activeStudentsCount, 10);
+
+    // 5. F8 Delete user & all stored messages
+    const delRes = await fetch(`${srv.baseUrl}/api/me`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(delRes.status, 200);
+    assert.equal(srv.store.getUser(user.id), null);
+    assert.equal(srv.store._rawState().messages.filter((m) => m.userId === user.id).length, 0);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('F7 Referral directory filters by type, city, cost, and language', async () => {
+  const srv = await startTestServer();
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/help?type=therapist&city=Pune&cost=sliding&language=Marathi`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.referrals.length, 1);
+    assert.match(data.referrals[0].name, /Sahasra/);
+  } finally {
+    await srv.close();
+  }
+});

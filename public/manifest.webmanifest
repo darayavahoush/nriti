@@ -1,0 +1,19 @@
+{
+  "name": "Nriti Notes",
+  "short_name": "Nriti",
+  "description": "Private campus support and calm self-help notes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e9e6d6",
+  "theme_color": "#23304a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-neutral.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

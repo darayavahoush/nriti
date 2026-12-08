@@ -1,0 +1,68 @@
+const CACHE_NAME = 'nriti-offline-v1';
+
+const OFFLINE_ASSETS = [
+  '/',
+  '/manifest.webmanifest',
+  '/icons/icon-neutral.svg',
+  '/assets/plate-home.jpg',
+  '/assets/plate-breathe.jpg',
+  '/assets/plate-sleep.jpg',
+  '/assets/plate-loneliness.jpg',
+  '/assets/plate-exams.jpg',
+  '/assets/plate-help.jpg',
+  '/assets/pattern-tulsi.jpg',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(OFFLINE_ASSETS).catch(() => {})),
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
+    ),
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Cache-first for static assets & pages; network-first for /api/help & /api/content so offline fallback works
+  if (url.pathname.startsWith('/api/help') || url.pathname.startsWith('/api/content')) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+          return res;
+        })
+        .catch(() => caches.match(request)),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/')) return;
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached || caches.match('/'));
+      return cached || networkFetch;
+    }),
+  );
+});
