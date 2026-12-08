@@ -167,3 +167,34 @@ test('F7 Referral directory filters by type, city, cost, and language', async ()
     await srv.close();
   }
 });
+
+test('Conversational routing: "im still feeling down" never matches "sti" sexual-health guide', async () => {
+  const srv = await startTestServer();
+  try {
+    const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collegeCode: 'PILOT01', nickname: 'Ria', isAdult: true, consentAccepted: true }),
+    });
+    const { token } = await joinRes.json();
+
+    const r1 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ text: 'I am overwhelmed with studies and exams.', topic: 'studies' }),
+    });
+    const d1 = await r1.json();
+    assert.doesNotMatch(d1.reply, /From our reviewed guide/);
+
+    const r2 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'im still feeling down' }),
+    });
+    const d2 = await r2.json();
+    assert.doesNotMatch(d2.reply, /condom|STI|masturbation|sexual health/i);
+    assert.match(d2.reply, /heaviness|feeling down|counsellor/i);
+  } finally {
+    await srv.close();
+  }
+});

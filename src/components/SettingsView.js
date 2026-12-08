@@ -6,6 +6,7 @@ export function renderSettingsView({ state, onNavigate }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
+  const theme = state.theme || 'auto';
   const examOn = Boolean(state.user?.examSeasonMode);
 
   section.innerHTML = `
@@ -18,6 +19,15 @@ export function renderSettingsView({ state, onNavigate }) {
           <option value="en" ${lang === 'en' ? 'selected' : ''}>English</option>
           <option value="hinglish" ${lang === 'hinglish' ? 'selected' : ''}>Hinglish</option>
           <option value="hi" ${lang === 'hi' ? 'selected' : ''}>हिन्दी (Hindi)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="s-theme">Appearance</label>
+        <select id="s-theme">
+          <option value="auto" ${theme === 'auto' ? 'selected' : ''}>Match device</option>
+          <option value="light" ${theme === 'light' ? 'selected' : ''}>Warm paper (Light)</option>
+          <option value="dark" ${theme === 'dark' ? 'selected' : ''}>Evening ink (Dark)</option>
         </select>
       </div>
 
@@ -60,6 +70,10 @@ export function renderSettingsView({ state, onNavigate }) {
       language: newLang,
       user: state.user ? { ...state.user, language: newLang } : null,
     });
+  };
+
+  section.querySelector('#s-theme').onchange = (e) => {
+    setState({ theme: e.target.value });
   };
 
   section.querySelector('#s-exam').onchange = async (e) => {

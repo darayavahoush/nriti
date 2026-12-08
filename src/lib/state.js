@@ -5,6 +5,7 @@ const defaultState = {
   user: null,
   college: null,
   language: 'en',
+  theme: 'auto', // 'auto' | 'light' | 'dark'
   currentRoute: 'welcome',
   sessionId: null,
   messages: [], // Kept in memory/local session until deleted; never includes streaks
@@ -55,6 +56,7 @@ export function setState(patch) {
         user: state.user,
         college: state.college,
         language: state.language,
+        theme: state.theme,
         moodLogs: state.moodLogs,
         journalEntries: state.journalEntries,
         programmeProgress: state.programmeProgress,

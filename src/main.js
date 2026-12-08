@@ -22,8 +22,14 @@ function render() {
   const state = getState();
   const route = state.currentRoute || (state.token ? 'home' : 'welcome');
   const lang = state.language || 'en';
+  const theme = state.theme || 'auto';
 
   document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', theme);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
   ensureHelpDialog();
 
   root.replaceChildren();
@@ -34,6 +40,7 @@ function render() {
   main.append(
     renderHeader({
       language: lang,
+      theme,
       onOpenHelp: (msg) => openHelpDialog(msg),
     }),
   );

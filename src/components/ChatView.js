@@ -10,46 +10,65 @@ export function renderChatView({ state, onOpenHelp }) {
   const msgs = state.messages || [];
 
   section.innerHTML = `
-    <h2>${t(lang, 'talkTitle')}</h2>
-    <p class="muted" style="text-align:center">Nriti is an AI support tool, not a therapist or doctor.</p>
+    <div class="chat-header-strip">
+      <div>
+        <h2 style="text-align:left;margin:0">${t(lang, 'talkTitle')}</h2>
+        <span class="muted">Nriti is an AI support tool, not a therapist or doctor.</span>
+      </div>
+      ${
+        msgs.length > 0
+          ? `<button type="button" class="ghost" id="btn-delete-chat" style="min-height:48px;font-size:0.86rem">${t(lang, 'deleteChatBtn')}</button>`
+          : ''
+      }
+    </div>
+
     ${state.gentleWrapUp ? `<div class="banner-notice">${t(lang, 'wrapUpBanner')}</div>` : ''}
     ${state.dailyNudge ? `<div class="banner-notice banner-moss">${t(lang, 'dailyNudgeBanner')}</div>` : ''}
-    <div id="chat-log" class="stack" aria-live="polite"></div>
-    ${
-      state.offlineStep
-        ? `<div class="card-double stack">
-            <strong>One small offline step</strong>
-            <p style="margin:0">${state.offlineStep}</p>
-            <div class="row">
-              <button type="button" id="btn-offline-done">${t(lang, 'offlineStepDone')}</button>
-            </div>
-            <div class="stack" style="gap:0.4rem">
-              <span class="muted">${t(lang, 'feelingPrompt')}</span>
-              <div class="row">
-                <button type="button" data-feeling="better">${t(lang, 'feelingBetter')}</button>
-                <button type="button" data-feeling="same">${t(lang, 'feelingSame')}</button>
-                <button type="button" data-feeling="worse">${t(lang, 'feelingWorse')}</button>
-              </div>
-            </div>
-            <p id="wrap-feedback" class="muted" role="status"></p>
-          </div>`
-        : ''
-    }
-    <form id="chat-form" class="stack">
+
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+    <form id="chat-form" class="composer-card stack">
       <div class="row">
         <input id="chat-input" style="flex:1 1 14rem" aria-label="Your message" placeholder="${t(lang, 'talkPlaceholder')}" autocomplete="off" />
         ${isSpeechRecognitionSupported() ? `<button type="button" id="chat-mic">${t(lang, 'micBtn')}</button>` : ''}
       </div>
       <div class="row">
         <button type="submit" class="primary" style="flex:1">${t(lang, 'sendBtn')}</button>
-        <button type="button" id="chat-speak-last">${t(lang, 'readReplyBtn')}</button>
+        ${
+          msgs.some((m) => m.sender === 'assistant')
+            ? `<button type="button" class="ghost" id="chat-speak-last">${t(lang, 'readReplyBtn')}</button>`
+            : ''
+        }
       </div>
     </form>
 
+    ${
+      state.offlineStep
+        ? `<div class="card-double stack">
+            <div class="between">
+              <strong>One small offline step</strong>
+              <span class="badge">After chatting</span>
+            </div>
+            <p style="margin:0">${state.offlineStep}</p>
+            <div>
+              <button type="button" id="btn-offline-done">${t(lang, 'offlineStepDone')}</button>
+            </div>
+            <div class="stack" style="gap:0.45rem;padding-top:0.4rem;border-top:1px solid var(--hairline)">
+              <span class="muted">${t(lang, 'feelingPrompt')}</span>
+              <div class="chips" style="justify-content:flex-start">
+                <button type="button" data-feeling="better">${t(lang, 'feelingBetter')}</button>
+                <button type="button" data-feeling="same">${t(lang, 'feelingSame')}</button>
+                <button type="button" data-feeling="worse">${t(lang, 'feelingWorse')}</button>
+              </div>
+            </div>
+            <p id="wrap-feedback" class="muted" role="status" style="margin:0"></p>
+          </div>`
+        : ''
+    }
+
     <div class="row">
-      <button type="button" id="btn-bridge">${t(lang, 'bridgeNoteBtn')}</button>
-      <button type="button" id="btn-sayit">${t(lang, 'sayItBtn')}</button>
-      <button type="button" id="btn-delete-chat">${t(lang, 'deleteChatBtn')}</button>
+      <button type="button" class="ghost" id="btn-bridge">${t(lang, 'bridgeNoteBtn')}</button>
+      <button type="button" class="ghost" id="btn-sayit">${t(lang, 'sayItBtn')}</button>
     </div>
 
     <div id="bridge-box" class="card stack" hidden>
@@ -57,9 +76,9 @@ export function renderChatView({ state, onOpenHelp }) {
       <textarea id="bridge-text" aria-label="Bridge note text"></textarea>
       <div class="row">
         <button type="button" id="bridge-copy">Copy note</button>
-        <button type="button" id="bridge-close">Hide</button>
+        <button type="button" class="ghost" id="bridge-close">Hide</button>
       </div>
-      <p id="bridge-status" class="muted" role="status"></p>
+      <p id="bridge-status" class="muted" role="status" style="margin:0"></p>
     </div>
 
     <div id="sayit-box" class="card stack" hidden>
@@ -82,9 +101,9 @@ export function renderChatView({ state, onOpenHelp }) {
       <textarea id="sayit-out" aria-label="Drafted message" hidden></textarea>
       <div class="row">
         <button type="button" id="sayit-copy" hidden>Copy draft</button>
-        <button type="button" id="sayit-close">Hide</button>
+        <button type="button" class="ghost" id="sayit-close">Hide</button>
       </div>
-      <p id="sayit-status" class="muted" role="status"></p>
+      <p id="sayit-status" class="muted" role="status" style="margin:0"></p>
     </div>
   `;
 
@@ -101,9 +120,7 @@ export function renderChatView({ state, onOpenHelp }) {
       bubble.textContent = m.text;
       if (m.citedArticles && m.citedArticles.length > 0) {
         const cite = document.createElement('div');
-        cite.className = 'muted';
-        cite.style.marginTop = '0.45rem';
-        cite.style.fontSize = '0.82rem';
+        cite.className = 'msg-cite';
         cite.textContent = `Reviewed source: ${m.citedArticles[0].title} (${m.citedArticles[0].reviewerName}, ${m.citedArticles[0].reviewedAt})`;
         bubble.append(cite);
       }
@@ -182,13 +199,14 @@ export function renderChatView({ state, onOpenHelp }) {
     };
   }
 
-  // Phone built-in voice playback
-  section.querySelector('#chat-speak-last').onclick = () => {
-    const lastAssistant = [...msgs].reverse().find((m) => m.sender === 'assistant');
-    if (lastAssistant) speakReply(lastAssistant.text, lang);
-  };
+  const speakBtn = section.querySelector('#chat-speak-last');
+  if (speakBtn) {
+    speakBtn.onclick = () => {
+      const lastAssistant = [...msgs].reverse().find((m) => m.sender === 'assistant');
+      if (lastAssistant) speakReply(lastAssistant.text, lang);
+    };
+  }
 
-  // Wrap-up feeling & offline step tracking (never logs minutes!)
   const offlineBtn = section.querySelector('#btn-offline-done');
   if (offlineBtn) {
     offlineBtn.onclick = async () => {
@@ -209,21 +227,22 @@ export function renderChatView({ state, onOpenHelp }) {
     };
   });
 
-  // Delete chat
-  section.querySelector('#btn-delete-chat').onclick = async () => {
-    if (state.sessionId) {
-      await api.deleteChat(state.sessionId).catch(() => {});
-    }
-    setState({
-      sessionId: null,
-      messages: [],
-      offlineStep: null,
-      suggestBridgeNote: false,
-      gentleWrapUp: false,
-    });
-  };
+  const delBtn = section.querySelector('#btn-delete-chat');
+  if (delBtn) {
+    delBtn.onclick = async () => {
+      if (state.sessionId) {
+        await api.deleteChat(state.sessionId).catch(() => {});
+      }
+      setState({
+        sessionId: null,
+        messages: [],
+        offlineStep: null,
+        suggestBridgeNote: false,
+        gentleWrapUp: false,
+      });
+    };
+  }
 
-  // Bridge note
   const bridgeBox = section.querySelector('#bridge-box');
   section.querySelector('#btn-bridge').onclick = async () => {
     bridgeBox.hidden = false;
@@ -243,7 +262,6 @@ export function renderChatView({ state, onOpenHelp }) {
     section.querySelector('#bridge-status').textContent = 'Copied to clipboard.';
   };
 
-  // Say it for me
   const sayBox = section.querySelector('#sayit-box');
   section.querySelector('#btn-sayit').onclick = () => {
     sayBox.hidden = false;
@@ -270,7 +288,6 @@ export function renderChatView({ state, onOpenHelp }) {
     section.querySelector('#sayit-status').textContent = 'Draft copied. You choose if and when to send it.';
   };
 
-  // Auto-suggest Bridge Note visually when ongoing distress is detected
   if (state.suggestBridgeNote) {
     const notice = document.createElement('div');
     notice.className = 'banner-notice banner-moss';

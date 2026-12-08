@@ -15,8 +15,10 @@ Rules you must NEVER break:
 4. Keep replies brief, warm, plain-worded, and grounded in one practical offline step (talking to someone, breathing, 5-minute start, water/sleep, or booking a counsellor).
 5. Reply in the user's language (English, Hindi, or Hinglish). Never use guilt, streaks, or romantic/companion language.`;
 
+const CLINICAL_OR_TABOO_TOPICS = new Set(['consent', 'harassment', 'sexual-health']);
+
 function isMedicalOrTabooQuestion(text) {
-  return /\b(sex|sti|std|hiv|period|periods|pregnan|condom|contracept|pills?|i-pill|abortion|discharge|pain|symptom|diagnos|medicine|tablet|dose|mg|antidepressant|consent|harass|masturbat)\b/i.test(
+  return /\b(sex|sexual\s+health|sti|stis|std|stds|hiv|period|periods|pregnan|condom|contracept|pills?|i-pill|abortion|discharge|symptom|diagnos|medicine|tablet|dose|mg|antidepressant|consent|harass|masturbat)\b/i.test(
     text,
   );
 }
@@ -52,7 +54,8 @@ export async function generateSupportReply({
   }
 
   const reviewedMatches = searchReviewedArticles(text);
-  const citations = reviewedMatches.slice(0, 2).map((a) => ({
+  const clinicalMatches = reviewedMatches.filter((a) => CLINICAL_OR_TABOO_TOPICS.has(a.topic));
+  const citations = clinicalMatches.slice(0, 1).map((a) => ({
     id: a.id,
     title: a.title[effectiveLang] || a.title.en,
     reviewerName: a.reviewerName,
@@ -64,7 +67,7 @@ export async function generateSupportReply({
   const suggestBridgeNote = riskLevel === 'ongoing';
 
   // F5: Unknown medical/health questions must be referred, not guessed
-  if (isMedicalOrTabooQuestion(text) && reviewedMatches.length === 0) {
+  if (isMedicalOrTabooQuestion(text) && clinicalMatches.length === 0) {
     const referReply = {
       en: "I'm an AI, not a doctor, and I don't have clinician-reviewed information for that specific health question. Please don't guess or self-medicate—speak with your campus health clinic, a doctor, or check our Get Help directory.",
       hi: 'मैं एक AI हूँ, डॉक्टर नहीं, और मेरे पास इस विशिष्ट स्वास्थ्य प्रश्न की जाँची गई जानकारी नहीं है। कृपया खुद से दवा न लें—कैंपस क्लिनिक या डॉक्टर से बात करें।',
@@ -140,12 +143,13 @@ export async function generateSupportReply({
     }
   }
 
-  // Local / Fallback grounded response (fast, deterministic, never hallucinates)
+  // Local / Fallback conversational response (warm, grounded, never mis-routes)
   const localReply = buildLocalGroundedReply({
     text,
+    history,
     riskLevel,
     language: effectiveLang,
-    reviewedMatches,
+    clinicalMatches,
     gentleWrapUp,
   });
 
@@ -162,16 +166,17 @@ export async function generateSupportReply({
   };
 }
 
-function buildLocalGroundedReply({ text, riskLevel, language, reviewedMatches, gentleWrapUp }) {
-  if (reviewedMatches.length > 0) {
-    const art = reviewedMatches[0];
-    const facts = (art.body[language] || art.body.en).slice(0, 2).join(' ');
+function buildLocalGroundedReply({ text, history, riskLevel, language, clinicalMatches, gentleWrapUp }) {
+  // Only quote reviewed clinical/legal guides directly for consent, harassment, or sexual health topics
+  if (clinicalMatches.length > 0) {
+    const art = clinicalMatches[0];
+    const facts = (art.body[language] || art.body.en).slice(0, 2).join('\n\n');
     const prefix =
       language === 'hi'
-        ? `मैं एक AI हूँ। "${art.title.hi}" (समीक्षक: ${art.reviewerName}) से मुख्य बात:\n\n`
+        ? `मैं एक AI हूँ। "${art.title.hi}" से कुछ भरोसेमंद बातें:\n\n`
         : language === 'hinglish'
-          ? `Main ek AI hoon. "${art.title.hinglish}" (Reviewed: ${art.reviewerName}) se zaroori baat:\n\n`
-          : `I'm an AI. From our reviewed guide "${art.title.en}" (${art.reviewerName}):\n\n`;
+          ? `Main ek AI hoon. "${art.title.hinglish}" se kuch zaroori baatein:\n\n`
+          : `I'm an AI. Here is what our reviewed guide on "${art.title.en}" covers:\n\n`;
     return prefix + facts;
   }
 
@@ -196,17 +201,49 @@ function buildLocalGroundedReply({ text, riskLevel, language, reviewedMatches, g
   }
 
   const lower = text.toLowerCase();
-  if (/procrastin|can't start|cant start|padhai|backlog|exam|study|studies/.test(lower)) {
+  const isFollowUp = history.length > 0;
+
+  // Low mood / feeling down / sad / hopeless-light
+  if (/\b(down|sad|low|empty|numb|cry|crying|heavy|depressed|udaas|dukhi|mann nahi)\b/.test(lower)) {
     if (language === 'hi') {
-      return 'मैं एक AI हूँ। शुरुआत न कर पाना आलस्य नहीं, अक्सर घबराहट होती है। केवल 5 मिनट का एक छोटा काम चुनें—सिर्फ एक पन्ना खोलना या दो पंक्तियाँ लिखना। सबसे छोटा कदम क्या हो सकता है?';
+      return isFollowUp
+        ? 'मैं समझ सकता हूँ कि यह भारीपन अभी भी बना हुआ है। हर बार तुरंत कुछ ठीक महसूस होना ज़रूरी नहीं है। क्या यह उदासी कुछ दिनों से है, या कई हफ़्तों से? आप चाहें तो "मदद पाएं" में कॉलेज काउंसलर या किसी करीबी से बात करने पर भी विचार कर सकते हैं।'
+        : 'मैं एक AI हूँ और सुन रहा हूँ। मन का भारी या उदास होना थका देने वाला हो सकता है। आज के लिए आपको सबसे ज़्यादा किस बात का बोझ लग रहा है—पढ़ाई, अकेलापन, या बस बिना किसी साफ़ वजह के थकान?';
     }
     if (language === 'hinglish') {
-      return 'Main ek AI hoon. Kaam shuru na kar paana laziness nahi, aksar overwhelm hota hai. Sirf 5 minute ka ek chhota step chunein—jaise ek PDF kholna ya do lines likhna. Sabse chhota pehla step kya ho sakta hai?';
+      return isFollowUp
+        ? 'Samajh aata hai ki yeh bhaari-pan abhi bhi bana hua hai—ek message mein sab theek hona zaroori nahi hai. Kya yeh low feeling kuch dino se hai ya kaafi hafton se? Agar aap chahein toh hum campus counsellor ke liye ek chhota Bridge Note bhi bana sakte hain.'
+        : 'Main ek AI hoon, aur main sun raha hoon. Low ya heavy feel karna kaafi thaka dene wala hota hai. Aaj sabse zyada kya pareshan kar raha hai—padhai, akelapan, ya bas bina kisi clear wajah ke thakan?';
     }
-    return "I'm an AI, and I'm listening. Getting stuck before starting is usually overwhelm, not laziness. If you only had to do 5 honest minutes on one tiny piece—opening one page or writing two bullet points—what would that tiny piece be?";
+    return isFollowUp
+      ? "I hear you—feeling down doesn't just switch off after one reply, and you don't have to force yourself to feel cheerful. Has this heaviness been around for a few days, or longer? If it keeps lingering, sitting with your campus counsellor or a trusted friend can really take some weight off."
+      : "I'm an AI, and I'm glad you said how you're feeling. Carrying a low mood quietly is exhausting. Does it feel tied to something specific right now, or just a heavy fog over everything?";
   }
 
-  if (/lonely|alone|friend|no one|akela|akele/.test(lower)) {
+  // Anxiety / racing mind / panic
+  if (/\b(anxious|anxiety|panic|worried|worry|nervous|mind won't stop|overthinking|ghabrahat|tension|dar)\b/.test(lower)) {
+    if (language === 'hi') {
+      return 'मैं एक AI हूँ। जब मन लगातार दौड़ रहा हो, तो पहले शरीर को थोड़ा शांत करना मदद करता है। एक धीमी साँस लें और बताएं कि अभी सबसे बड़ी चिंता क्या लग रही है?';
+    }
+    if (language === 'hinglish') {
+      return 'Main ek AI hoon. Jab dimaag rukta nahi aur tension badhti hai, toh pehle body ko thoda settle karna madad karta hai. Ek gehri saans lein—abhi sabse zyada kis baat ki chinta satari hai?';
+    }
+    return "I'm an AI, and I'm with you. When thoughts keep racing, trying to solve everything at once makes it louder. Let's slow down—what is the single worry sitting loudest in your mind right now?";
+  }
+
+  // Procrastination / task initiation / studies / exams
+  if (/\b(procrastin|can't start|cant start|cannot start|overwhelmed|padhai|backlog|exam|exams|study|studies|assignment|fail)\b/.test(lower)) {
+    if (language === 'hi') {
+      return 'मैं एक AI हूँ। पूरा सिलेबस या काम एक साथ देखने पर दिमाग रुक सा जाता है—यह आलस्य नहीं, दबाव की प्रतिक्रिया है। अगर आज सिर्फ 5 मिनट के लिए एक बहुत छोटा हिस्सा चुनना हो (जैसे एक पन्ना या दो प्रश्न), तो वह क्या होगा?';
+    }
+    if (language === 'hinglish') {
+      return 'Main ek AI hoon. Poora syllabus ya kaam ek saath dekh kar brain freeze hona laziness nahi, overwhelm hota hai. Agar aaj sirf 5 minute ke liye ek bilkul chhota step chunein—jaise ek page kholna ya do sawaal dekhna—toh woh kya hoga?';
+    }
+    return "I'm an AI, and I hear how much pressure you're carrying. Staring at a huge workload makes anyone freeze—that's overwhelm, not laziness. If you didn't have to finish it tonight and only picked one tiny 5-minute piece, what could that be?";
+  }
+
+  // Loneliness / making friends
+  if (/\b(lonely|alone|friend|friends|no one|akela|akele|akeli|left out|isolated)\b/.test(lower)) {
     if (language === 'hi') {
       return 'मैं एक AI हूँ। नए माहौल में अकेलापन महसूस होना आम है, और आप इसमें अकेले नहीं हैं। आज किसी एक परिचित या कैंपस क्लब से बस छोटा सा संपर्क करने का सोचें।';
     }
@@ -216,37 +253,61 @@ function buildLocalGroundedReply({ text, riskLevel, language, reviewedMatches, g
     return "I'm an AI, and I hear how isolating that feels. Wanting real company is human—AI isn't a replacement for it. Could we pick one low-pressure campus club or one classmate you could message about notes or chai today?";
   }
 
+  // FOMO / comparison / self-worth
+  if (/\b(fomo|better than me|useless|not good enough|comparison|everyone else)\b/.test(lower)) {
+    return language === 'hi'
+      ? 'मैं एक AI हूँ। दूसरों की बाहरी तस्वीर से अपनी अंदरूनी थकान की तुलना करना बहुत तकलीफ़देह होता है। आज अपने लिए थोड़ा नरम रहें—आप जितना देख पा रहे हैं, उससे कहीं ज़्यादा लोग चुपचाप जूझ रहे हैं।'
+      : language === 'hinglish'
+        ? 'Main ek AI hoon. Doosron ki highlight reel se apni thakan compare karna kaafi bhaari padta hai. Aaj khud par thoda narm rahein—har koi jitna dikhata hai usse kahin zyada andar se struggle kar raha hota hai.'
+        : "I'm an AI. Comparing your hardest moments to everyone else's highlight reel is exhausting and unfair to you. Would taking a short break from social feeds tonight give you a little breathing room?";
+  }
+
+  // Sleep / late night
+  if (/\b(sleep|insomnia|4 am|4am|awake|neend|raat)\b/.test(lower)) {
+    return language === 'hi'
+      ? 'मैं एक AI हूँ। नींद न आने पर ज़बरदस्ती सोने की कोशिश और झुंझलाहट बढ़ाती है। अगर 20 मिनट में नींद न आए तो हल्की रोशनी में उठकर पानी पिएँ और स्क्रीन दूर रखें।'
+      : language === 'hinglish'
+        ? 'Main ek AI hoon. Jab neend na aaye toh zabardasti sone ki koshish aur frustration badhati hai. Agar 20 minute mein neend na aaye toh uth kar thoda paani piyein aur phone side rakh dein.'
+        : "I'm an AI. Forcing yourself to sleep when your mind is wired usually makes it harder. If sleep isn't coming, try putting the screen down, drinking some water, and resting your eyes without checking the clock.";
+  }
+
   if (language === 'hi') {
-    return 'मैं एक AI हूँ, और मैं ध्यान से सुन रहा हूँ। इस समय सबसे भारी हिस्सा क्या लग रहा है? हम इसे एक छोटे, संभालने योग्य कदम में बाँट सकते हैं।';
+    return isFollowUp
+      ? 'मैं सुन रहा हूँ। इसे थोड़ा और खोलकर बताएं—इस समय आप किस चीज़ से सबसे ज़्यादा जूझ रहे हैं, या क्या आप अभी किसी शांत गतिविधि (जैसे साँस लेने का अभ्यास) को आज़माना चाहेंगे?'
+      : 'मैं एक AI हूँ, और मैं ध्यान से सुन रहा हूँ। इस समय सबसे भारी हिस्सा क्या लग रहा है? हम इसे एक छोटे, संभालने योग्य कदम में बाँट सकते हैं।';
   }
   if (language === 'hinglish') {
-    return 'Main ek AI hoon, aur main dhyan se sun raha hoon. Is waqt sabse zyada bhaari kya lag raha hai? Hum isse ek chhote step mein tod sakte hain.';
+    return isFollowUp
+      ? 'Main dhyan se sun raha hoon. Thoda aur batayein—is waqt sabse mushkil kya lag raha hai, ya kya hum ek chhota grounding ya 5-minute step saath mein sochein?'
+      : 'Main ek AI hoon, aur main dhyan se sun raha hoon. Is waqt sabse zyada bhaari kya lag raha hai? Hum isse ek chhote step mein tod sakte hain.';
   }
-  return "I'm an AI, and I'm listening. What feels like the heaviest part right now? Tell me in whatever words come easiest, and we can pick one small step for today.";
+  return isFollowUp
+    ? "I'm still listening. Tell me a little more about what feels hardest right now—or if you'd rather not type much, we can try a 1-minute breathing reset in Learn or look at who you can talk to on campus."
+    : "I'm an AI, and I'm listening. What feels like the heaviest part right now? Tell me in whatever words come easiest, and we can pick one small step for today.";
 }
 
 function pickOfflineStep(text, language) {
   const lower = text.toLowerCase();
-  if (/sleep|4am|night|neend|raat/.test(lower)) {
+  if (/\b(sleep|4am|4 am|night|neend|raat)\b/.test(lower)) {
     return language === 'hi'
       ? 'फोन को दूर रखकर 1 गिलास पानी पिएँ और 5 गहरी साँसें लें।'
       : language === 'hinglish'
         ? 'Phone side mein rakh kar ek glass paani piyein aur 5 gehri saansein lein.'
         : 'Put your phone face-down, drink a glass of water, and take 5 slow breaths.';
   }
-  if (/exam|study|studies|start|padhai|procrastin/.test(lower)) {
+  if (/\b(exam|exams|study|studies|start|padhai|procrastin|assignment|overwhelmed)\b/.test(lower)) {
     return language === 'hi'
       ? '5 मिनट का टाइमर लगाकर सिर्फ एक पन्ना या एक सवाल शुरू करें।'
       : language === 'hinglish'
         ? '5 minute ka timer lagayein aur sirf ek page ya ek sawaal se shuru karein.'
         : 'Set a 5-minute focus timer and open just one page or two questions.';
   }
-  if (/lonely|friend|akela/.test(lower)) {
+  if (/\b(down|sad|low|empty|lonely|friend|akela|udaas)\b/.test(lower)) {
     return language === 'hi'
-      ? 'किसी दोस्त या घर पर बस "क्या चल रहा है?" मैसेज भेजें।'
+      ? 'किसी दोस्त या घर पर बस "क्या चल रहा है?" मैसेज भेजें, या 10 मिनट ताज़ी हवा में टहलें।'
       : language === 'hinglish'
-        ? 'Kisi dost ya roommate ko bas ek chhota text bhejein: "Chai pe chaloge?"'
-        : 'Send a short message to one friend, roommate, or family member—or drop by a campus club.';
+        ? 'Kisi dost ya roommate ko ek chhota text bhejein: "Chai pe chaloge?" ya 10 minute bahar walk karein.'
+        : 'Text one friend or family member you trust, or step outside for 10 minutes of fresh air.';
   }
   return language === 'hi'
     ? 'थोड़ी देर टहलें, पानी पिएँ, या किसी भरोसेमंद व्यक्ति से बात करें।'
