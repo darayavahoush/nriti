@@ -5,8 +5,9 @@ const defaultState = {
   user: null,
   college: null,
   language: 'en',
-  theme: 'auto', // 'auto' | 'light' | 'dark'
+  theme: 'light', // 'light' (Vintage Paper default) | 'dark' (Candlelight) | 'auto'
   currentRoute: 'welcome',
+  learnTab: 'toolkit',
   sessionId: null,
   messages: [], // Kept in memory/local session until deleted; never includes streaks
   isTyping: false,

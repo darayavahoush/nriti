@@ -55,7 +55,7 @@ function render() {
   } else if (!state.token || route === 'welcome') {
     view = renderWelcomeView({ state, onNavigate: navigate });
   } else if (route === 'chat') {
-    view = renderChatView({ state, onOpenHelp: (msg) => openHelpDialog(msg) });
+    view = renderChatView({ state, onNavigate: navigate, onOpenHelp: (msg) => openHelpDialog(msg) });
   } else if (route === 'settings') {
     view = renderSettingsView({ state, onNavigate: navigate });
   } else {

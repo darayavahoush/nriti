@@ -194,6 +194,24 @@ test('Conversational routing: "im still feeling down" never matches "sti" sexual
     const d2 = await r2.json();
     assert.doesNotMatch(d2.reply, /condom|STI|masturbation|sexual health/i);
     assert.match(d2.reply, /heaviness|feeling down|counsellor/i);
+
+    const r3 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'idk anyone, feels panicky rn' }),
+    });
+    const d3 = await r3.json();
+    assert.equal(d3.suggestedAction?.type, 'breathe');
+    assert.equal(d3.suggestedAction?.autoStart, true);
+
+    const r4 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: "let's do a breathing exercise" }),
+    });
+    const d4 = await r4.json();
+    assert.equal(d4.suggestedAction?.type, 'breathe');
+    assert.match(d4.reply, /breathing circle/i);
   } finally {
     await srv.close();
   }

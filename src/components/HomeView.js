@@ -30,6 +30,9 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
     </figure>
     <h1>${t(lang, 'homeGreeting', name)}</h1>
+    <div class="journal-flourish" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 19c3-8 8-12 14-14-1 7-5 12-14 14Z"/><path d="M6 19c-1-3-1-6 0-9"/></svg>
+    </div>
     <p class="muted" style="text-align:center">${t(lang, 'homeSub')}</p>
     ${
       examOn
@@ -75,7 +78,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       setState({
         isTyping: false,
         sessionId: res.sessionId,
-        messages: [...nextMsgs, { sender: 'assistant', text: res.reply, riskLevel: res.riskLevel, citedArticles: res.citedArticles }],
+        messages: [...nextMsgs, { sender: 'assistant', text: res.reply, riskLevel: res.riskLevel, citedArticles: res.citedArticles, suggestedAction: res.suggestedAction || null }],
         offlineStep: res.offlineStep || null,
         suggestBridgeNote: Boolean(res.suggestBridgeNote),
         gentleWrapUp: Boolean(res.gentleWrapUp),

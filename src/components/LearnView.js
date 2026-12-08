@@ -77,7 +77,7 @@ export function renderLearnView({ state, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
-  let activeTab = 'toolkit';
+  let activeTab = state.learnTab || 'toolkit';
   let activeTest = 'phq9';
   let breathTimer = null;
   let focusTimer = null;

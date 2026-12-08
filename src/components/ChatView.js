@@ -6,16 +6,17 @@ import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib
 const STARTERS = [
   "I can't seem to start studying",
   "I've been feeling really low",
-  'My mind won’t stop racing',
-  'I feel lonely on campus',
+  'Feels panicky right now',
+  "Let's do a breathing exercise",
 ];
 
-export function renderChatView({ state, onOpenHelp }) {
+export function renderChatView({ state, onNavigate, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
   const msgs = state.messages || [];
   const isTyping = Boolean(state.isTyping);
+  let inlineTimer = null;
 
   section.innerHTML = `
     <div class="chat-header-strip">
@@ -70,7 +71,7 @@ export function renderChatView({ state, onOpenHelp }) {
             <div>
               <button type="button" id="btn-offline-done">${t(lang, 'offlineStepDone')}</button>
             </div>
-            <div class="stack" style="gap:0.45rem;padding-top:0.4rem;border-top:1px solid var(--hairline)">
+            <div class="stack" style="gap:0.45rem;padding-top:0.4rem;border-top:1px dashed var(--hairline-strong)">
               <span class="muted">${t(lang, 'feelingPrompt')}</span>
               <div class="chips" style="justify-content:flex-start">
                 <button type="button" data-feeling="better">${t(lang, 'feelingBetter')}</button>
@@ -129,10 +130,10 @@ export function renderChatView({ state, onOpenHelp }) {
     const empty = document.createElement('div');
     empty.className = 'msg';
     empty.textContent =
-      "Hi—I'm Nriti, an AI support space. Take your time. Write in English, Hindi, or Hinglish, or tap a starter below.";
+      "Welcome in. Sit a while—this is a quiet, private journal space. Write in English, Hindi, or Hinglish, or tap a prompt below.";
     logEl.append(empty);
   } else {
-    for (const m of msgs) {
+    msgs.forEach((m, idx) => {
       const bubble = document.createElement('div');
       bubble.className = `msg${m.sender === 'user' ? ' me' : ''}${m.riskLevel === 'urgent' ? ' urgent-msg' : ''}`;
       bubble.textContent = m.text;
@@ -143,7 +144,140 @@ export function renderChatView({ state, onOpenHelp }) {
         bubble.append(cite);
       }
       logEl.append(bubble);
+
+      // Render interactive calming / navigation card right below the latest assistant message if suggestedAction exists
+      const isLatest = idx === msgs.length - 1;
+      if (m.sender === 'assistant' && m.suggestedAction && isLatest && !isTyping) {
+        logEl.append(buildActionCard(m.suggestedAction));
+      }
+    });
+  }
+
+  function buildActionCard(action) {
+    const card = document.createElement('div');
+    card.className = 'inline-calm-card';
+
+    if (action.type === 'breathe') {
+      card.innerHTML = `
+        <div class="between">
+          <strong>A quiet breath right here</strong>
+          <span class="badge">1 minute</span>
+        </div>
+        <div class="inline-orb" id="inline-orb" aria-live="polite">Breathe in</div>
+        <div class="row" style="justify-content:center">
+          <button type="button" id="inline-orb-toggle">Pause</button>
+          <button type="button" class="ghost" id="inline-go-learn">Open full Toolkit →</button>
+          <button type="button" class="ghost" id="inline-go-help">Campus help →</button>
+        </div>
+      `;
+
+      const orb = card.querySelector('#inline-orb');
+      const toggleBtn = card.querySelector('#inline-orb-toggle');
+      let step = 0;
+      let running = true;
+
+      const tick = () => {
+        if (!running) return;
+        if (step >= 15) {
+          clearInterval(inlineTimer);
+          running = false;
+          orb.textContent = 'Well done';
+          orb.style.transform = '';
+          toggleBtn.textContent = 'Breathe again';
+          return;
+        }
+        const inhale = step++ % 2 === 0;
+        orb.textContent = inhale ? 'Breathe in' : 'Breathe out';
+        orb.style.transform = `scale(${inhale ? 1.15 : 0.86})`;
+      };
+
+      // Auto-start immediately when opened
+      setTimeout(tick, 60);
+      inlineTimer = setInterval(tick, 4000);
+
+      toggleBtn.onclick = () => {
+        if (running) {
+          running = false;
+          clearInterval(inlineTimer);
+          orb.textContent = 'Paused';
+          orb.style.transform = '';
+          toggleBtn.textContent = 'Resume';
+        } else {
+          if (step >= 15) step = 0;
+          running = true;
+          toggleBtn.textContent = 'Pause';
+          tick();
+          inlineTimer = setInterval(tick, 4000);
+        }
+      };
+
+      card.querySelector('#inline-go-learn').onclick = () => {
+        clearInterval(inlineTimer);
+        setState({ learnTab: 'toolkit' });
+        onNavigate('learn');
+      };
+      card.querySelector('#inline-go-help').onclick = () => {
+        clearInterval(inlineTimer);
+        onNavigate('help');
+      };
+      return card;
     }
+
+    if (action.type === 'grounding') {
+      card.innerHTML = `
+        <strong>5-4-3-2-1 Grounding</strong>
+        <p style="margin:0">Look around slowly and notice: <strong>5</strong> things you see, <strong>4</strong> you can touch, <strong>3</strong> you hear, <strong>2</strong> you smell, <strong>1</strong> you taste.</p>
+        <div class="row">
+          <button type="button" id="act-open-toolkit">Open Breathing &amp; Grounding →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-toolkit').onclick = () => {
+        setState({ learnTab: 'toolkit' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'timer') {
+      card.innerHTML = `
+        <strong>Start small (5 minutes)</strong>
+        <p style="margin:0">Jump straight into the 5-minute Task Breaker &amp; Focus Timer without opening chat.</p>
+        <div class="row">
+          <button type="button" class="primary" id="act-open-timer">Open 5-minute Timer →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-timer').onclick = () => {
+        setState({ learnTab: 'toolkit' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'tests') {
+      card.innerHTML = `
+        <strong>2-minute screening check-in</strong>
+        <p style="margin:0">Open PHQ-9 (low mood), GAD-7 (anxiety), or UCLA-3 (loneliness).</p>
+        <div class="row">
+          <button type="button" class="primary" id="act-open-tests">Open Self-tests →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-tests').onclick = () => {
+        setState({ learnTab: 'tests' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    // Default 'help' or 'journal'
+    card.innerHTML = `
+      <strong>Real people &amp; campus spaces</strong>
+      <p style="margin:0">See your campus counsellor, student listening circles, peer clubs, and local options.</p>
+      <div class="row">
+        <button type="button" class="primary" id="act-open-help">Open Campus Help Map →</button>
+      </div>
+    `;
+    card.querySelector('#act-open-help').onclick = () => onNavigate('help');
+    return card;
   }
 
   if (isTyping) {
@@ -160,6 +294,7 @@ export function renderChatView({ state, onOpenHelp }) {
 
   async function submitText(text) {
     if (!text || state.isTyping) return;
+    clearInterval(inlineTimer);
     const nextMsgs = [...(state.messages || []), { sender: 'user', text }];
     setState({ messages: nextMsgs, isTyping: true });
 
@@ -176,6 +311,7 @@ export function renderChatView({ state, onOpenHelp }) {
             text: res.reply,
             riskLevel: res.riskLevel,
             citedArticles: res.citedArticles,
+            suggestedAction: res.suggestedAction || null,
           },
         ],
         offlineStep: res.offlineStep || state.offlineStep,
@@ -278,6 +414,7 @@ export function renderChatView({ state, onOpenHelp }) {
   const delBtn = section.querySelector('#btn-delete-chat');
   if (delBtn) {
     delBtn.onclick = async () => {
+      clearInterval(inlineTimer);
       if (state.sessionId) {
         await api.deleteChat(state.sessionId).catch(() => {});
       }

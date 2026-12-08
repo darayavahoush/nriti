@@ -12,6 +12,9 @@ export function renderWelcomeView({ state, onNavigate }) {
       <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
     </figure>
     <h1>${t(lang, 'welcomeTitle')}</h1>
+    <div class="journal-flourish" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 19c3-8 8-12 14-14-1 7-5 12-14 14Z"/><path d="M6 19c-1-3-1-6 0-9"/></svg>
+    </div>
     <div class="trust-pills" aria-label="Privacy guarantees">
       <span class="trust-pill">Private</span>
       <span class="trust-pill">No streaks</span>
