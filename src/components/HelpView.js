@@ -2,10 +2,42 @@ import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 
 const OFFLINE_HELPLINES = [
-  { name: 'Tele-MANAS (Government of India)', contact: 'Call 14416 or 1800-891-4416', hours: '24/7, free, confidential' },
-  { name: 'National Emergency Response', contact: 'Call 112', hours: '24/7 emergency' },
-  { name: 'iCall Psychosocial Helpline (TISS)', contact: 'Call 9152987821', hours: 'Mon–Sat, 8:00 AM – 10:00 PM' },
-  { name: 'Kiran Mental Health Helpline', contact: 'Call 1800-599-0019', hours: '24/7, free' },
+  { name: 'Tele-MANAS (Government of India)', contact: '14416', label: 'Call 14416', hours: '24/7, free, multiple languages', url: 'https://telemanas.mohfw.gov.in/' },
+  { name: 'Vandrevala Foundation', contact: '+919999666555', label: 'Call / WhatsApp +91 9999 666 555', hours: '24/7, free crisis & emotional support', url: 'https://www.vandrevalafoundation.com/' },
+  { name: 'iCall (TISS)', contact: '9152987821', label: 'Call 9152987821', hours: 'Mon–Sat, 8 AM – 10 PM · free', url: 'https://icallhelpline.org/' },
+  { name: 'Sneha India', contact: '04424640050', label: 'Call 044-24640050', hours: '24/7, free confidential listening', url: 'https://snehaindia.org/' },
+  { name: 'National Emergency', contact: '112', label: 'Emergency 112', hours: '24/7 immediate danger', url: '' },
+];
+
+const FEATURED_PLATFORMS = [
+  {
+    name: 'MindPeers',
+    price: 'From ₹500 / session',
+    desc: 'Budget-friendly online therapy with vetted psychologists.',
+    url: 'https://www.mindpeers.co/',
+    tone: 'sage',
+  },
+  {
+    name: 'Mann Talks',
+    price: 'From ₹650 / session',
+    desc: 'Subsidised virtual counselling, including queer-affirmative tracks.',
+    url: 'https://www.manntalks.org/',
+    tone: 'honey',
+  },
+  {
+    name: 'The Alternative Story',
+    price: 'Pay-What-You-Want (~₹710+)',
+    desc: 'Trauma-informed, feminist, queer-affirmative & anti-caste therapy.',
+    url: 'https://alternativestory.in/',
+    tone: 'blush',
+  },
+  {
+    name: 'iCall (TISS) & Sangath',
+    price: 'Free NGOs',
+    desc: 'Free phone/email counselling (iCall) & community mental health (Sangath).',
+    url: 'https://icallhelpline.org/',
+    tone: 'sage',
+  },
 ];
 
 export function renderHelpView({ state }) {
@@ -14,6 +46,7 @@ export function renderHelpView({ state }) {
   const lang = state.language || 'en';
 
   section.innerHTML = `
+    <p class="editorial-kicker">Independent care — zero college involvement needed</p>
     <figure class="plate-frame">
       <img src="/assets/plate-help.jpg" alt="A lit doorway at night with the door open" />
     </figure>
@@ -23,23 +56,37 @@ export function renderHelpView({ state }) {
     </div>
 
     <div class="card-double stack">
-      <h3>24/7 Free Crisis Helplines</h3>
+      <h3>Free 24/7 Helplines (works offline)</h3>
       ${OFFLINE_HELPLINES.map(
         (h) => `
-          <div class="between" style="border-bottom:1px solid var(--ink);padding-bottom:0.5rem">
+          <div class="between" style="border-bottom:1px dashed var(--hairline-strong);padding-bottom:0.55rem">
             <div>
               <strong>${h.name}</strong><br/>
               <span class="muted">${h.hours}</span>
             </div>
-            <a class="call" style="margin:0;padding:0.45rem 0.9rem" href="tel:${h.contact.match(/\d[\d-]+/)?.[0] || '14416'}">${h.contact}</a>
+            <div class="row">
+              ${h.url ? `<a class="ghost" style="min-height:48px;display:inline-flex;align-items:center;padding:0 0.7rem" href="${h.url}" target="_blank" rel="noopener noreferrer">Site ↗</a>` : ''}
+              <a class="call" style="margin:0;padding:0.45rem 0.9rem" href="tel:${h.contact}">${h.label}</a>
+            </div>
           </div>
         `,
       ).join('')}
     </div>
 
-    <div id="campus-map-box" class="card stack">
-      <h3>${t(lang, 'campusMapTitle')}</h3>
-      <p class="muted" id="campus-map-loading">Loading campus help map…</p>
+    <div class="stack">
+      <h3 style="margin:0">Affordable Online Therapists &amp; NGOs</h3>
+      <p class="muted" style="margin:0">Real existing platforms you can book directly—even if your college has no counsellor or feels unsafe.</p>
+      <div class="grid-2">
+        ${FEATURED_PLATFORMS.map(
+          (p) => `
+          <div class="tile-btn ${p.tone}" style="gap:0.45rem">
+            <span class="badge badge-ochre">${p.price}</span>
+            <strong>${p.name}</strong>
+            <span class="muted">${p.desc}</span>
+            <a class="ext-btn" href="${p.url}" target="_blank" rel="noopener noreferrer">Visit ${p.name} ↗</a>
+          </div>`,
+        ).join('')}
+      </div>
     </div>
 
     <div class="card stack">
@@ -57,20 +104,20 @@ export function renderHelpView({ state }) {
           <option value="counsellor">Counsellor</option>
           <option value="therapist">Therapist</option>
           <option value="psychiatrist">Psychiatrist</option>
+          <option value="helpline">Helpline / NGO</option>
           <option value="committee">Campus committee</option>
-          <option value="helpline">Helpline</option>
         </select>
         <select id="f-city" aria-label="Filter by city" style="flex:1 1 8rem">
-          <option value="">All cities</option>
+          <option value="">All India / Online</option>
+          <option value="Online">Online</option>
           <option value="Pune">Pune</option>
           <option value="Bhopal">Bhopal</option>
           <option value="Bengaluru">Bengaluru</option>
-          <option value="Online">Online</option>
         </select>
         <select id="f-cost" aria-label="Filter by cost" style="flex:1 1 7rem">
           <option value="">Any cost</option>
           <option value="free">Free</option>
-          <option value="sliding">Sliding scale</option>
+          <option value="sliding">Affordable / Sliding</option>
           <option value="paid">Paid</option>
         </select>
         <select id="f-lang" aria-label="Filter by language" style="flex:1 1 8rem">
@@ -80,10 +127,18 @@ export function renderHelpView({ state }) {
           <option value="Hinglish">Hinglish</option>
           <option value="Marathi">Marathi</option>
           <option value="Kannada">Kannada</option>
+          <option value="Tamil">Tamil</option>
         </select>
       </div>
       <div id="ref-list" class="stack"></div>
     </div>
+
+    <details id="campus-map-box" class="card">
+      <summary>Optional: Your college’s own desk (only if helpful)</summary>
+      <div id="campus-map-inner" class="stack" style="padding-top:0.5rem">
+        <p class="muted">Loading…</p>
+      </div>
+    </details>
   `;
 
   async function loadHelp() {
@@ -92,7 +147,7 @@ export function renderHelpView({ state }) {
     const cost = section.querySelector('#f-cost').value;
     const language = section.querySelector('#f-lang').value;
     const listEl = section.querySelector('#ref-list');
-    const mapBox = section.querySelector('#campus-map-box');
+    const mapInner = section.querySelector('#campus-map-inner');
 
     try {
       const data = await api.getHelp({
@@ -105,20 +160,17 @@ export function renderHelpView({ state }) {
 
       if (data.campusMap) {
         const m = data.campusMap;
-        mapBox.innerHTML = `
-          <h3>${t(lang, 'campusMapTitle')} — ${m.collegeName}</h3>
+        mapInner.innerHTML = `
+          <p><strong>${m.collegeName}</strong> (optional — nothing is shared with them)</p>
           <p><strong>Campus counsellor:</strong> ${m.counsellor.name}<br/>
           <span class="muted">${m.counsellor.location} · ${m.counsellor.hours} · ${m.counsellor.phone}</span></p>
           <p><strong>Harassment / ICC committee:</strong> ${m.committee.name}<br/>
           <span class="muted">${m.committee.location} · ${m.committee.phone}</span></p>
-          <p><strong>Peer support &amp; clubs:</strong> ${m.peerSupport.name}<br/>
-          <span class="muted">${m.peerSupport.location} · ${m.peerSupport.hours}</span></p>
-          <p style="margin:0"><strong>Nearby clinics:</strong> ${(m.nearby || []).map((n) => `${n.name} (${n.distance}, ${n.cost})`).join(' · ')}</p>
+          <p style="margin:0"><strong>Nearby public clinics:</strong> ${(m.nearby || []).map((n) => `${n.name} (${n.distance}, ${n.cost})`).join(' · ')}</p>
         `;
       } else {
-        mapBox.innerHTML = `
-          <h3>${t(lang, 'campusMapTitle')}</h3>
-          <p class="muted" style="margin:0">Enter with your college code on the Welcome screen to see your campus counsellor, ICC committee, and nearby services.</p>
+        mapInner.innerHTML = `
+          <p class="muted" style="margin:0">You are using Nriti independently without a college code. All free helplines and affordable online therapists above are available directly to you.</p>
         `;
       }
 
@@ -131,29 +183,43 @@ export function renderHelpView({ state }) {
       for (const r of data.referrals) {
         const card = document.createElement('div');
         card.className = 'card stack';
-        card.style.gap = '0.35rem';
+        card.style.gap = '0.4rem';
         card.innerHTML = `
           <div class="between">
             <strong>${r.name}</strong>
-            <span class="badge">${r.type} · ${r.cost}</span>
+            <span class="badge badge-ochre">${r.priceLabel || r.cost}</span>
           </div>
-          <span class="muted">${r.city} · Languages: ${r.languages.join(', ')}</span>
+          <span class="muted">${r.type} · ${r.city} · ${r.languages.join(', ')}</span>
           <span>${r.contact} (${r.hours})</span>
           <p class="muted" style="margin:0">${r.notes}</p>
         `;
+        const btnRow = document.createElement('div');
+        btnRow.className = 'row';
+        if (r.url) {
+          const siteLink = document.createElement('a');
+          siteLink.className = 'ext-btn';
+          siteLink.href = r.url;
+          siteLink.target = '_blank';
+          siteLink.rel = 'noopener noreferrer';
+          siteLink.textContent = 'Open website ↗';
+          siteLink.onclick = () => api.trackReferralOpened();
+          btnRow.append(siteLink);
+        }
         const trackBtn = document.createElement('button');
         trackBtn.type = 'button';
-        trackBtn.textContent = 'Save / mark referral opened';
+        trackBtn.className = 'ghost';
+        trackBtn.textContent = 'Save / mark opened';
         trackBtn.onclick = () => {
           api.trackReferralOpened();
-          trackBtn.textContent = 'Marked as opened (anonymised count only)';
+          trackBtn.textContent = 'Marked opened';
           trackBtn.disabled = true;
         };
-        card.append(trackBtn);
+        btnRow.append(trackBtn);
+        card.append(btnRow);
         listEl.append(card);
       }
     } catch {
-      mapBox.innerHTML = `<h3>${t(lang, 'campusMapTitle')}</h3><p class="muted">You appear offline. The 24/7 crisis helplines above remain available anytime.</p>`;
+      mapInner.innerHTML = `<p class="muted">Offline mode: free 24/7 crisis helplines above remain available anytime.</p>`;
       listEl.innerHTML = '<p class="muted">Offline mode: full directory will appear once connected.</p>';
     }
   }

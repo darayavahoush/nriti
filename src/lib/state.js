@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'nriti_local_state_v1';
+const STORAGE_KEY = 'nriti_local_state_v2';
 
 const defaultState = {
   token: null,

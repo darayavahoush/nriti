@@ -1,26 +1,28 @@
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --paper: #f3ecdc;
-  --paper-edge: #e7dec8;
-  --paper-glow: rgba(208, 146, 52, 0.16);
-  --paper-glow-moss: rgba(84, 114, 72, 0.12);
-  --leaf: #fcf8ee;
-  --surface-alt: #eadfc9;
-  --user-bubble: #f3e4c6;
-  --ink: #243046;
-  --ink-muted: #566074;
-  --moss: #4d6a47;
-  --moss-soft: rgba(77, 106, 71, 0.13);
+  --paper: #f7f1e5;
+  --paper-edge: #ede3cf;
+  --paper-glow: rgba(217, 160, 72, 0.16);
+  --paper-glow-moss: rgba(110, 143, 98, 0.13);
+  --leaf: #fffcf5;
+  --sage-card: #ebf0e4;
+  --honey-card: #faefd9;
+  --blush-card: #f6e7e4;
+  --surface-alt: #efe5d1;
+  --user-bubble: #f5e5c7;
+  --ink: #22304a;
+  --ink-muted: #5b6476;
+  --moss: #486843;
+  --moss-soft: rgba(72, 104, 67, 0.13);
   --madder: #a3434a;
-  --ochre: #c88b2c;
-  --ochre-soft: rgba(200, 139, 44, 0.15);
-  --hairline: rgba(36, 48, 70, 0.14);
-  --hairline-strong: rgba(36, 48, 70, 0.28);
-  --margin-line: rgba(163, 67, 74, 0.16);
-  --nav-bg: rgba(243, 236, 220, 0.94);
-  --nav-active: rgba(200, 139, 44, 0.2);
-  --shadow: 0 3px 14px rgba(58, 44, 24, 0.07);
+  --ochre: #c68728;
+  --ochre-soft: rgba(198, 135, 40, 0.15);
+  --hairline: rgba(34, 48, 74, 0.12);
+  --hairline-strong: rgba(34, 48, 74, 0.24);
+  --nav-bg: rgba(247, 241, 229, 0.94);
+  --nav-active: rgba(198, 135, 40, 0.18);
+  --shadow: 0 4px 18px rgba(72, 54, 28, 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,6 +33,9 @@
     --paper-glow: rgba(224, 174, 92, 0.12);
     --paper-glow-moss: rgba(155, 186, 138, 0.08);
     --leaf: #26252f;
+    --sage-card: #222a25;
+    --honey-card: #2e2922;
+    --blush-card: #2f2426;
     --surface-alt: #312f3c;
     --user-bubble: #352f2c;
     --ink: #f1e6d2;
@@ -42,7 +47,6 @@
     --ochre-soft: rgba(226, 179, 96, 0.16);
     --hairline: rgba(241, 230, 210, 0.14);
     --hairline-strong: rgba(241, 230, 210, 0.25);
-    --margin-line: rgba(226, 179, 96, 0.14);
     --nav-bg: rgba(28, 27, 34, 0.94);
     --nav-active: rgba(226, 179, 96, 0.18);
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.32);
@@ -56,6 +60,9 @@
   --paper-glow: rgba(224, 174, 92, 0.12);
   --paper-glow-moss: rgba(155, 186, 138, 0.08);
   --leaf: #26252f;
+  --sage-card: #222a25;
+  --honey-card: #2e2922;
+  --blush-card: #2f2426;
   --surface-alt: #312f3c;
   --user-bubble: #352f2c;
   --ink: #f1e6d2;
@@ -67,7 +74,6 @@
   --ochre-soft: rgba(226, 179, 96, 0.16);
   --hairline: rgba(241, 230, 210, 0.14);
   --hairline-strong: rgba(241, 230, 210, 0.25);
-  --margin-line: rgba(226, 179, 96, 0.14);
   --nav-bg: rgba(28, 27, 34, 0.94);
   --nav-active: rgba(226, 179, 96, 0.18);
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.32);
@@ -89,10 +95,10 @@ body {
   margin: 0;
   background-color: var(--paper-edge);
   background-image:
-    radial-gradient(circle at 20% 0%, var(--paper-glow), transparent 55%),
-    radial-gradient(circle at 82% 28%, var(--paper-glow-moss), transparent 52%);
+    radial-gradient(circle at 15% 0%, var(--paper-glow), transparent 55%),
+    radial-gradient(circle at 85% 25%, var(--paper-glow-moss), transparent 50%);
   color: var(--ink);
-  font: 1rem/1.65 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+  font: 1rem/1.62 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -103,7 +109,7 @@ body::after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.055;
+  opacity: 0.05;
   z-index: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -124,16 +130,15 @@ body::after {
   top: 0.5rem;
 }
 
-/* Journal page sheet */
 main {
   position: relative;
   z-index: 1;
-  max-width: 40rem;
+  max-width: 42rem;
   min-height: 100vh;
   margin: 0 auto;
   padding: 0.9rem 1.35rem 8.5rem;
   background: var(--paper);
-  box-shadow: 0 0 40px rgba(36, 26, 12, 0.08);
+  box-shadow: 0 0 44px rgba(52, 38, 16, 0.08);
   border-left: 1px solid var(--hairline);
   border-right: 1px solid var(--hairline);
 }
@@ -159,10 +164,10 @@ h2,
 h3 {
   font-family: 'Fraunces', Georgia, serif;
   font-weight: 400;
-  line-height: 1.24;
+  line-height: 1.22;
   margin-top: 0.2rem;
   margin-bottom: 0.45rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 h1,
@@ -171,11 +176,11 @@ h2 {
 }
 
 h1 {
-  font-size: 1.95rem;
+  font-size: 2rem;
 }
 
 h2 {
-  font-size: 1.45rem;
+  font-size: 1.48rem;
 }
 
 h3 {
@@ -183,11 +188,20 @@ h3 {
   font-weight: 600;
 }
 
+.editorial-kicker {
+  text-align: center;
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--moss);
+  margin: 0;
+}
+
 .journal-flourish {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   color: var(--moss);
   opacity: 0.85;
   margin: 0.1rem 0 0.25rem;
@@ -197,7 +211,7 @@ h3 {
 .journal-flourish::after {
   content: '';
   flex: 1 1 3rem;
-  max-width: 5.5rem;
+  max-width: 6rem;
   border-top: 1px dashed var(--hairline-strong);
 }
 
@@ -219,7 +233,7 @@ textarea {
   min-height: 48px;
   border: 1px solid var(--hairline-strong);
   background: var(--leaf);
-  border-radius: 14px 12px 15px 11px;
+  border-radius: 14px;
   padding: 0.55rem 1rem;
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
@@ -266,9 +280,9 @@ button.ghost {
 }
 
 button.icon-btn {
-  padding: 0.45rem 0.8rem;
-  background: var(--ochre-soft);
-  border-color: transparent;
+  padding: 0.45rem 0.85rem;
+  background: var(--honey-card);
+  border-color: var(--hairline);
   box-shadow: none;
   font-size: 0.86rem;
   border-radius: 999px;
@@ -284,7 +298,7 @@ button.icon-btn {
   border-color: var(--ink);
   color: var(--paper);
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(36, 48, 70, 0.18);
+  box-shadow: 0 3px 12px rgba(34, 48, 74, 0.16);
 }
 
 .primary:hover:not(:disabled) {
@@ -299,7 +313,7 @@ a.call {
   border: 1px solid var(--madder);
   color: #fdf8f2;
   font-weight: 700;
-  box-shadow: 0 2px 10px rgba(163, 67, 74, 0.28);
+  box-shadow: 0 2px 10px rgba(163, 67, 74, 0.26);
 }
 
 .urgent:hover:not(:disabled),
@@ -324,9 +338,39 @@ a.call {
   border-radius: 14px;
 }
 
+a.ext-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+a.ext-btn:hover {
+  opacity: 0.9;
+}
+
 .stack {
   display: grid;
-  gap: 0.95rem;
+  gap: 1rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 540px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .row {
@@ -344,12 +388,28 @@ a.call {
   flex-wrap: wrap;
 }
 
-/* Organic hand-bound journal cards */
+/* Editorial Canva colour-blocked cards */
 .card {
   background: var(--leaf);
   border: 1px solid var(--hairline);
-  border-radius: 18px 14px 20px 15px;
+  border-radius: 20px;
   padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.card-sage {
+  background: var(--sage-card);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  padding: 1.2rem;
+  box-shadow: var(--shadow);
+}
+
+.card-honey {
+  background: var(--honey-card);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  padding: 1.2rem;
   box-shadow: var(--shadow);
 }
 
@@ -357,35 +417,64 @@ a.call {
   background: var(--leaf);
   border: 1px solid var(--hairline-strong);
   box-shadow: inset 0 0 0 4px var(--leaf), inset 0 0 0 5px var(--ochre-soft), var(--shadow);
-  border-radius: 20px 14px 20px 14px;
+  border-radius: 22px;
   padding: 1.3rem;
 }
 
+.tile-btn {
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+  justify-items: start;
+  align-content: start;
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow);
+}
+
+.tile-btn.sage {
+  background: var(--sage-card);
+}
+
+.tile-btn.honey {
+  background: var(--honey-card);
+}
+
+.tile-btn.blush {
+  background: var(--blush-card);
+}
+
+.tile-btn strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
 .banner-notice {
-  background: var(--ochre-soft);
+  background: var(--honey-card);
   border-left: 3px solid var(--ochre);
-  padding: 0.9rem 1.05rem;
-  border-radius: 4px 14px 14px 4px;
-  font-style: normal;
+  padding: 0.95rem 1.1rem;
+  border-radius: 6px 16px 16px 6px;
 }
 
 .banner-moss {
-  background: var(--moss-soft);
+  background: var(--sage-card);
   border-left-color: var(--moss);
 }
 
-/* Arched lithograph plate frame with warm botanical halo */
+/* Arched lithograph plate frame */
 .plate-frame {
   display: block;
   width: min(100%, 14rem);
-  margin: 0.4rem auto 0.9rem;
+  margin: 0.35rem auto 0.9rem;
   border: 1.5px solid var(--ochre);
   outline: 1px solid var(--hairline-strong);
   outline-offset: 6px;
-  border-radius: 999px 999px 14px 14px;
+  border-radius: 999px 999px 16px 16px;
   overflow: hidden;
   background: var(--leaf);
-  box-shadow: 0 10px 28px rgba(200, 139, 44, 0.16), var(--shadow);
+  box-shadow: 0 12px 30px rgba(198, 135, 40, 0.16), var(--shadow);
 }
 
 .plate-frame img {
@@ -407,9 +496,9 @@ a.call {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--moss-soft);
+  background: var(--sage-card);
   color: var(--moss);
-  padding: 0.25rem 0.8rem;
+  padding: 0.25rem 0.85rem;
   border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 700;
@@ -431,7 +520,7 @@ a.call {
 }
 
 .chips button:hover:not(:disabled) {
-  background: var(--ochre-soft);
+  background: var(--honey-card);
   border-color: var(--ochre);
   transform: translateY(-1px);
 }
@@ -466,10 +555,10 @@ a.call {
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.7rem 0.95rem;
-  background: var(--leaf);
+  padding: 0.75rem 1rem;
+  background: var(--sage-card);
   border: 1px solid var(--hairline);
-  border-radius: 18px 14px 18px 14px;
+  border-radius: 20px;
   box-shadow: var(--shadow);
 }
 
@@ -531,7 +620,7 @@ a.call {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  background: var(--moss-soft);
+  background: var(--sage-card);
   border-color: transparent;
   border-left: 3px solid var(--moss);
   padding: 0.75rem 1.1rem;
@@ -541,17 +630,17 @@ a.call {
 
 .inline-calm-card {
   display: grid;
-  gap: 0.75rem;
-  background: linear-gradient(155deg, var(--leaf), var(--moss-soft));
+  gap: 0.8rem;
+  background: var(--sage-card);
   border: 1px solid var(--moss);
-  border-radius: 22px 16px 22px 16px;
-  padding: 1.15rem;
+  border-radius: 22px;
+  padding: 1.2rem;
   box-shadow: var(--shadow);
 }
 
 .inline-orb {
-  width: 7.5rem;
-  height: 7.5rem;
+  width: 7.8rem;
+  height: 7.8rem;
   margin: 0.4rem auto;
   border-radius: 50%;
   border: 2px solid var(--moss);
@@ -614,7 +703,7 @@ a.call {
 .composer-card {
   background: var(--leaf);
   border: 1px solid var(--hairline-strong);
-  border-radius: 18px 14px 18px 14px;
+  border-radius: 20px;
   padding: 0.85rem;
   box-shadow: var(--shadow);
 }
@@ -696,7 +785,7 @@ nav.bottom-nav button {
   border: 1px solid transparent;
   background: transparent;
   box-shadow: none;
-  border-radius: 12px;
+  border-radius: 14px;
   color: var(--ink-muted);
 }
 
@@ -730,7 +819,7 @@ dialog {
   max-width: 28rem;
   width: 92%;
   padding: 1.35rem;
-  border-radius: 20px;
+  border-radius: 22px;
 }
 
 dialog::backdrop {
@@ -753,10 +842,15 @@ dialog::backdrop {
   align-items: center;
   background: var(--moss-soft);
   color: var(--moss);
-  padding: 0.22rem 0.7rem;
+  padding: 0.22rem 0.75rem;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+.badge-ochre {
+  background: var(--ochre-soft);
+  color: var(--ink);
 }
 
 .error-text {
@@ -768,13 +862,21 @@ dialog::backdrop {
   height: 40px;
   border-top: 1px dashed var(--hairline-strong);
   border-bottom: 1px dashed var(--hairline-strong);
-  border-radius: 8px;
+  border-radius: 10px;
   background-image: url('/assets/pattern-tulsi.jpg');
   background-size: 170px;
   background-repeat: repeat-x;
   background-position: center;
   opacity: 0.42;
   margin: 0.3rem 0;
+}
+
+details.card summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
 }
 
 [data-theme='dark'] .plate-frame img {

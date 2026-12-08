@@ -155,27 +155,29 @@ test('F1, F8, F9 API end-to-end: 18+ gate, encrypted chat storage, k-anonymity >
   }
 });
 
-test('F7 Referral directory filters by type, city, cost, and language', async () => {
+test('F7 Referral directory filters by type, city, cost, and language (independent affordable care)', async () => {
   const srv = await startTestServer();
   try {
-    const res = await fetch(`${srv.baseUrl}/api/help?type=therapist&city=Pune&cost=sliding&language=Marathi`);
+    const res = await fetch(`${srv.baseUrl}/api/help?type=therapist&city=Online&cost=sliding&language=Hinglish`);
     assert.equal(res.status, 200);
     const data = await res.json();
-    assert.equal(data.referrals.length, 1);
-    assert.match(data.referrals[0].name, /Sahasra/);
+    assert.ok(data.referrals.length >= 2);
+    assert.ok(data.referrals.some((r) => /MindPeers/i.test(r.name) && r.url.startsWith('https://')));
+    assert.ok(data.referrals.some((r) => /Alternative Story/i.test(r.name) && r.url.startsWith('https://')));
   } finally {
     await srv.close();
   }
 });
 
-test('Conversational routing: "im still feeling down" never matches "sti" sexual-health guide', async () => {
+test('Conversational routing: panic, anxiety, loneliness & independent mode always attach matching actions', async () => {
   const srv = await startTestServer();
   try {
     const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ collegeCode: 'PILOT01', nickname: 'Ria', isAdult: true, consentAccepted: true }),
+      body: JSON.stringify({ collegeCode: 'INDEPENDENT', nickname: 'Ria', isAdult: true, consentAccepted: true }),
     });
+    assert.equal(joinRes.status, 201);
     const { token } = await joinRes.json();
 
     const r1 = await fetch(`${srv.baseUrl}/api/chat/send`, {
@@ -185,6 +187,7 @@ test('Conversational routing: "im still feeling down" never matches "sti" sexual
     });
     const d1 = await r1.json();
     assert.doesNotMatch(d1.reply, /From our reviewed guide/);
+    assert.equal(d1.suggestedAction?.type, 'timer');
 
     const r2 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
@@ -198,7 +201,7 @@ test('Conversational routing: "im still feeling down" never matches "sti" sexual
     const r3 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ sessionId: d1.sessionId, text: 'idk anyone, feels panicky rn' }),
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'im scared and anxious' }),
     });
     const d3 = await r3.json();
     assert.equal(d3.suggestedAction?.type, 'breathe');
@@ -207,11 +210,10 @@ test('Conversational routing: "im still feeling down" never matches "sti" sexual
     const r4 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ sessionId: d1.sessionId, text: "let's do a breathing exercise" }),
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'I feel like I have no one here on campus.' }),
     });
     const d4 = await r4.json();
-    assert.equal(d4.suggestedAction?.type, 'breathe');
-    assert.match(d4.reply, /breathing circle/i);
+    assert.equal(d4.suggestedAction?.type, 'help');
   } finally {
     await srv.close();
   }

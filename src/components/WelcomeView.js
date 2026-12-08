@@ -8,6 +8,7 @@ export function renderWelcomeView({ state, onNavigate }) {
   const lang = state.language || 'en';
 
   section.innerHTML = `
+    <p class="editorial-kicker">A quiet, private space for your mind</p>
     <figure class="plate-frame">
       <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
     </figure>
@@ -16,41 +17,51 @@ export function renderWelcomeView({ state, onNavigate }) {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 19c3-8 8-12 14-14-1 7-5 12-14 14Z"/><path d="M6 19c-1-3-1-6 0-9"/></svg>
     </div>
     <div class="trust-pills" aria-label="Privacy guarantees">
-      <span class="trust-pill">Private</span>
+      <span class="trust-pill">Works without a college</span>
       <span class="trust-pill">No streaks</span>
-      <span class="trust-pill">18+ campus pilot</span>
+      <span class="trust-pill">18+ only</span>
     </div>
     <div class="banner-notice">
       <p style="margin:0">${t(lang, 'welcomeNotice')}</p>
     </div>
-    <div class="field">
-      <label for="w-lang">Language / भाषा</label>
-      <select id="w-lang">
-        <option value="en" ${lang === 'en' ? 'selected' : ''}>English</option>
-        <option value="hinglish" ${lang === 'hinglish' ? 'selected' : ''}>Hinglish</option>
-        <option value="hi" ${lang === 'hi' ? 'selected' : ''}>हिन्दी (Hindi)</option>
-      </select>
+
+    <div class="card stack">
+      <div class="field">
+        <label for="w-lang">Language / भाषा</label>
+        <select id="w-lang">
+          <option value="en" ${lang === 'en' ? 'selected' : ''}>English</option>
+          <option value="hinglish" ${lang === 'hinglish' ? 'selected' : ''}>Hinglish</option>
+          <option value="hi" ${lang === 'hi' ? 'selected' : ''}>हिन्दी (Hindi)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="w-nick">${t(lang, 'nicknameLabel')}</label>
+        <input id="w-nick" autocomplete="off" placeholder="${t(lang, 'nicknamePlaceholder')}" />
+      </div>
+      <div class="field">
+        <label for="w-code">College code (optional — leave blank to stay independent)</label>
+        <input id="w-code" autocomplete="off" placeholder="Optional: PILOT01, PILOT02, or DEMO18" />
+      </div>
+      <label class="check-label">
+        <input type="checkbox" id="w-age" />
+        <span>${t(lang, 'ageConsentLabel')}</span>
+      </label>
+      <button type="button" class="primary" id="w-enter">Enter safe space</button>
+      <p id="w-err" class="error-text" role="alert" style="margin:0"></p>
     </div>
-    <div class="field">
-      <label for="w-code">${t(lang, 'collegeCodeLabel')}</label>
-      <input id="w-code" autocomplete="off" placeholder="${t(lang, 'collegeCodePlaceholder')}" />
-    </div>
-    <div class="field">
-      <label for="w-nick">${t(lang, 'nicknameLabel')}</label>
-      <input id="w-nick" autocomplete="off" placeholder="${t(lang, 'nicknamePlaceholder')}" />
-    </div>
-    <label class="check-label">
-      <input type="checkbox" id="w-age" />
-      <span>${t(lang, 'ageConsentLabel')}</span>
-    </label>
-    <button type="button" class="primary" id="w-enter">${t(lang, 'enterButton')}</button>
-    <p id="w-err" class="error-text" role="alert"></p>
-    <div class="row" style="justify-content:center">
-      <button type="button" id="w-offline-help">${t(lang, 'navHelp')} (${t(lang, 'helpOfflineBadge')})</button>
-      <button type="button" id="w-offline-learn">${t(lang, 'navLearn')}</button>
+
+    <div class="grid-2">
+      <button type="button" class="tile-btn sage" id="w-offline-help">
+        <strong>Free &amp; affordable therapists</strong>
+        <span class="muted">No sign-in or college needed</span>
+      </button>
+      <button type="button" class="tile-btn honey" id="w-offline-learn">
+        <strong>Calm toolkit &amp; breathing</strong>
+        <span class="muted">No AI · works offline</span>
+      </button>
     </div>
     <p class="muted" style="text-align:center">
-      <button type="button" id="w-admin" style="min-height:48px;border:none;background:transparent;text-decoration:underline">${t(lang, 'dashboardOpenBtn')}</button>
+      <button type="button" id="w-admin" style="min-height:48px;border:none;background:transparent;box-shadow:none;text-decoration:underline">${t(lang, 'dashboardOpenBtn')}</button>
     </p>
   `;
 
@@ -63,13 +74,13 @@ export function renderWelcomeView({ state, onNavigate }) {
   section.querySelector('#w-admin').onclick = () => onNavigate('dashboard');
 
   section.querySelector('#w-enter').onclick = async () => {
-    const code = section.querySelector('#w-code').value.trim();
+    const code = section.querySelector('#w-code').value.trim() || 'INDEPENDENT';
     const nickname = section.querySelector('#w-nick').value.trim();
     const checked = section.querySelector('#w-age').checked;
     const errEl = section.querySelector('#w-err');
 
-    if (!code || !checked) {
-      errEl.textContent = t(lang, 'welcomeErrorMissing');
+    if (!checked) {
+      errEl.textContent = 'Please tick the 18+ consent box to enter.';
       return;
     }
 

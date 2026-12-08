@@ -32,13 +32,13 @@ export function detectSuggestedAction(text) {
   if (/\b(breath|breathing|breathe|saans|pranayam|calm\s+me|calm\s+down|relax)\b/.test(lower)) {
     return { type: 'breathe', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(panic|panicky|panicking|freaking\s+out|heart\s+racing|can'?t\s+breathe|ghabrahat|bechaini)\b/.test(lower)) {
+  if (/\b(panic|panicky|panicking|freaking\s+out|heart\s+racing|can'?t\s+breathe|scared|anxious|anxiety|worried|nervous|overthinking|ghabrahat|bechaini)\b/.test(lower)) {
     return { type: 'breathe', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(ground|grounding|5-4-3-2-1|overwhelmed|spinning)\b/.test(lower)) {
+  if (/\b(ground|grounding|5-4-3-2-1|spinning)\b/.test(lower)) {
     return { type: 'grounding', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(timer|focus|can'?t\s+start|cant\s+start|procrastinat|5\s*min)\b/.test(lower)) {
+  if (/\b(timer|focus|can'?t\s+start|cant\s+start|cannot\s+start|procrastinat|overwhelmed|backlog|5\s*min)\b/.test(lower)) {
     return { type: 'timer', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
   if (/\b(self[\s-]?test|phq|gad|check[\s-]?in\s+test|screening|quiz)\b/.test(lower)) {
@@ -47,7 +47,7 @@ export function detectSuggestedAction(text) {
   if (/\b(journal|write\s+it\s+down|diary)\b/.test(lower)) {
     return { type: 'journal', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(counsellor|counselor|therapist|doctor|helpline|who\s+can\s+i\s+talk|campus\s+help|referral|idk\s+anyone|no\s+one\s+to\s+talk)\b/.test(lower)) {
+  if (/\b(counsellor|counselor|therapist|doctor|helpline|who\s+can\s+i\s+talk|campus\s+help|referral|idk\s+anyone|no\s+one|lonely|alone|isolated|affordable)\b/.test(lower)) {
     return { type: 'help', autoStart: false, route: 'help' };
   }
   return null;
@@ -245,7 +245,7 @@ function buildLocalGroundedReply({
   const lower = text.toLowerCase();
   const isFollowUp = history.length > 0;
 
-  // Direct calming / breathing request OR panic right now
+  // Direct calming / breathing request OR panic / scared / anxious right now
   if (/\b(breath|breathing|breathe|saans|pranayam|calm\s+me|calm\s+down|relax)\b/.test(lower)) {
     if (language === 'hi') {
       return 'ठीक है, आइए अभी यहीं साथ में धीमी साँस लें। नीचे दिया गया वृत्त शुरू हो गया है—बस उसकी गति के साथ अंदर और बाहर साँस लें, कुछ लिखने की ज़रूरत नहीं।';
@@ -256,14 +256,14 @@ function buildLocalGroundedReply({
     return "Right here with you—let's slow down together. I've started a gentle 1-minute breathing circle right below so you don't have to go searching for it. Just follow the circle at your own pace.";
   }
 
-  if (/\b(panic|panicky|panicking|freaking\s+out|heart\s+racing|can'?t\s+breathe|anxious|anxiety|worried|worry|nervous|mind won't stop|overthinking|ghabrahat|bechaini|tension|dar)\b/.test(lower)) {
+  if (/\b(panic|panicky|panicking|freaking\s+out|heart\s+racing|can'?t\s+breathe|scared|anxious|anxiety|worried|worry|nervous|mind won't stop|overthinking|ghabrahat|bechaini|tension|dar)\b/.test(lower)) {
     if (language === 'hi') {
-      return 'आप सुरक्षित हैं, और अभी सब कुछ एक साथ सुलझाने की ज़रूरत नहीं है। मैंने नीचे तुरंत शांत करने वाला श्वास अभ्यास शुरू किया है—एक मिनट इसके साथ साँस लें, और चाहें तो कैंपस मदद भी खोल सकते हैं।';
+      return 'आप सुरक्षित हैं, और अभी सब कुछ एक साथ सुलझाने की ज़रूरत नहीं है। मैंने नीचे तुरंत शांत करने वाला श्वास अभ्यास शुरू किया है—एक मिनट इसके साथ साँस लें, और चाहें तो बाहर की मुफ़्त व किफ़ायती मदद भी खोल सकते हैं।';
     }
     if (language === 'hinglish') {
-      return 'Aap abhi safe hain, aur ek saath sab solve karne ki zaroorat nahi hai. Maine neeche turant ek calm breathing circle start kar diya hai—1 minute iske saath saans lein, aur neeche campus help bhi khol sakte hain.';
+      return 'Aap abhi safe hain, aur ek saath sab solve karne ki zaroorat nahi hai. Maine neeche turant ek calm breathing circle start kar diya hai—1 minute iske saath saans lein, aur neeche se free ya affordable therapists bhi dekh sakte hain.';
     }
-    return "You're safe right here, and you don't have to figure anything out this second. When panic hits, settling your body comes first—I've started a gentle breathing circle right below, and you can also open your campus help map with one tap.";
+    return "You're safe right here, and you don't have to figure anything out this second. When fear or anxiety hits, settling your body comes first—I've started a gentle breathing circle right below, along with direct links to free & affordable therapists.";
   }
 
   if (/\b(ground|grounding|5-4-3-2-1|spinning)\b/.test(lower)) {
@@ -305,12 +305,12 @@ function buildLocalGroundedReply({
   // Loneliness / making friends / idk anyone
   if (/\b(lonely|alone|friend|friends|no one|idk\s+anyone|don'?t\s+know\s+anyone|akela|akele|akeli|left out|isolated)\b/.test(lower)) {
     if (language === 'hi') {
-      return 'मैं एक AI हूँ। नए माहौल में किसी को न जानना और अकेलापन महसूस होना बहुत आम है। नीचे आप कैंपस क्लब, पीयर सपोर्ट और काउंसलर की जानकारी सीधे देख सकते हैं।';
+      return 'मैं एक AI हूँ। नए माहौल में किसी को न जानना और अकेलापन महसूस होना बहुत आम है। नीचे आप मुफ़्त और किफ़ायती ऑनलाइन थेरेपी (iCall, Mann Talks, MindPeers) और सहायता विकल्प सीधे खोल सकते हैं—चाहे आपका कॉलेज मदद करे या नहीं।';
     }
     if (language === 'hinglish') {
-      return 'Main ek AI hoon. Naye campus mein kisi ko na jaanna aur akela feel karna bahut normal hai. Neeche button dabakar aap seedhe apne campus ke peer support clubs aur counsellor ki details dekh sakte hain.';
+      return 'Main ek AI hoon. Naye campus mein kisi ko na jaanna aur akela feel karna bahut normal hai. Chahe college se madad mile ya nahi, neeche se aap seedhe free aur affordable online counsellors (iCall, MindPeers, Mann Talks) dekh sakte hain.';
     }
-    return "I'm an AI, and not knowing anyone around you can feel really lonely—especially when everyone else seems settled in. You don't have to navigate this alone: I've linked your campus peer groups, clubs, and counsellor right below.";
+    return "I'm an AI, and not knowing anyone around you can feel really lonely. You don't need to rely on your college either—below you can jump straight to free & affordable external therapists and helplines like iCall, MindPeers, and Mann Talks.";
   }
 
   // FOMO / comparison / self-worth

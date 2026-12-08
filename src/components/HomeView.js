@@ -7,7 +7,7 @@ const TOPIC_CHIPS = [
   { id: 'studies', label: { en: 'Studies & exams', hi: 'पढ़ाई और परीक्षा', hinglish: 'Padhai aur exams' }, prompt: 'I am overwhelmed with studies and exams.' },
   { id: 'cant-start', label: { en: 'Can’t start', hi: 'शुरू नहीं हो पा रहा', hinglish: 'Shuru nahi ho raha' }, prompt: "I can't even start my work today." },
   { id: 'loneliness', label: { en: 'Loneliness', hi: 'अकेलापन', hinglish: 'Akelapan' }, prompt: 'I feel like I have no one here on campus.' },
-  { id: 'relationships', label: { en: 'Relationships', hi: 'रिश्ते', hinglish: 'Relationships' }, prompt: 'I am struggling with a relationship or family pressure.' },
+  { id: 'anxious', label: { en: 'Scared / panicky', hi: 'घबराहट', hinglish: 'Ghabrahat' }, prompt: 'im scared and anxious' },
   { id: 'sleep', label: { en: 'Sleep', hi: 'नींद', hinglish: 'Neend' }, prompt: "I'm up till 4 AM and cannot sleep." },
   { id: 'worth', label: { en: 'Self-worth', hi: 'आत्म-संदेह', hinglish: 'Self-doubt' }, prompt: 'I feel like everyone is better than me.' },
 ];
@@ -26,6 +26,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   const examOn = Boolean(state.user?.examSeasonMode);
 
   section.innerHTML = `
+    <p class="editorial-kicker">Your quiet corner</p>
     <figure class="plate-frame">
       <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
     </figure>
@@ -34,8 +35,9 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 19c3-8 8-12 14-14-1 7-5 12-14 14Z"/><path d="M6 19c-1-3-1-6 0-9"/></svg>
     </div>
     <p class="muted" style="text-align:center">${t(lang, 'homeSub')}</p>
+
     ${
-      examOn
+      examOn && state.college?.examStart
         ? `<div class="banner-notice banner-moss">
             <strong>${t(lang, 'examBannerTitle')}</strong>
             <p style="margin:0.25rem 0 0">${t(lang, 'examBannerBody')}</p>
@@ -43,24 +45,58 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
           </div>`
         : ''
     }
-    <div class="chips" id="topic-chips" aria-label="Common topics"></div>
-    <form id="home-quick-form" class="stack">
-      <div class="row">
-        <input id="home-quick-input" style="flex:1 1 14rem" aria-label="Write what is on your mind" placeholder="${t(lang, 'talkPlaceholder')}" />
-        ${isSpeechRecognitionSupported() ? `<button type="button" id="home-mic">${t(lang, 'micBtn')}</button>` : ''}
-      </div>
-      <button type="submit" class="primary">${t(lang, 'sendBtn')}</button>
-    </form>
+
+    <div class="grid-2" aria-label="Quick safe space paths">
+      <button type="button" class="tile-btn sage" id="tile-breathe">
+        <strong>Breathe &amp; settle</strong>
+        <span class="muted">1-minute calm circle (no AI)</span>
+      </button>
+      <button type="button" class="tile-btn honey" id="tile-help">
+        <strong>Affordable therapy</strong>
+        <span class="muted">Free NGOs &amp; ₹500+ online care</span>
+      </button>
+      <button type="button" class="tile-btn blush" id="tile-tests">
+        <strong>2-minute check-in</strong>
+        <span class="muted">PHQ-9, GAD-7 &amp; loneliness</span>
+      </button>
+      <button type="button" class="tile-btn" id="tile-journal">
+        <strong>Private journal</strong>
+        <span class="muted">Stays only on your device</span>
+      </button>
+    </div>
+
+    <div class="card stack">
+      <h2 style="font-size:1.18rem;margin:0">Write what is on your mind</h2>
+      <div class="chips" id="topic-chips" aria-label="Common topics"></div>
+      <form id="home-quick-form" class="stack">
+        <div class="row">
+          <input id="home-quick-input" style="flex:1 1 14rem" aria-label="Write what is on your mind" placeholder="${t(lang, 'talkPlaceholder')}" />
+          ${isSpeechRecognitionSupported() ? `<button type="button" id="home-mic">${t(lang, 'micBtn')}</button>` : ''}
+        </div>
+        <button type="submit" class="primary">${t(lang, 'sendBtn')}</button>
+      </form>
+    </div>
+
     <div class="tulsi-divider" aria-hidden="true"></div>
-    <h2 style="font-size:1.15rem">${t(lang, 'tabooTitle')}</h2>
-    <div class="chips" id="taboo-chips"></div>
-    <div class="card">
-      <div class="between">
-        <span><strong>No-AI tools</strong> — breathing, self-tests &amp; helplines</span>
-        <button type="button" id="home-open-learn">${t(lang, 'navLearn')}</button>
-      </div>
+    <div class="card-honey stack">
+      <h2 style="font-size:1.15rem;margin:0">${t(lang, 'tabooTitle')}</h2>
+      <div class="chips" id="taboo-chips"></div>
     </div>
   `;
+
+  section.querySelector('#tile-breathe').onclick = () => {
+    setState({ learnTab: 'toolkit' });
+    onNavigate('learn');
+  };
+  section.querySelector('#tile-help').onclick = () => onNavigate('help');
+  section.querySelector('#tile-tests').onclick = () => {
+    setState({ learnTab: 'tests' });
+    onNavigate('learn');
+  };
+  section.querySelector('#tile-journal').onclick = () => {
+    setState({ learnTab: 'toolkit' });
+    onNavigate('learn');
+  };
 
   async function launchChatWith(text, topicId = null) {
     let sessionId = state.sessionId;
@@ -143,8 +179,6 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       });
     };
   }
-
-  section.querySelector('#home-open-learn').onclick = () => onNavigate('learn');
 
   return section;
 }

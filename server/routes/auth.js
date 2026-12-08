@@ -38,10 +38,10 @@ export function createAuthRouter(store) {
       });
     }
 
-    const college = findCollege(collegeCode);
+    const college = findCollege(collegeCode || 'INDEPENDENT');
     if (!college) {
       return res.status(404).json({
-        error: 'College code not recognised. Try PILOT01, PILOT02, or DEMO18.',
+        error: 'College code not recognised. Try PILOT01, PILOT02, DEMO18, or continue privately without a college.',
         code: 'INVALID_COLLEGE_CODE',
       });
     }

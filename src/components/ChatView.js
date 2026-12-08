@@ -4,9 +4,9 @@ import { setState } from '../lib/state.js';
 import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib/voice.js';
 
 const STARTERS = [
+  'im scared and anxious',
   "I can't seem to start studying",
   "I've been feeling really low",
-  'Feels panicky right now',
   "Let's do a breathing exercise",
 ];
 
@@ -145,19 +145,37 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       }
       logEl.append(bubble);
 
-      // Render interactive calming / navigation card right below the latest assistant message if suggestedAction exists
-      const isLatest = idx === msgs.length - 1;
-      if (m.sender === 'assistant' && m.suggestedAction && isLatest && !isTyping) {
-        logEl.append(buildActionCard(m.suggestedAction));
+      // Always render the promised interactive calming/referral card right below the assistant reply
+      if (m.sender === 'assistant' && m.suggestedAction) {
+        const isLatest = idx === msgs.length - 1 && !isTyping;
+        logEl.append(buildActionCard(m.suggestedAction, isLatest));
       }
     });
   }
 
-  function buildActionCard(action) {
+  function buildActionCard(action, isLatest) {
     const card = document.createElement('div');
     card.className = 'inline-calm-card';
 
     if (action.type === 'breathe') {
+      if (!isLatest) {
+        card.innerHTML = `
+          <div class="between">
+            <strong>Calm breathing &amp; affordable support</strong>
+            <div class="row">
+              <button type="button" class="ghost" id="go-learn-old">Open Breathing →</button>
+              <button type="button" class="ghost" id="go-help-old">Affordable therapists →</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('#go-learn-old').onclick = () => {
+          setState({ learnTab: 'toolkit' });
+          onNavigate('learn');
+        };
+        card.querySelector('#go-help-old').onclick = () => onNavigate('help');
+        return card;
+      }
+
       card.innerHTML = `
         <div class="between">
           <strong>A quiet breath right here</strong>
@@ -167,7 +185,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <div class="row" style="justify-content:center">
           <button type="button" id="inline-orb-toggle">Pause</button>
           <button type="button" class="ghost" id="inline-go-learn">Open full Toolkit →</button>
-          <button type="button" class="ghost" id="inline-go-help">Campus help →</button>
+          <button type="button" class="ghost" id="inline-go-help">Free &amp; ₹500+ therapists →</button>
         </div>
       `;
 
@@ -191,7 +209,6 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         orb.style.transform = `scale(${inhale ? 1.15 : 0.86})`;
       };
 
-      // Auto-start immediately when opened
       setTimeout(tick, 60);
       inlineTimer = setInterval(tick, 4000);
 
@@ -226,7 +243,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     if (action.type === 'grounding') {
       card.innerHTML = `
         <strong>5-4-3-2-1 Grounding</strong>
-        <p style="margin:0">Look around slowly and notice: <strong>5</strong> things you see, <strong>4</strong> you can touch, <strong>3</strong> you hear, <strong>2</strong> you smell, <strong>1</strong> you taste.</p>
+        <p style="margin:0">Notice gently: <strong>5</strong> things you see, <strong>4</strong> you can touch, <strong>3</strong> you hear, <strong>2</strong> you smell, <strong>1</strong> you taste.</p>
         <div class="row">
           <button type="button" id="act-open-toolkit">Open Breathing &amp; Grounding →</button>
         </div>
@@ -268,12 +285,18 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       return card;
     }
 
-    // Default 'help' or 'journal'
+    // 'help' — independent, real free & affordable platforms right inside Chat
     card.innerHTML = `
-      <strong>Real people &amp; campus spaces</strong>
-      <p style="margin:0">See your campus counsellor, student listening circles, peer clubs, and local options.</p>
+      <strong>Real, affordable people — no college needed</strong>
+      <p style="margin:0">Reach free listening lines or low-cost Indian therapy platforms directly:</p>
       <div class="row">
-        <button type="button" class="primary" id="act-open-help">Open Campus Help Map →</button>
+        <a class="ext-btn" href="https://icallhelpline.org/" target="_blank" rel="noopener noreferrer">iCall (Free) ↗</a>
+        <a class="ext-btn" href="https://www.mindpeers.co/" target="_blank" rel="noopener noreferrer">MindPeers (₹500+) ↗</a>
+        <a class="ext-btn" href="https://www.manntalks.org/" target="_blank" rel="noopener noreferrer">Mann Talks (₹650+) ↗</a>
+        <a class="ext-btn" href="https://alternativestory.in/" target="_blank" rel="noopener noreferrer">Alternative Story ↗</a>
+      </div>
+      <div>
+        <button type="button" class="ghost" id="act-open-help">Browse all therapists &amp; helplines →</button>
       </div>
     `;
     card.querySelector('#act-open-help').onclick = () => onNavigate('help');
@@ -477,7 +500,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   if (state.suggestBridgeNote) {
     const notice = document.createElement('div');
     notice.className = 'banner-notice banner-moss';
-    notice.textContent = 'Ongoing strain noticed: you can tap "Make a Bridge Note" below to prepare a short note for your campus counsellor.';
+    notice.textContent = 'Ongoing strain noticed: you can tap "Make a Bridge Note" below to prepare a short note for your therapist or counsellor.';
     section.insertBefore(notice, section.querySelector('#chat-form'));
   }
 
