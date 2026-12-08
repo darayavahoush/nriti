@@ -3,17 +3,28 @@ import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib/voice.js';
 
+const STARTERS = [
+  "I can't seem to start studying",
+  "I've been feeling really low",
+  'My mind won’t stop racing',
+  'I feel lonely on campus',
+];
+
 export function renderChatView({ state, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
   const msgs = state.messages || [];
+  const isTyping = Boolean(state.isTyping);
 
   section.innerHTML = `
     <div class="chat-header-strip">
-      <div>
-        <h2 style="text-align:left;margin:0">${t(lang, 'talkTitle')}</h2>
-        <span class="muted">Nriti is an AI support tool, not a therapist or doctor.</span>
+      <div class="chat-avatar-wrap">
+        <img class="chat-avatar" src="/assets/plate-home.jpg" alt="" />
+        <div>
+          <h2 style="text-align:left;margin:0">${t(lang, 'talkTitle')}</h2>
+          <span class="muted"><span class="status-dot" aria-hidden="true"></span>Nriti · AI listener (not a therapist)</span>
+        </div>
       </div>
       ${
         msgs.length > 0
@@ -27,13 +38,19 @@ export function renderChatView({ state, onOpenHelp }) {
 
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
 
+    ${
+      msgs.length === 0 && !isTyping
+        ? `<div class="chips" id="chat-starters" aria-label="Quick conversation starters"></div>`
+        : ''
+    }
+
     <form id="chat-form" class="composer-card stack">
       <div class="row">
-        <input id="chat-input" style="flex:1 1 14rem" aria-label="Your message" placeholder="${t(lang, 'talkPlaceholder')}" autocomplete="off" />
-        ${isSpeechRecognitionSupported() ? `<button type="button" id="chat-mic">${t(lang, 'micBtn')}</button>` : ''}
+        <input id="chat-input" style="flex:1 1 14rem" aria-label="Your message" placeholder="${t(lang, 'talkPlaceholder')}" autocomplete="off" ${isTyping ? 'disabled' : ''} />
+        ${isSpeechRecognitionSupported() ? `<button type="button" id="chat-mic" ${isTyping ? 'disabled' : ''}>${t(lang, 'micBtn')}</button>` : ''}
       </div>
       <div class="row">
-        <button type="submit" class="primary" style="flex:1">${t(lang, 'sendBtn')}</button>
+        <button type="submit" class="primary" style="flex:1" ${isTyping ? 'disabled aria-busy="true"' : ''}>${isTyping ? 'Writing…' : t(lang, 'sendBtn')}</button>
         ${
           msgs.some((m) => m.sender === 'assistant')
             ? `<button type="button" class="ghost" id="chat-speak-last">${t(lang, 'readReplyBtn')}</button>`
@@ -108,10 +125,11 @@ export function renderChatView({ state, onOpenHelp }) {
   `;
 
   const logEl = section.querySelector('#chat-log');
-  if (msgs.length === 0) {
+  if (msgs.length === 0 && !isTyping) {
     const empty = document.createElement('div');
     empty.className = 'msg';
-    empty.textContent = "I'm an AI, and I'm listening. You can type or tap Speak in English, Hindi, or Hinglish.";
+    empty.textContent =
+      "Hi—I'm Nriti, an AI support space. Take your time. Write in English, Hindi, or Hinglish, or tap a starter below.";
     logEl.append(empty);
   } else {
     for (const m of msgs) {
@@ -128,19 +146,28 @@ export function renderChatView({ state, onOpenHelp }) {
     }
   }
 
-  section.querySelector('#chat-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const inputEl = section.querySelector('#chat-input');
-    const text = inputEl.value.trim();
-    if (!text) return;
-    inputEl.value = '';
+  if (isTyping) {
+    const typingEl = document.createElement('div');
+    typingEl.className = 'msg typing-msg';
+    typingEl.setAttribute('role', 'status');
+    typingEl.setAttribute('aria-label', t(lang, 'typingLabel'));
+    typingEl.innerHTML = `
+      <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="muted" style="font-size:0.9rem">${t(lang, 'typingLabel')}</span>
+    `;
+    logEl.append(typingEl);
+  }
 
+  async function submitText(text) {
+    if (!text || state.isTyping) return;
     const nextMsgs = [...(state.messages || []), { sender: 'user', text }];
-    setState({ messages: nextMsgs });
+    setState({ messages: nextMsgs, isTyping: true });
 
     try {
-      const res = await api.sendMessage({ sessionId: state.sessionId, text });
+      const minPause = new Promise((r) => setTimeout(r, 420));
+      const [res] = await Promise.all([api.sendMessage({ sessionId: state.sessionId, text }), minPause]);
       setState({
+        isTyping: false,
         sessionId: res.sessionId,
         messages: [
           ...nextMsgs,
@@ -161,6 +188,7 @@ export function renderChatView({ state, onOpenHelp }) {
       }
     } catch (err) {
       setState({
+        isTyping: false,
         messages: [
           ...nextMsgs,
           {
@@ -170,6 +198,26 @@ export function renderChatView({ state, onOpenHelp }) {
         ],
       });
     }
+  }
+
+  const startersEl = section.querySelector('#chat-starters');
+  if (startersEl) {
+    for (const s of STARTERS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = s;
+      b.onclick = () => submitText(s);
+      startersEl.append(b);
+    }
+  }
+
+  section.querySelector('#chat-form').onsubmit = (e) => {
+    e.preventDefault();
+    const inputEl = section.querySelector('#chat-input');
+    const text = inputEl.value.trim();
+    if (!text) return;
+    inputEl.value = '';
+    submitText(text);
   };
 
   // Voice tap-to-talk
@@ -236,6 +284,7 @@ export function renderChatView({ state, onOpenHelp }) {
       setState({
         sessionId: null,
         messages: [],
+        isTyping: false,
         offlineStep: null,
         suggestBridgeNote: false,
         gentleWrapUp: false,

@@ -9,6 +9,7 @@ const defaultState = {
   currentRoute: 'welcome',
   sessionId: null,
   messages: [], // Kept in memory/local session until deleted; never includes streaks
+  isTyping: false,
   offlineStep: null,
   suggestBridgeNote: false,
   gentleWrapUp: false,

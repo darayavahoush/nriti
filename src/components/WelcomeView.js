@@ -12,6 +12,11 @@ export function renderWelcomeView({ state, onNavigate }) {
       <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
     </figure>
     <h1>${t(lang, 'welcomeTitle')}</h1>
+    <div class="trust-pills" aria-label="Privacy guarantees">
+      <span class="trust-pill">Private</span>
+      <span class="trust-pill">No streaks</span>
+      <span class="trust-pill">18+ campus pilot</span>
+    </div>
     <div class="banner-notice">
       <p style="margin:0">${t(lang, 'welcomeNotice')}</p>
     </div>

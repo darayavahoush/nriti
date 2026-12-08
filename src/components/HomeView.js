@@ -62,16 +62,18 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   async function launchChatWith(text, topicId = null) {
     let sessionId = state.sessionId;
     if (!sessionId) {
-      const started = await api.startChat(topicId);
+      const started = await api.startChat(topicId).catch(() => ({ sessionId: null }));
       sessionId = started.sessionId;
     }
     const nextMsgs = [...(state.messages || []), { sender: 'user', text }];
-    setState({ sessionId, messages: nextMsgs, currentRoute: 'chat' });
+    setState({ sessionId, messages: nextMsgs, isTyping: true, currentRoute: 'chat' });
     onNavigate('chat');
 
     try {
-      const res = await api.sendMessage({ sessionId, text, topic: topicId });
+      const minPause = new Promise((r) => setTimeout(r, 420));
+      const [res] = await Promise.all([api.sendMessage({ sessionId, text, topic: topicId }), minPause]);
       setState({
+        isTyping: false,
         sessionId: res.sessionId,
         messages: [...nextMsgs, { sender: 'assistant', text: res.reply, riskLevel: res.riskLevel, citedArticles: res.citedArticles }],
         offlineStep: res.offlineStep || null,
@@ -82,6 +84,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       if (res.openUrgentModal) onOpenHelp(res.reply);
     } catch (err) {
       setState({
+        isTyping: false,
         messages: [...nextMsgs, { sender: 'assistant', text: err.message || 'Could not reach the chat service. Get Help and Learn still work offline.' }],
       });
     }

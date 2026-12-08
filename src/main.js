@@ -74,6 +74,13 @@ function render() {
       }),
     );
   }
+
+  if (route === 'chat') {
+    const typingEl = root.querySelector('.typing-msg');
+    if (typingEl) {
+      typingEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
 }
 
 subscribe(render);
