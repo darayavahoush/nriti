@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "api"
+      }
+    },
+    {
+      "source": "/((?!api/|assets/|icons/|sw\\.js|manifest\\.webmanifest).*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "nriti"
+      }
+    }
+  ],
+  "services": {
+    "nriti": {
+      "root": ".",
+      "framework": "vite",
+      "buildCommand": "npm ci && npm run build"
+    },
+    "api": {
+      "root": ".",
+      "framework": "express",
+      "entrypoint": "api/index.js"
+    }
+  }
+}

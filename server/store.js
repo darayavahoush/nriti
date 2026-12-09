@@ -9,7 +9,13 @@ import { encryptText, decryptText, hashUserForTelemetry } from './crypto.js';
  * In production on Azure Container Apps, connect to Azure PostgreSQL using db/schema.sql.
  * Note: Chat messages are encrypted at rest with AES-256-GCM; keys stay in env / Key Vault.
  */
-export function createStore(dataFilePath = path.resolve(process.cwd(), 'data', 'nriti-store.json')) {
+const defaultDataPath = process.env.NRITI_DATA_FILE
+  ? path.resolve(process.env.NRITI_DATA_FILE)
+  : process.env.VERCEL
+    ? '/tmp/nriti-store.json'
+    : path.resolve(process.cwd(), 'data', 'nriti-store.json');
+
+export function createStore(dataFilePath = defaultDataPath) {
   const isMemoryOnly = dataFilePath === ':memory:';
 
   let state = {
@@ -232,11 +238,37 @@ export function createStore(dataFilePath = path.resolve(process.cwd(), 'data', '
     state.users = state.users.filter((u) => u.id !== userId);
     state.deletionRecords.push({
       id: crypto.randomUUID(),
+      userId: user.id,
       collegeCode: user.collegeCode,
       deletedAt: new Date().toISOString(),
     });
     save();
     return true;
+  }
+
+  function isUserDeleted(userId) {
+    return state.deletionRecords.some((r) => r.userId === userId);
+  }
+
+  function ensureUserFromClaims(claims) {
+    const existing = getUser(claims.userId);
+    if (existing) return existing;
+    const today = new Date().toISOString().slice(0, 10);
+    const user = {
+      id: claims.userId,
+      collegeCode: String(claims.collegeCode || 'INDEPENDENT').toUpperCase(),
+      nickname: String(claims.nickname || 'friend').slice(0, 40) || 'friend',
+      isAdultVerified: true,
+      consentAcceptedAt: new Date().toISOString(),
+      language: ['en', 'hi', 'hinglish'].includes(claims.language) ? claims.language : 'en',
+      examSeasonMode: false,
+      activeDays: 1,
+      lastActiveDate: today,
+      createdAt: new Date().toISOString(),
+    };
+    state.users.push(user);
+    save();
+    return { ...user };
   }
 
   /**
@@ -329,6 +361,8 @@ export function createStore(dataFilePath = path.resolve(process.cwd(), 'data', '
     deleteSessionChats,
     exportUserData,
     deleteUserAndData,
+    isUserDeleted,
+    ensureUserFromClaims,
     recordEvent,
     getCollegeStats,
     purgeExpiredChats,

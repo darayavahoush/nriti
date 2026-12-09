@@ -462,7 +462,17 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
     try {
       const minPause = new Promise((r) => setTimeout(r, 420));
-      const [res] = await Promise.all([api.sendMessage({ sessionId: state.sessionId, text }), minPause]);
+      const [res] = await Promise.all([
+        api.sendMessage({
+          sessionId: state.sessionId,
+          text,
+          history: (state.messages || [])
+            .filter((m) => m && typeof m.text === 'string')
+            .slice(-14)
+            .map((m) => ({ sender: m.sender, text: m.text })),
+        }),
+        minPause,
+      ]);
       setState({
         isTyping: false,
         sessionId: res.sessionId,

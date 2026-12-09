@@ -54,7 +54,12 @@ export function createAuthRouter(store) {
       language: validLang,
     });
 
-    const token = signToken({ userId: user.id, collegeCode: user.collegeCode });
+    const token = signToken({
+      userId: user.id,
+      collegeCode: user.collegeCode,
+      nickname: user.nickname,
+      language: user.language,
+    });
 
     res.status(201).json({
       token,

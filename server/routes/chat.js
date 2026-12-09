@@ -57,7 +57,13 @@ export function createChatRouter(store) {
       });
     }
 
-    const history = store.getSessionMessages(session.id, user.id);
+    const storedHistory = store.getSessionMessages(session.id, user.id);
+    const clientHistory = Array.isArray(req.body?.history)
+      ? req.body.history
+          .filter((m) => m && (m.sender === 'user' || m.sender === 'assistant') && typeof m.text === 'string')
+          .slice(-16)
+      : [];
+    const history = storedHistory.length > 0 ? storedHistory : clientHistory;
     const sessionMinutes = (Date.now() - new Date(session.startedAt).getTime()) / 60000;
 
     const result = await generateSupportReply({

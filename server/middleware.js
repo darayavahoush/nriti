@@ -8,7 +8,10 @@ export function requireAuth(store) {
     if (!claims || !claims.userId) {
       return res.status(401).json({ error: 'Sign in with your college code first.' });
     }
-    const user = store.getUser(claims.userId);
+    let user = store.getUser(claims.userId);
+    if (!user && process.env.VERCEL && !store.isUserDeleted(claims.userId)) {
+      user = store.ensureUserFromClaims(claims);
+    }
     if (!user) {
       return res.status(401).json({ error: 'Account not found or deleted.' });
     }

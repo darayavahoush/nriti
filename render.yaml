@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: nriti
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NRITI_ENCRYPTION_KEY
+        generateValue: true
+      - key: NRITI_AUTH_SECRET
+        generateValue: true
+      - key: NRITI_ADMIN_CODE
+        generateValue: true
