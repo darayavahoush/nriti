@@ -296,3 +296,42 @@ test('Self-Image screening & MANAS learning articles endpoints', async () => {
     await srv.close();
   }
 });
+
+test('Multi-turn conversation memory: worthlessness -> talk it out never repeats verbatim', async () => {
+  const srv = await startTestServer();
+  try {
+    const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collegeCode: 'INDEPENDENT', nickname: 'Tara', isAdult: true, consentAccepted: true }),
+    });
+    const { token } = await joinRes.json();
+
+    const r1 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ text: 'im feeling worthless' }),
+    });
+    const d1 = await r1.json();
+    assert.doesNotMatch(d1.reply, /college counsellor/i);
+
+    const r2 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'no, i wanna talk this through and be okay' }),
+    });
+    const d2 = await r2.json();
+    assert.notEqual(d2.reply, d1.reply);
+
+    const r3 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'talk it out' }),
+    });
+    const d3 = await r3.json();
+    assert.notEqual(d3.reply, d2.reply);
+    assert.notEqual(d3.reply, d1.reply);
+  } finally {
+    await srv.close();
+  }
+});

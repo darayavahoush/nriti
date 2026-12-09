@@ -138,11 +138,16 @@ export async function generateSupportReply({
     reviewedAt: a.reviewedAt,
   }));
 
+  // Only suggest a Session Report automatically after sustained strain (2+ heavy turns or 6+ turns) OR if explicitly requested,
+  // unless the user just declined a Bridge Note / report right now.
   const gentleWrapUp = sessionMinutes >= config.sessionWrapMinutes;
   const dailyNudge = activeDays >= 3;
   const priorDistressCount = history.filter((m) => m.sender === 'user' && m.riskLevel && m.riskLevel !== 'everyday').length;
   const askedForReport = /\b(report|session\s+note|bridge\s+note|give\s+(to\s+)?(my\s+)?(therapist|counsellor|counselor))\b/i.test(text);
-  const suggestBridgeNote = riskLevel === 'ongoing' || priorDistressCount >= 2 || history.length >= 8 || askedForReport;
+  const userDeclinedReport = /^\s*(no|nah|not\s+now|no\s*,)/i.test(text) && !askedForReport;
+  const suggestBridgeNote =
+    !userDeclinedReport &&
+    (askedForReport || (riskLevel === 'ongoing' && priorDistressCount >= 1) || priorDistressCount >= 2 || history.length >= 8);
   const suggestedAction = detectSuggestedAction(text);
 
   // F5: Unknown medical/health questions must be referred, not guessed
@@ -248,6 +253,45 @@ export async function generateSupportReply({
   };
 }
 
+function inferActiveTheme(text, history = []) {
+  const allUserText = [
+    ...history.filter((m) => m.sender === 'user').map((m) => m.text),
+    text,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  if (/\b(worthless|useless|not good enough|hate myself|failure|better than me|fomo|ugly|stupid)\b/.test(allUserText)) {
+    return 'worthlessness';
+  }
+  if (/\b(panic|panicky|scared|anxious|anxiety|overthinking|racing|ghabrahat)\b/.test(allUserText)) {
+    return 'anxiety';
+  }
+  if (/\b(lonely|alone|no one|idk anyone|left out|isolated|akela)\b/.test(allUserText)) {
+    return 'loneliness';
+  }
+  if (/\b(exam|studies|backlog|assignment|can't start|procrastin|fail)\b/.test(allUserText)) {
+    return 'studies';
+  }
+  if (/\b(sleep|insomnia|4 am|4am|neend|tired|exhausted)\b/.test(allUserText)) {
+    return 'sleep';
+  }
+  if (/\b(down|sad|low|empty|cry|heavy|udaas)\b/.test(allUserText)) {
+    return 'low_mood';
+  }
+  return 'general';
+}
+
+function pickNonRepeating(candidates, history = []) {
+  const prevAssistant = new Set(
+    history.filter((m) => m.sender === 'assistant').map((m) => m.text.trim()),
+  );
+  for (const cand of candidates) {
+    if (!prevAssistant.has(cand.trim())) return cand;
+  }
+  return candidates[candidates.length - 1];
+}
+
 function buildLocalGroundedReply({
   text,
   history,
@@ -269,16 +313,6 @@ function buildLocalGroundedReply({
     return prefix + facts;
   }
 
-  if (riskLevel === 'ongoing') {
-    if (language === 'hi') {
-      return 'मैं एक AI हूँ और सुन रहा हूँ। जब यह बोझ कई हफ़्तों से चल रहा हो, तो किसी असली इंसान—जैसे कॉलेज काउंसलर या थेरेपिस्ट—से मिलना सच में मदद करता है। क्या आप चाहेंगे कि हम उनके साथ साझा करने के लिए एक छोटा ब्रिज नोट बनाएं?';
-    }
-    if (language === 'hinglish') {
-      return 'Main ek AI hoon aur aapki baat sun raha hoon. Jab yeh bojh kai hafton se chal raha ho, toh ek real insaan—jaise college counsellor ya therapist—se baat karna kaafi madad karta hai. Kya hum unhe dikhane ke liye ek chhota Bridge Note banayein?';
-    }
-    return "I'm an AI, and I hear how heavy this has been for a while. When something affects your sleep, classes, or mood for weeks, talking to a college counsellor or therapist really helps. Would you like to prepare a short Bridge Note so you don't have to explain everything from zero?";
-  }
-
   if (gentleWrapUp) {
     if (language === 'hi') {
       return 'हमने करीब 20 मिनट बात की है। स्क्रीन से थोड़ा विराम लें, एक घूँट पानी पिएँ, और नीचे दिया गया एक छोटा कदम आज़माएँ।';
@@ -290,7 +324,28 @@ function buildLocalGroundedReply({
   }
 
   const lower = text.toLowerCase();
-  const isFollowUp = history.length > 0;
+  const userTurns = history.filter((m) => m.sender === 'user').length;
+  const isFollowUp = userTurns > 0;
+  const activeTheme = inferActiveTheme(text, history);
+  const wantsToTalk = /\b(talk\s*(this|it)\s*(out|through)|wanna\s+talk|want\s+to\s+talk|just\s+listen|be\s+okay|help\s+me\s+process|yes|yeah|haan|baat\s+karni)\b/.test(lower);
+  const declinedReferral = /^\s*(no|nah|not\s+now|no\s*,)/i.test(lower);
+
+  // If ongoing risk AND it's a subsequent heavy turn (and user didn't just say "no, I want to talk"), gently offer therapy/report
+  if (riskLevel === 'ongoing' && userTurns >= 1 && !wantsToTalk && !declinedReferral) {
+    if (language === 'hi') {
+      return pickNonRepeating([
+        'मैं एक AI हूँ और सुन रहा हूँ। जब यह भारीपन कई हफ़्तों से चल रहा हो, तो किसी भरोसेमंद व्यक्ति या किफ़ायती थेरेपिस्ट से मिलना सच में मदद करता है। आप चाहें तो नीचे से थेरेपी सत्र रिपोर्ट बना सकते हैं, या हम यहीं बात जारी रख सकते हैं।',
+      ], history);
+    }
+    if (language === 'hinglish') {
+      return pickNonRepeating([
+        'Main ek AI hoon aur sun raha hoon. Jab yeh bojh kai hafton se chal raha ho, toh kisi bharosemand insaan ya affordable therapist se baat karna kaafi madad karta hai. Hum yahin baat jaari rakh sakte hain, ya aap neeche se Therapist Session Report bana sakte hain.',
+      ], history);
+    }
+    return pickNonRepeating([
+      "I'm an AI, and I hear how heavy this has been carrying on. We can keep talking it through right here—and whenever you're ready for human support, you can open our independent affordable therapists or prepare a Session Report below.",
+    ], history);
+  }
 
   // JPMR / ABC CBT / Sleep Music / Mirror / Inkblot direct responses
   if (suggestedAction?.type === 'jpmr') {
@@ -433,13 +488,74 @@ function buildLocalGroundedReply({
     return "I'm an AI, and not knowing anyone around you can feel really lonely. You don't need to rely on your college either—below you can jump straight to free & affordable external therapists and helplines like iCall, MindPeers, and Mann Talks.";
   }
 
-  // FOMO / comparison / self-worth
-  if (/\b(fomo|better than me|useless|not good enough|comparison|everyone else)\b/.test(lower)) {
+  // When the user explicitly asks to "talk it out" or declines referral to stay talking,
+  // respond directly to their active theme and guide the conversation step-by-step!
+  if (wantsToTalk || declinedReferral) {
+    const themeFollowUps = {
+      worthlessness: [
+        "Got it—let's stay right here and talk it through together. When that 'worthless' feeling hits, it usually grabs onto one specific moment or comparison. What happened recently that made that voice get so loud?",
+        "Okay, let's unpack it gently step by step. If you finish this sentence honestly without judging yourself—'Right now, I feel like I'm falling short because…'—what comes up?",
+        "Thank you for putting words to it. Notice how harsh that inner critic sounds right now. If someone you genuinely care about came to you tonight saying that exact same thing, what would you tell them?",
+      ],
+      anxiety: [
+        "Right here with you—we can talk through it slowly. When your mind is racing, what is the very first 'what-if' thought sitting at the front right now?",
+        "Let's take one piece at a time so it doesn't all pile up at once. Out of everything spinning right now, which single thing feels most urgent tonight—and what can wait until tomorrow?",
+      ],
+      loneliness: [
+        "I hear you—let's talk it through. Does the loneliness feel sharpest in the evenings, around other people who seem to have groups, or when you're in your room?",
+        "That makes a lot of sense. What kind of connection do you miss most right now—someone who gets your humour, someone to study next to, or just someone checking in?",
+      ],
+      studies: [
+        "Okay, let's break it down together. Which exact subject or deadline is sitting heaviest on your chest right now?",
+        "Let's take the pressure down a notch. What is the tiniest 10-minute piece of that work you could look at—or do we first need to figure out why it feels so scary to open?",
+      ],
+      sleep: [
+        "Let's talk through what keeps your mind awake. When you lie down at night, do your thoughts go straight to regrets about today or worries about tomorrow?",
+      ],
+      low_mood: [
+        "Got it—we'll stay right here and talk it through. Has today felt like a heavy fog all day, or did something specific knock the wind out of you?",
+        "That heaviness is exhausting to carry. What usually takes the smallest edge off for you on days like this—even by 5%?",
+      ],
+      general: [
+        "Okay, I'm listening—take your time. Start wherever feels easiest: what happened today, or what's been sitting on your chest this week?",
+        "I hear you. Let's slow down and sort through one thread at a time—what feels like the hardest part of what you're carrying right now?",
+      ],
+    };
+
+    if (language === 'hi') {
+      return pickNonRepeating([
+        'ठीक है, हम यहीं रुककर आराम से बात करते हैं। अभी सबसे ज़्यादा किस घटना या विचार ने आपको परेशान किया है?',
+        'मैं ध्यान से सुन रहा हूँ। बिना खुद को दोष दिए बताएं—इस समय मन में सबसे ज़्यादा क्या चल रहा है?',
+        'आप अकेले नहीं हैं। अगर यही बात आपका कोई करीबी दोस्त आपसे कहता, तो आप उसे क्या कहते?',
+      ], history);
+    }
+    if (language === 'hinglish') {
+      return pickNonRepeating([
+        'Theek hai, hum yahin aaram se baat karte hain. Abhi sabse zyada kis baat ya incident ki wajah se itna bhaari lag raha hai?',
+        'Main dhyan se sun raha hoon. Bina khud ko judge kiye batayein—is waqt sabse loud thought kya chal raha hai?',
+        'Agar aapka koi close dost aapko aaj raat bilkul yahi baat bolta, toh aap usse kya kehte?',
+      ], history);
+    }
+
+    const pool = themeFollowUps[activeTheme] || themeFollowUps.general;
+    return pickNonRepeating(pool, history);
+  }
+
+  // First-turn worthlessness / low self-worth (empathetic validation + gentle question instead of jumping straight to Bridge Note!)
+  if (/\b(worthless|useless|not good enough|hate myself|failure)\b/.test(lower)) {
+    return pickNonRepeating([
+      "I'm an AI, and I'm really glad you told me instead of keeping it inside. Feeling worthless hurts deeply—and a harsh thought isn't the truth about your value as a person. What happened recently that made you start feeling this way?",
+      "I hear how painful that thought is right now. You don't have to fix everything tonight—can you tell me a little more about what's making you feel like you're not enough lately?",
+    ], history);
+  }
+
+  // FOMO / comparison
+  if (/\b(fomo|better than me|comparison|everyone else)\b/.test(lower)) {
     return language === 'hi'
       ? 'मैं एक AI हूँ। दूसरों की बाहरी तस्वीर से अपनी अंदरूनी थकान की तुलना करना बहुत तकलीफ़देह होता है। आज अपने लिए थोड़ा नरम रहें।'
       : language === 'hinglish'
         ? 'Main ek AI hoon. Doosron ki highlight reel se apni thakan compare karna kaafi bhaari padta hai. Aaj khud par thoda narm rahein.'
-        : "I'm an AI. Comparing your hardest moments to everyone else's highlight reel is exhausting and unfair to you. Would taking a short break from social feeds tonight give you a little breathing room?";
+        : "I'm an AI. Comparing your hardest moments to everyone else's highlight reel is exhausting and unfair to you. What's making that comparison feel sharpest right now?";
   }
 
   // Sleep / late night
@@ -455,23 +571,31 @@ function buildLocalGroundedReply({
     return "You can take a quick 2-minute screening check right now—remember it's a check-in, never a medical diagnosis. Tap below to open Self-tests.";
   }
 
-  // Varied conversational follow-up so we never repeat the exact same sentence
+  // Context-aware non-repeating general follow-up reflecting the user's own words!
+  const shortEcho = text.length > 6 && text.length <= 70 ? `"${text.replace(/"/g, "'")}"` : 'what you just shared';
   const followUpVariantsEn = [
-    "I'm here with you. Would it help more right now to talk it out, try a 1-minute breathing reset, or look at real people you can talk to on campus?",
-    "Thank you for sharing that. You don't have to carry all of it at once—what feels like the gentlest next step for the next 10 minutes?",
+    `I'm listening. Tell me a bit more about ${shortEcho}—how long has this been sitting on your mind?`,
+    `That sounds really draining to carry alone. When ${shortEcho} comes up, what usually triggers it or makes it feel heavier?`,
+    "Thank you for trusting this space with that. Would it help right now to unpack one piece of it together, or try a quick calming reset?",
   ];
   if (language === 'hi') {
     return isFollowUp
-      ? 'मैं यहीं हूँ और सुन रहा हूँ। क्या आप अभी थोड़ा और लिखना चाहेंगे, या नीचे से कोई शांत गतिविधि या कैंपस मदद खोलना चाहेंगे?'
+      ? pickNonRepeating([
+          'मैं सुन रहा हूँ। इसके बारे में थोड़ा और बताएं—यह बोझ कब से महसूस हो रहा है?',
+          'इसे अकेले सहना थका देने वाला है। अभी आपको किस बात से थोड़ी राहत मिल सकती है?',
+        ], history)
       : 'मैं एक AI हूँ, और मैं ध्यान से सुन रहा हूँ। इस समय सबसे भारी हिस्सा क्या लग रहा है? हम इसे एक छोटे कदम में बाँट सकते हैं।';
   }
   if (language === 'hinglish') {
     return isFollowUp
-      ? 'Main yahin hoon aur sun raha hoon. Kya aap aur share karna chahenge, ya neeche se seedhe breathing exercise ya campus help kholna chahenge?'
+      ? pickNonRepeating([
+          'Main sun raha hoon. Iske baare mein thoda aur batayein—yeh kab se chal raha hai?',
+          'Ise akele jhelna kaafi thaka deta hai. Abhi kis cheez se aapko thoda halka mehsoos ho sakta hai?',
+        ], history)
       : 'Main ek AI hoon, aur main dhyan se sun raha hoon. Is waqt sabse zyada bhaari kya lag raha hai? Hum isse ek chhote step mein tod sakte hain.';
   }
   return isFollowUp
-    ? followUpVariantsEn[history.length % followUpVariantsEn.length]
+    ? pickNonRepeating(followUpVariantsEn, history)
     : "I'm an AI, and I'm listening. What feels like the heaviest part right now? Tell me in whatever words come easiest.";
 }
 

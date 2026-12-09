@@ -2,6 +2,7 @@ import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 import {
+  AMBIENT_MODES,
   startSleepMusic,
   stopSleepMusic,
   getSleepAudioStatus,
@@ -326,11 +327,9 @@ export function renderLearnView({ state, onOpenHelp }) {
 
         <div class="grid-2">
           <div class="field">
-            <label for="sl-mode">Soundscape</label>
+            <label for="sl-mode">Ambient soundscape</label>
             <select id="sl-mode">
-              <option value="pad60">Warm 60 BPM Pad + Soft Rain</option>
-              <option value="rain60">Monsoon Rain &amp; Brown Noise</option>
-              <option value="drone">Evening Tanpura Fifth Drone</option>
+              ${AMBIENT_MODES.map((m) => `<option value="${m.id}">${m.label}</option>`).join('')}
             </select>
           </div>
           <div class="field">
@@ -342,6 +341,7 @@ export function renderLearnView({ state, onOpenHelp }) {
             </select>
           </div>
         </div>
+        <p id="sl-mode-desc" class="muted" style="margin:0">${AMBIENT_MODES[0].desc}</p>
 
         <label class="check-label">
           <input type="checkbox" id="sl-with-aff" ${affirmations.length > 0 ? 'checked' : ''} />
@@ -386,6 +386,11 @@ export function renderLearnView({ state, onOpenHelp }) {
         </div>
       </div>
     `;
+
+    panel.querySelector('#sl-mode').onchange = (e) => {
+      const m = AMBIENT_MODES.find((x) => x.id === e.target.value);
+      if (m) panel.querySelector('#sl-mode-desc').textContent = m.desc;
+    };
 
     panel.querySelector('#sl-play').onclick = () => {
       const mode = panel.querySelector('#sl-mode').value;

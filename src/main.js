@@ -34,6 +34,35 @@ function render() {
   document.documentElement.setAttribute('data-grain', paperGrain ? 'on' : 'off');
   ensureHelpDialog();
 
+  let sceneEl = document.getElementById('mood-scene');
+  if (!sceneEl) {
+    sceneEl = document.createElement('div');
+    sceneEl.id = 'mood-scene';
+    sceneEl.className = 'mood-scene';
+    sceneEl.setAttribute('aria-hidden', 'true');
+    sceneEl.innerHTML = `
+      <div class="scene-layer scene-clouds"></div>
+      <div class="scene-layer scene-rain"></div>
+      <div class="scene-layer scene-bokeh">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="scene-layer scene-sunset">
+        <div class="sunset-sun"></div>
+        <svg class="sunset-palms" viewBox="0 0 400 180" preserveAspectRatio="none">
+          <path d="M0 180 Q35 120 70 88 Q45 92 22 104 Q55 76 92 78 Q72 64 46 66 Q88 55 118 76 Q102 92 92 120 Q114 96 142 96 Q116 116 95 140 L78 180 Z" fill="currentColor"/>
+          <path d="M400 180 Q360 115 325 84 Q352 90 375 102 Q342 72 305 74 Q328 60 352 62 Q312 52 285 72 Q302 88 310 115 Q286 92 260 94 Q288 114 310 138 L328 180 Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="scene-layer scene-steam">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="scene-layer scene-stars">
+        <div class="night-moon"></div>
+      </div>
+    `;
+    document.body.prepend(sceneEl);
+  }
+
   root.replaceChildren();
 
   const main = document.createElement('main');

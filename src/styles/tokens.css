@@ -1,120 +1,125 @@
 :root,
 :root[data-theme='monsoon'] {
   color-scheme: light;
-  --paper: #eef4f3;
-  --paper-edge: #e1ecea;
+  --paper: rgba(244, 249, 249, 0.84);
+  --paper-edge: #d8e8ea;
+  --bg-gradient: linear-gradient(175deg, #c6dce0 0%, #dfecec 46%, #d2e2db 100%);
   --paper-glow: rgba(45, 118, 114, 0.14);
   --paper-glow-moss: rgba(200, 116, 86, 0.11);
-  --leaf: #fafcfb;
-  --sage-card: #dfebe7;
-  --honey-card: #f6e7dc;
-  --blush-card: #f2e4e4;
-  --surface-alt: #e3ecea;
-  --user-bubble: #e0ece9;
+  --leaf: rgba(252, 254, 254, 0.92);
+  --sage-card: rgba(217, 233, 229, 0.9);
+  --honey-card: rgba(246, 231, 220, 0.92);
+  --blush-card: rgba(242, 228, 228, 0.92);
+  --surface-alt: #dfeceb;
+  --user-bubble: #dcece8;
   --ink: #1e3236;
   --ink-muted: #4b6166;
   --moss: #2d6f6a;
-  --moss-soft: rgba(45, 111, 106, 0.13);
+  --moss-soft: rgba(45, 111, 106, 0.14);
   --madder: #a63d46;
   --ochre: #c67652;
   --ochre-soft: rgba(198, 118, 82, 0.16);
   --hairline: rgba(30, 50, 54, 0.12);
   --hairline-strong: rgba(30, 50, 54, 0.24);
-  --nav-bg: rgba(238, 244, 243, 0.94);
+  --nav-bg: rgba(235, 243, 243, 0.9);
   --nav-active: rgba(45, 111, 106, 0.16);
-  --shadow: 0 6px 22px rgba(24, 48, 52, 0.07);
+  --shadow: 0 6px 22px rgba(24, 48, 52, 0.08);
 }
 
 :root[data-theme='kdrama'] {
   color-scheme: light;
-  --paper: #f4eef7;
-  --paper-edge: #eae1ef;
-  --paper-glow: rgba(180, 120, 168, 0.16);
-  --paper-glow-moss: rgba(214, 148, 72, 0.14);
-  --leaf: #fcf9fe;
-  --sage-card: #ebe2f2;
-  --honey-card: #faead8;
-  --blush-card: #f5e1e6;
+  --paper: rgba(249, 244, 252, 0.84);
+  --paper-edge: #e4d9ee;
+  --bg-gradient: linear-gradient(175deg, #d7cbe8 0%, #f1e1eb 52%, #fae4cf 100%);
+  --paper-glow: rgba(180, 120, 168, 0.18);
+  --paper-glow-moss: rgba(214, 148, 72, 0.16);
+  --leaf: rgba(253, 250, 255, 0.92);
+  --sage-card: rgba(235, 224, 243, 0.9);
+  --honey-card: rgba(250, 232, 212, 0.92);
+  --blush-card: rgba(246, 224, 232, 0.92);
   --surface-alt: #ece2f2;
-  --user-bubble: #f4e2e7;
+  --user-bubble: #f4e0e7;
   --ink: #2c2038;
   --ink-muted: #5d4f6b;
   --moss: #6d5284;
-  --moss-soft: rgba(109, 82, 132, 0.13);
+  --moss-soft: rgba(109, 82, 132, 0.14);
   --madder: #a83f4d;
   --ochre: #cf8a3c;
-  --ochre-soft: rgba(207, 138, 60, 0.16);
+  --ochre-soft: rgba(207, 138, 60, 0.17);
   --hairline: rgba(44, 32, 56, 0.12);
   --hairline-strong: rgba(44, 32, 56, 0.24);
-  --nav-bg: rgba(244, 238, 247, 0.94);
+  --nav-bg: rgba(245, 237, 249, 0.9);
   --nav-active: rgba(207, 138, 60, 0.18);
-  --shadow: 0 6px 22px rgba(44, 32, 56, 0.07);
+  --shadow: 0 6px 22px rgba(44, 32, 56, 0.08);
 }
 
 :root[data-theme='vicedusk'] {
   color-scheme: light;
-  --paper: #fdf1ea;
-  --paper-edge: #f5e3d9;
-  --paper-glow: rgba(232, 124, 98, 0.18);
-  --paper-glow-moss: rgba(42, 120, 130, 0.13);
-  --leaf: #fffaf7;
-  --sage-card: #e5eff1;
-  --honey-card: #fde8d6;
-  --blush-card: #f9e0df;
+  --paper: rgba(254, 246, 241, 0.83);
+  --paper-edge: #f4dcd2;
+  --bg-gradient: linear-gradient(175deg, #dfd2ec 0%, #fbd6cb 48%, #fde8c8 100%);
+  --paper-glow: rgba(232, 124, 98, 0.2);
+  --paper-glow-moss: rgba(42, 120, 130, 0.14);
+  --leaf: rgba(255, 251, 248, 0.92);
+  --sage-card: rgba(226, 239, 241, 0.9);
+  --honey-card: rgba(253, 230, 211, 0.92);
+  --blush-card: rgba(249, 222, 222, 0.92);
   --surface-alt: #f4e4db;
-  --user-bubble: #fbe4d6;
+  --user-bubble: #fbe2d2;
   --ink: #28213d;
   --ink-muted: #594f70;
   --moss: #236f76;
-  --moss-soft: rgba(35, 111, 118, 0.13);
+  --moss-soft: rgba(35, 111, 118, 0.14);
   --madder: #ab3c49;
   --ochre: #d97852;
-  --ochre-soft: rgba(217, 120, 82, 0.16);
+  --ochre-soft: rgba(217, 120, 82, 0.17);
   --hairline: rgba(40, 33, 61, 0.12);
   --hairline-strong: rgba(40, 33, 61, 0.24);
-  --nav-bg: rgba(253, 241, 234, 0.94);
+  --nav-bg: rgba(253, 241, 234, 0.9);
   --nav-active: rgba(217, 120, 82, 0.18);
-  --shadow: 0 6px 22px rgba(40, 33, 61, 0.07);
+  --shadow: 0 6px 22px rgba(40, 33, 61, 0.08);
 }
 
 :root[data-theme='chaiwood'] {
   color-scheme: light;
-  --paper: #f5eee3;
-  --paper-edge: #e9dfd0;
-  --paper-glow: rgba(196, 132, 48, 0.16);
+  --paper: rgba(248, 241, 230, 0.86);
+  --paper-edge: #e5d7c3;
+  --bg-gradient: linear-gradient(175deg, #f7ecd9 0%, #ecdec6 55%, #decab0 100%);
+  --paper-glow: rgba(196, 132, 48, 0.18);
   --paper-glow-moss: rgba(78, 108, 72, 0.12);
-  --leaf: #fcf9f2;
-  --sage-card: #e7eee2;
-  --honey-card: #f6e5c8;
-  --blush-card: #f3e2dc;
+  --leaf: rgba(253, 250, 243, 0.93);
+  --sage-card: rgba(229, 238, 224, 0.9);
+  --honey-card: rgba(246, 227, 198, 0.92);
+  --blush-card: rgba(243, 226, 220, 0.92);
   --surface-alt: #ebe0cf;
-  --user-bubble: #f3e3c8;
+  --user-bubble: #f3e1c4;
   --ink: #29211d;
   --ink-muted: #5f534c;
   --moss: #4b6946;
-  --moss-soft: rgba(75, 105, 70, 0.13);
+  --moss-soft: rgba(75, 105, 70, 0.14);
   --madder: #a3434a;
   --ochre: #c28329;
-  --ochre-soft: rgba(194, 131, 41, 0.16);
+  --ochre-soft: rgba(194, 131, 41, 0.17);
   --hairline: rgba(41, 33, 29, 0.12);
   --hairline-strong: rgba(41, 33, 29, 0.24);
-  --nav-bg: rgba(245, 238, 227, 0.94);
+  --nav-bg: rgba(245, 238, 227, 0.92);
   --nav-active: rgba(194, 131, 41, 0.18);
-  --shadow: 0 6px 22px rgba(41, 33, 29, 0.07);
+  --shadow: 0 6px 22px rgba(41, 33, 29, 0.08);
 }
 
 :root[data-theme='midnight'] {
   color-scheme: dark;
-  --paper: #171a26;
-  --paper-edge: #11131d;
-  --paper-glow: rgba(227, 177, 91, 0.13);
+  --paper: rgba(24, 28, 42, 0.84);
+  --paper-edge: #0f1320;
+  --bg-gradient: linear-gradient(175deg, #0b101c 0%, #161d31 55%, #201c2d 100%);
+  --paper-glow: rgba(227, 177, 91, 0.14);
   --paper-glow-moss: rgba(132, 178, 152, 0.1);
-  --leaf: #222637;
-  --sage-card: #212c2c;
-  --honey-card: #2e2924;
-  --blush-card: #30242a;
+  --leaf: rgba(34, 39, 57, 0.92);
+  --sage-card: rgba(32, 44, 44, 0.92);
+  --honey-card: rgba(47, 41, 35, 0.92);
+  --blush-card: rgba(48, 36, 42, 0.92);
   --surface-alt: #2b3044;
-  --user-bubble: #312c38;
+  --user-bubble: #322d3a;
   --ink: #f1e9d8;
   --ink-muted: #c2baa8;
   --moss: #96be9c;
@@ -124,9 +129,9 @@
   --ochre-soft: rgba(227, 177, 91, 0.17);
   --hairline: rgba(241, 233, 216, 0.13);
   --hairline-strong: rgba(241, 233, 216, 0.24);
-  --nav-bg: rgba(23, 26, 38, 0.94);
+  --nav-bg: rgba(21, 24, 36, 0.92);
   --nav-active: rgba(227, 177, 91, 0.18);
-  --shadow: 0 6px 24px rgba(0, 0, 0, 0.34);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
 }
 
 * {
@@ -148,13 +153,200 @@ html[data-scale='large'] {
 body {
   margin: 0;
   background-color: var(--paper-edge);
-  background-image:
-    radial-gradient(circle at 14% 0%, var(--paper-glow), transparent 55%),
-    radial-gradient(circle at 86% 24%, var(--paper-glow-moss), transparent 52%);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--ink);
   font: 1rem/1.64 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Distinct living atmospheric backdrop per theme */
+.mood-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+/* 1. Monsoon: drifting rain clouds + gentle falling rain */
+:root[data-theme='monsoon'] .scene-clouds {
+  display: block;
+  background:
+    radial-gradient(ellipse 38% 18% at 18% 14%, rgba(255, 255, 255, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 20% at 72% 10%, rgba(255, 255, 255, 0.48) 0%, transparent 72%),
+    radial-gradient(ellipse 35% 15% at 45% 22%, rgba(215, 232, 234, 0.45) 0%, transparent 72%);
+  animation: cloudDrift 34s ease-in-out infinite alternate;
+}
+
+:root[data-theme='monsoon'] .scene-rain {
+  display: block;
+  opacity: 0.42;
+  background-image:
+    repeating-linear-gradient(105deg, transparent 0 28px, rgba(45, 111, 106, 0.24) 28px 29.5px),
+    repeating-linear-gradient(105deg, transparent 0 46px, rgba(255, 255, 255, 0.35) 46px 47px);
+  background-size: 100% 180px;
+  animation: rainFall 1.35s linear infinite;
+}
+
+/* 2. Seoul Dusk (K-Drama): warm streetlamp twilight bokeh */
+:root[data-theme='kdrama'] .scene-bokeh {
+  display: block;
+}
+
+.scene-bokeh span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  animation: bokehFloat 14s ease-in-out infinite alternate;
+}
+
+.scene-bokeh span:nth-child(1) {
+  width: 240px;
+  height: 240px;
+  top: 8%;
+  left: 6%;
+  background: rgba(207, 138, 60, 0.28);
+}
+
+.scene-bokeh span:nth-child(2) {
+  width: 280px;
+  height: 280px;
+  top: 18%;
+  right: 5%;
+  background: rgba(182, 128, 189, 0.25);
+  animation-delay: -4s;
+}
+
+.scene-bokeh span:nth-child(3) {
+  width: 200px;
+  height: 200px;
+  bottom: 16%;
+  left: 12%;
+  background: rgba(235, 174, 122, 0.28);
+  animation-delay: -7s;
+}
+
+.scene-bokeh span:nth-child(4) {
+  width: 220px;
+  height: 220px;
+  bottom: 22%;
+  right: 12%;
+  background: rgba(145, 108, 175, 0.22);
+  animation-delay: -2s;
+}
+
+/* 3. Vice Sunset: horizon sun + palm silhouettes */
+:root[data-theme='vicedusk'] .scene-sunset {
+  display: block;
+}
+
+.sunset-sun {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 221, 166, 0.85) 0%, rgba(238, 146, 114, 0.45) 52%, transparent 72%);
+}
+
+.sunset-palms {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 220px;
+  color: rgba(35, 111, 118, 0.16);
+}
+
+/* 4. Chai & Teakwood: gentle rising warm steam wisps */
+:root[data-theme='chaiwood'] .scene-steam {
+  display: block;
+}
+
+.scene-steam span {
+  position: absolute;
+  bottom: -40px;
+  width: 140px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 250, 240, 0.52) 0%, transparent 70%);
+  filter: blur(18px);
+  animation: steamRise 11s ease-in-out infinite;
+}
+
+.scene-steam span:nth-child(1) { left: 10%; animation-delay: 0s; }
+.scene-steam span:nth-child(2) { left: 48%; animation-delay: -4s; }
+.scene-steam span:nth-child(3) { right: 10%; animation-delay: -7s; }
+
+/* 5. Candlelight Night: twinkling stars + crescent moon glow */
+:root[data-theme='midnight'] .scene-stars {
+  display: block;
+  background-image:
+    radial-gradient(2px 2px at 14% 18%, rgba(241, 233, 216, 0.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 28% 36%, rgba(227, 177, 91, 0.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 76% 14%, rgba(241, 233, 216, 0.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 34%, rgba(241, 233, 216, 0.65) 50%, transparent 100%),
+    radial-gradient(2px 2px at 19% 68%, rgba(227, 177, 91, 0.6) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 72%, rgba(241, 233, 216, 0.6) 50%, transparent 100%);
+  animation: starTwinkle 6s ease-in-out infinite alternate;
+}
+
+.night-moon {
+  position: absolute;
+  top: 7%;
+  right: 10%;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  box-shadow: -18px 10px 0 0 rgba(227, 177, 91, 0.42);
+  filter: drop-shadow(0 0 26px rgba(227, 177, 91, 0.35));
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-3%); }
+  100% { transform: translateX(3%); }
+}
+
+@keyframes rainFall {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: -32px 180px, -24px 180px; }
+}
+
+@keyframes bokehFloat {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-18px) scale(1.08); }
+}
+
+@keyframes steamRise {
+  0% { transform: translateY(0) scaleX(1); opacity: 0.2; }
+  50% { opacity: 0.6; }
+  100% { transform: translateY(-140px) scaleX(1.25); opacity: 0.15; }
+}
+
+@keyframes starTwinkle {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-clouds,
+  .scene-rain,
+  .scene-bokeh span,
+  .scene-steam span,
+  .scene-stars {
+    animation: none !important;
+  }
 }
 
 html[data-font='storybook'] body {
@@ -199,6 +391,7 @@ main {
   margin: 0 auto;
   padding: 0.9rem 1.35rem 8.5rem;
   background: var(--paper);
+  backdrop-filter: blur(8px);
   box-shadow: 0 0 46px rgba(24, 24, 30, 0.08);
   border-left: 1px solid var(--hairline);
   border-right: 1px solid var(--hairline);
