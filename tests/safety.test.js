@@ -214,6 +214,63 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
     });
     const d4 = await r4.json();
     assert.equal(d4.suggestedAction?.type, 'help');
+
+    const r5 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'I need JPMR muscle relaxation' }),
+    });
+    const d5 = await r5.json();
+    assert.equal(d5.suggestedAction?.type, 'jpmr');
+
+    const r6 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: "Let's try the ABC CBT technique" }),
+    });
+    const d6 = await r6.json();
+    assert.equal(d6.suggestedAction?.type, 'abc');
+
+    const r7 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: "I can't sleep, open sleep music" }),
+    });
+    const d7 = await r7.json();
+    assert.equal(d7.suggestedAction?.type, 'sleep_music');
+
+    // Therapist Session Report includes optional test scores & ABC entries
+    const repRes = await fetch(`${srv.baseUrl}/api/chat/bridge-note`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        sessionId: d1.sessionId,
+        testScores: [{ testId: 'phq9', total: 14, max: 27, band: 'moderate' }],
+        abcEntries: [{ a: 'Failed quiz', b: 'I am useless', d: 'One quiz does not define me' }],
+      }),
+    });
+    assert.equal(repRes.status, 200);
+    const repData = await repRes.json();
+    assert.match(repData.note, /THERAPIST \/ COUNSELLOR SESSION HANDOFF REPORT/);
+    assert.match(repData.note, /PHQ9: 14\/27/);
+    assert.match(repData.note, /Failed quiz/);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('Self-Image screening & MANAS learning articles endpoints', async () => {
+  const selfRes = scoreSelfTest('selfImage', [2, 3, 2, 2, 2, 2]);
+  assert.equal(selfRes.band, 'harsh_self_criticism');
+  assert.equal(selfRes.isDiagnosis, false);
+
+  const srv = await startTestServer();
+  try {
+    const artRes = await fetch(`${srv.baseUrl}/api/content/articles?lang=en`);
+    assert.equal(artRes.status, 200);
+    const data = await artRes.json();
+    assert.ok(data.articles.some((a) => /MANAS|NIMHANS/i.test(a.sourceOrg)));
+    assert.ok(data.articles.some((a) => /60 BPM/i.test(a.title)));
   } finally {
     await srv.close();
   }

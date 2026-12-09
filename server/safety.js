@@ -165,6 +165,23 @@ export function scoreSelfTest(testId, answers) {
     };
   }
 
+  if (testId === 'selfImage') {
+    if (answers.length !== 6) throw new Error('Self-Image check requires 6 answers (0 to 3 each).');
+    const total = answers.reduce((a, b) => a + Number(b), 0);
+    let band = 'steady';
+    if (total >= 12) band = 'harsh_self_criticism';
+    else if (total >= 7) band = 'mixed_self_view';
+    return {
+      testId,
+      total,
+      max: 18,
+      band,
+      urgent: false,
+      isDiagnosis: false,
+      needsClinicianSignoffNotice: true,
+    };
+  }
+
   throw new Error(`Unknown self-test: ${testId}`);
 }
 

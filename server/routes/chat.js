@@ -138,12 +138,14 @@ export function createChatRouter(store) {
   });
 
   router.post('/bridge-note', (req, res) => {
-    const { sessionId } = req.body || {};
+    const { sessionId, testScores = [], abcEntries = [] } = req.body || {};
     const messages = sessionId ? store.getSessionMessages(sessionId, req.user.id) : [];
     const note = buildBridgeNote({
       nickname: req.user.nickname,
       messages,
       language: req.user.language,
+      testScores,
+      abcEntries,
     });
     res.json({ note });
   });

@@ -25,7 +25,11 @@ export const api = {
   sendMessage: (payload) => request('/api/chat/send', { method: 'POST', body: JSON.stringify(payload) }),
   endChat: (payload) => request('/api/chat/end', { method: 'POST', body: JSON.stringify(payload) }),
   deleteChat: (sessionId) => request(`/api/chat/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }),
-  bridgeNote: (sessionId) => request('/api/chat/bridge-note', { method: 'POST', body: JSON.stringify({ sessionId }) }),
+  bridgeNote: (payload) =>
+    request('/api/chat/bridge-note', {
+      method: 'POST',
+      body: JSON.stringify(typeof payload === 'string' ? { sessionId: payload } : payload),
+    }),
   sayItForMe: (payload) => request('/api/chat/say-it-for-me', { method: 'POST', body: JSON.stringify(payload) }),
   transcribeVoice: (transcript) =>
     request('/api/voice/transcribe', { method: 'POST', body: JSON.stringify({ transcript }) }),

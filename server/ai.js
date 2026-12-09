@@ -29,6 +29,21 @@ function isMedicalOrTabooQuestion(text) {
  */
 export function detectSuggestedAction(text) {
   const lower = String(text || '').toLowerCase();
+  if (/\b(jpmr|jacobson|progressive\s+muscle|muscle\s+relax|shoulders?\s+tight|body\s+tense)\b/.test(lower)) {
+    return { type: 'jpmr', autoStart: true, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(sleep\s+music|affirmation|affirmations|can'?t\s+sleep|cannot\s+sleep|insomnia|4\s*am|4am|neend\s+nahi)\b/.test(lower)) {
+    return { type: 'sleep_music', autoStart: false, route: 'learn', tab: 'sleep' };
+  }
+  if (/\b(abc\s*(model|technique|therapy)?|thought\s+record|cbt|reframe|belief|dispute|rain\s+technique)\b/.test(lower)) {
+    return { type: 'abc', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(mirror|self[\s-]?image|how\s+i\s+look|hate\s+my\s+(body|face|self))\b/.test(lower)) {
+    return { type: 'mirror', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(inkblot|rorschach|roche)\b/.test(lower)) {
+    return { type: 'inkblot', autoStart: false, route: 'learn', tab: 'tests' };
+  }
   if (/\b(breath|breathing|breathe|saans|pranayam|calm\s+me|calm\s+down|relax)\b/.test(lower)) {
     return { type: 'breathe', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
@@ -47,7 +62,7 @@ export function detectSuggestedAction(text) {
   if (/\b(journal|write\s+it\s+down|diary)\b/.test(lower)) {
     return { type: 'journal', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(counsellor|counselor|therapist|doctor|helpline|who\s+can\s+i\s+talk|campus\s+help|referral|idk\s+anyone|no\s+one|lonely|alone|isolated|affordable)\b/.test(lower)) {
+  if (/\b(counsellor|counselor|therapist|doctor|helpline|who\s+can\s+i\s+talk|campus\s+help|referral|idk\s+anyone|no\s+one|lonely|alone|isolated|affordable|report\s+for\s+(my\s+)?(therapist|counsellor))\b/.test(lower)) {
     return { type: 'help', autoStart: false, route: 'help' };
   }
   return null;
@@ -95,7 +110,9 @@ export async function generateSupportReply({
 
   const gentleWrapUp = sessionMinutes >= config.sessionWrapMinutes;
   const dailyNudge = activeDays >= 3;
-  const suggestBridgeNote = riskLevel === 'ongoing';
+  const priorDistressCount = history.filter((m) => m.sender === 'user' && m.riskLevel && m.riskLevel !== 'everyday').length;
+  const askedForReport = /\b(report|session\s+note|bridge\s+note|give\s+(to\s+)?(my\s+)?(therapist|counsellor|counselor))\b/i.test(text);
+  const suggestBridgeNote = riskLevel === 'ongoing' || priorDistressCount >= 2 || history.length >= 8 || askedForReport;
   const suggestedAction = detectSuggestedAction(text);
 
   // F5: Unknown medical/health questions must be referred, not guessed
@@ -245,6 +262,39 @@ function buildLocalGroundedReply({
   const lower = text.toLowerCase();
   const isFollowUp = history.length > 0;
 
+  // JPMR / ABC CBT / Sleep Music / Mirror / Inkblot direct responses
+  if (suggestedAction?.type === 'jpmr') {
+    return language === 'hi'
+      ? 'आइए जेपीएमआर (JPMR — क्रमिक मांसपेशी विश्राम) करें: एक मांसपेशी समूह को 5 सेकंड हल्के से कसें, फिर 12 सेकंड पूरी तरह ढीला छोड़ दें। मैंने नीचे JPMR शुरू कर दिया है।'
+      : language === 'hinglish'
+        ? 'Chalo JPMR (muscle tense & release) karte hain: 5 second halke se tense karein aur 12 second bilkul dheela chhod dein. Neeche JPMR start ho gaya hai.'
+        : "Let's release that physical tension with JPMR (Jacobson's Progressive Muscle Relaxation). I've opened the guided step-by-step timer right below—tense gently for 5s, then let go completely for 12s.";
+  }
+
+  if (suggestedAction?.type === 'abc') {
+    return language === 'hi'
+      ? 'आइए CBT की ABC तकनीक साथ में करें: A (क्या घटना हुई), B (मन में क्या विचार आया), C (कैसा महसूस हुआ) — और फिर एक संतुलित उत्तर चुनें। नीचे भरें।'
+      : language === 'hinglish'
+        ? 'Chalo CBT ki ABC technique saath mein karte hain: A (kya hua), B (dimaag mein kya belief aaya), C (kaisa feel hua) — aur phir ek balanced thought banate hain.'
+        : "Let's walk through the CBT ABC technique together right below: write down A (what happened), B (the belief/thought that popped up), and C (how it made you feel), then we'll gently test the belief.";
+  }
+
+  if (suggestedAction?.type === 'sleep_music') {
+    return language === 'hi'
+      ? 'नींद के लिए 60 BPM की धीमी लय और आपकी अपनी आवाज़ में रिकॉर्ड किए गए शांत वाक्य बहुत मदद कर सकते हैं। नीचे क्लिक करके स्लीप म्यूज़िक मोड खोलें।'
+      : language === 'hinglish'
+        ? 'Neend ke liye 60 BPM slow music aur aapki apni voice mein record kiye calm affirmations kaafi help karte hain. Neeche tap karke Sleep Music Mode kholein.'
+        : 'For late nights, our Sleep Music Mode uses a research-backed 60 BPM warm harmonic pulse where you can also play calm affirmations recorded in your own voice. Tap below to open it.';
+  }
+
+  if (suggestedAction?.type === 'mirror') {
+    return "Being hard on how you look or who you are hurts deeply. I've linked our gentle Mirror & Daily Affirmation activity below—no harsh judgement, just one kind truth at a time.";
+  }
+
+  if (suggestedAction?.type === 'inkblot') {
+    return "You can try our Inkblot Reflection Studio right below—inspired by symmetrical Rorschach plates as a creative self-reflection mirror (not a clinical diagnosis).";
+  }
+
   // Direct calming / breathing request OR panic / scared / anxious right now
   if (/\b(breath|breathing|breathe|saans|pranayam|calm\s+me|calm\s+down|relax)\b/.test(lower)) {
     if (language === 'hi') {
@@ -385,18 +435,59 @@ function pickOfflineStep(text, language) {
       : 'Take a 5-minute walk without your phone, drink some water, or text one person you trust.';
 }
 
-export function buildBridgeNote({ nickname, messages, language = 'en' }) {
+export function buildBridgeNote({ nickname, messages, language = 'en', testScores = [], abcEntries = [] }) {
   const userMessages = messages.filter((m) => m.sender === 'user').map((m) => m.text);
   const topics = Array.from(new Set(messages.map((m) => m.topic).filter(Boolean)));
-  const snippet = userMessages.slice(-3).join(' / ').slice(0, 260);
+  const riskTiers = Array.from(new Set(messages.map((m) => m.riskLevel).filter(Boolean)));
+  const snippet = userMessages.slice(-4).map((t, i) => `  ${i + 1}. "${t.slice(0, 140)}"`).join('\n');
+  const dateStr = new Date().toISOString().slice(0, 10);
+
+  const scoreLines = (testScores || [])
+    .slice(0, 4)
+    .map((s) => `  • ${s.testId.toUpperCase()}: ${s.total}/${s.max} (${s.band.replace(/_/g, ' ')})`)
+    .join('\n');
+
+  const abcLines = (abcEntries || [])
+    .slice(0, 2)
+    .map((a) => `  • Event (A): ${a.a} | Belief (B): ${a.b} | Reframe: ${a.d || 'In progress'}`)
+    .join('\n');
 
   if (language === 'hi') {
-    return `काउंसलर के लिए ब्रिज नोट (${nickname}):\nमुख्य विषय: ${topics.join(', ') || 'सामान्य तनाव'}\nहाल की बातें: ${snippet || 'छात्र व्यक्तिगत रूप से साझा करना चाहते हैं।'}\nनोट: यह सारांश केवल छात्र की अनुमति से साझा किया जा रहा है।`;
+    return [
+      `=== काउंसलर / थेरेपिस्ट सत्र रिपोर्ट (${dateStr}) ===`,
+      `छात्र का नाम: ${nickname}`,
+      `मुख्य विषय: ${topics.join(', ') || 'सामान्य मानसिक दबाव'}`,
+      `संकेत स्तर: ${riskTiers.includes('urgent') ? 'तत्काल सहायता (Urgent)' : riskTiers.includes('ongoing') ? 'लगातार दबाव (Ongoing)' : 'दैनिक (Everyday)'}`,
+      '',
+      'छात्र द्वारा साझा की गई मुख्य बातें:',
+      snippet || '  (छात्र सीधे बातचीत में साझा करना चाहते हैं)',
+      scoreLines ? `\nस्व-जाँच परिणाम (स्क्रीनिंग, निदान नहीं):\n${scoreLines}` : '',
+      abcLines ? `\nकिए गए CBT (ABC) अभ्यास:\n${abcLines}` : '',
+      '',
+      'नोट: यह रिपोर्ट केवल छात्र की सहमति से तैयार की गई है ताकि थेरेपी सत्र में शून्य से शुरुआत न करनी पड़े। Nriti एक AI सहायता उपकरण है, चिकित्सकीय निदान नहीं।',
+    ]
+      .filter(Boolean)
+      .join('\n');
   }
-  if (language === 'hinglish') {
-    return `Counsellor ke liye Bridge Note (${nickname}):\nTopics: ${topics.join(', ') || 'General stress'}\nMain points: ${snippet || 'Student khud baat karna chahte hain.'}\nNote: Yeh summary sirf student ki marzi se share ki gayi hai.`;
-  }
-  return `Bridge Note for Counsellor (${nickname}):\nTopics raised: ${topics.join(', ') || 'General wellbeing'}\nStudent's own summary points: ${snippet || 'Prefer to share in person.'}\nShared voluntarily by the student so they do not have to start from zero.`;
+
+  return [
+    `=== NRITI THERAPIST / COUNSELLOR SESSION HANDOFF REPORT (${dateStr}) ===`,
+    `Preferred name: ${nickname}`,
+    `Main themes raised: ${topics.join(', ') || 'General stress / emotional support'}`,
+    `Support intensity noticed: ${riskTiers.includes('urgent') ? 'Urgent safety escalation triggered' : riskTiers.includes('ongoing') ? 'Ongoing / multi-week strain' : 'Everyday support'}`,
+    '',
+    "Student's own recent messages:",
+    snippet || '  (Student prefers to explain in person)',
+    scoreLines ? `\nSelf-check screening scores (non-diagnostic):\n${scoreLines}` : '',
+    abcLines ? `\nCBT (ABC) thought reflections tried:\n${abcLines}` : '',
+    '',
+    'Questions or goals for this session:',
+    '  • [Add anything you want your therapist to know first]',
+    '',
+    'Note: Shared voluntarily by the student so they do not have to start from zero. Nriti is an AI support tool, not a clinical diagnosis.',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 export function buildSayItDraft({ recipient, context, language = 'en' }) {

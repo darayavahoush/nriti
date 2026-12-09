@@ -22,14 +22,16 @@ function render() {
   const state = getState();
   const route = state.currentRoute || (state.token ? 'home' : 'welcome');
   const lang = state.language || 'en';
-  const theme = state.theme || 'auto';
+  const theme = state.theme || 'monsoon';
+  const fontStyle = state.fontStyle || 'editorial';
+  const fontScale = state.fontScale || 'regular';
+  const paperGrain = state.paperGrain !== false;
 
   document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
-  if (theme === 'light' || theme === 'dark') {
-    document.documentElement.setAttribute('data-theme', theme);
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-  }
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-font', fontStyle);
+  document.documentElement.setAttribute('data-scale', fontScale);
+  document.documentElement.setAttribute('data-grain', paperGrain ? 'on' : 'off');
   ensureHelpDialog();
 
   root.replaceChildren();

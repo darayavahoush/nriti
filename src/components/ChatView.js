@@ -5,9 +5,9 @@ import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib
 
 const STARTERS = [
   'im scared and anxious',
-  "I can't seem to start studying",
-  "I've been feeling really low",
-  "Let's do a breathing exercise",
+  "Let's try the ABC CBT technique",
+  'I need JPMR muscle relaxation',
+  "I can't sleep, open sleep music",
 ];
 
 export function renderChatView({ state, onNavigate, onOpenHelp }) {
@@ -61,6 +61,16 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     </form>
 
     ${
+      state.suggestBridgeNote
+        ? `<div class="banner-notice banner-moss stack" style="gap:0.5rem">
+            <strong>Would you like a Therapist / Counsellor Session Report?</strong>
+            <p style="margin:0">Because this has been weighing heavily on you, Nriti can prepare a structured summary (themes, your self-check scores, and ABC reflections) so you don’t have to explain everything from zero in therapy.</p>
+            <div><button type="button" class="primary" id="btn-open-report-banner">Prepare Session Report</button></div>
+          </div>`
+        : ''
+    }
+
+    ${
       state.offlineStep
         ? `<div class="card-double stack">
             <div class="between">
@@ -85,15 +95,17 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     }
 
     <div class="row">
-      <button type="button" class="ghost" id="btn-bridge">${t(lang, 'bridgeNoteBtn')}</button>
+      <button type="button" class="ghost" id="btn-bridge">Prepare Therapist Session Report</button>
       <button type="button" class="ghost" id="btn-sayit">${t(lang, 'sayItBtn')}</button>
     </div>
 
     <div id="bridge-box" class="card stack" hidden>
-      <h3>Bridge Note (only you choose who sees this)</h3>
-      <textarea id="bridge-text" aria-label="Bridge note text"></textarea>
+      <h3>Therapist / Counsellor Session Report</h3>
+      <p class="muted" style="margin:0">Edit anything you want before copying or downloading. Nothing is ever sent without you.</p>
+      <textarea id="bridge-text" rows="10" aria-label="Therapist session report text"></textarea>
       <div class="row">
-        <button type="button" id="bridge-copy">Copy note</button>
+        <button type="button" class="primary" id="bridge-copy">Copy report</button>
+        <button type="button" id="bridge-download">Download .txt</button>
         <button type="button" class="ghost" id="bridge-close">Hide</button>
       </div>
       <p id="bridge-status" class="muted" role="status" style="margin:0"></p>
@@ -145,7 +157,6 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       }
       logEl.append(bubble);
 
-      // Always render the promised interactive calming/referral card right below the assistant reply
       if (m.sender === 'assistant' && m.suggestedAction) {
         const isLatest = idx === msgs.length - 1 && !isTyping;
         logEl.append(buildActionCard(m.suggestedAction, isLatest));
@@ -184,7 +195,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <div class="inline-orb" id="inline-orb" aria-live="polite">Breathe in</div>
         <div class="row" style="justify-content:center">
           <button type="button" id="inline-orb-toggle">Pause</button>
-          <button type="button" class="ghost" id="inline-go-learn">Open full Toolkit →</button>
+          <button type="button" class="ghost" id="inline-go-learn">Open JPMR &amp; Toolkit →</button>
           <button type="button" class="ghost" id="inline-go-help">Free &amp; ₹500+ therapists →</button>
         </div>
       `;
@@ -240,46 +251,92 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       return card;
     }
 
-    if (action.type === 'grounding') {
+    if (action.type === 'jpmr') {
       card.innerHTML = `
-        <strong>5-4-3-2-1 Grounding</strong>
-        <p style="margin:0">Notice gently: <strong>5</strong> things you see, <strong>4</strong> you can touch, <strong>3</strong> you hear, <strong>2</strong> you smell, <strong>1</strong> you taste.</p>
+        <div class="between">
+          <strong>JPMR — Progressive Muscle Relaxation</strong>
+          <span class="badge">Body calm</span>
+        </div>
+        <p style="margin:0">Curl your shoulders up toward your ears and clench your fists gently for 5 seconds while breathing in… then drop them completely for 12 seconds.</p>
         <div class="row">
-          <button type="button" id="act-open-toolkit">Open Breathing &amp; Grounding →</button>
+          <button type="button" class="primary" id="act-open-jpmr">Open full guided JPMR timer →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-jpmr').onclick = () => {
+        setState({ learnTab: 'toolkit' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'abc') {
+      card.innerHTML = `
+        <strong>ABC Thought Helper (CBT)</strong>
+        <input id="c-abc-a" placeholder="A: What happened?" />
+        <input id="c-abc-b" placeholder="B: What belief popped into your head?" />
+        <input id="c-abc-d" placeholder="D: One fairer, kinder thought" />
+        <div class="row">
+          <button type="button" class="primary" id="c-abc-save">Save ABC reflection</button>
+          <button type="button" class="ghost" id="c-abc-open">Open full CBT Toolkit →</button>
+        </div>
+        <p id="c-abc-status" class="muted" role="status" style="margin:0"></p>
+      `;
+      card.querySelector('#c-abc-save').onclick = () => {
+        const a = card.querySelector('#c-abc-a').value.trim();
+        const b = card.querySelector('#c-abc-b').value.trim();
+        const d = card.querySelector('#c-abc-d').value.trim();
+        if (!a && !b) return;
+        const updated = [{ ts: Date.now(), a, b, c: '', d }, ...(state.abcEntries || [])];
+        setState({ abcEntries: updated });
+        card.querySelector('#c-abc-status').textContent = 'Saved! It can also be included in your Therapist Session Report.';
+      };
+      card.querySelector('#c-abc-open').onclick = () => {
+        setState({ learnTab: 'toolkit' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'sleep_music') {
+      card.innerHTML = `
+        <strong>60 BPM Sleep Music &amp; Voice Affirmations</strong>
+        <p style="margin:0">Open the sleep soundscape player and layer your own recorded calm affirmations.</p>
+        <div class="row">
+          <button type="button" class="primary" id="act-open-sleep">Open Sleep Music Mode →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-sleep').onclick = () => {
+        setState({ learnTab: 'sleep' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'mirror' || action.type === 'inkblot' || action.type === 'tests') {
+      const targetTab = action.type === 'mirror' ? 'toolkit' : 'tests';
+      card.innerHTML = `
+        <strong>${action.type === 'mirror' ? 'Mirror & Daily Affirmation Activity' : action.type === 'inkblot' ? 'Inkblot Reflection Studio' : '2-minute Self-checks'}</strong>
+        <div class="row">
+          <button type="button" class="primary" id="act-open-target">Open now →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-target').onclick = () => {
+        setState({ learnTab: targetTab });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'grounding' || action.type === 'timer') {
+      card.innerHTML = `
+        <strong>${action.type === 'grounding' ? '5-4-3-2-1 Grounding' : 'Start small (5-minute timer)'}</strong>
+        <p style="margin:0">${action.type === 'grounding' ? 'Notice 5 things you see, 4 you touch, 3 you hear, 2 you smell, 1 you taste.' : 'Break overwhelm into one tiny 5-minute step.'}</p>
+        <div class="row">
+          <button type="button" class="primary" id="act-open-toolkit">Open Calm &amp; Body Toolkit →</button>
         </div>
       `;
       card.querySelector('#act-open-toolkit').onclick = () => {
         setState({ learnTab: 'toolkit' });
-        onNavigate('learn');
-      };
-      return card;
-    }
-
-    if (action.type === 'timer') {
-      card.innerHTML = `
-        <strong>Start small (5 minutes)</strong>
-        <p style="margin:0">Jump straight into the 5-minute Task Breaker &amp; Focus Timer without opening chat.</p>
-        <div class="row">
-          <button type="button" class="primary" id="act-open-timer">Open 5-minute Timer →</button>
-        </div>
-      `;
-      card.querySelector('#act-open-timer').onclick = () => {
-        setState({ learnTab: 'toolkit' });
-        onNavigate('learn');
-      };
-      return card;
-    }
-
-    if (action.type === 'tests') {
-      card.innerHTML = `
-        <strong>2-minute screening check-in</strong>
-        <p style="margin:0">Open PHQ-9 (low mood), GAD-7 (anxiety), or UCLA-3 (loneliness).</p>
-        <div class="row">
-          <button type="button" class="primary" id="act-open-tests">Open Self-tests →</button>
-        </div>
-      `;
-      card.querySelector('#act-open-tests').onclick = () => {
-        setState({ learnTab: 'tests' });
         onNavigate('learn');
       };
       return card;
@@ -453,22 +510,43 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   }
 
   const bridgeBox = section.querySelector('#bridge-box');
-  section.querySelector('#btn-bridge').onclick = async () => {
+  async function openSessionReport() {
     bridgeBox.hidden = false;
     const area = section.querySelector('#bridge-text');
     try {
-      const res = await api.bridgeNote(state.sessionId);
+      const res = await api.bridgeNote({
+        sessionId: state.sessionId,
+        testScores: state.lastTestScores || [],
+        abcEntries: state.abcEntries || [],
+      });
       area.value = res.note;
     } catch {
-      area.value = 'Bridge Note: Share the main issue, how long it has lasted, and what support would help today.';
+      area.value = 'Therapist Session Report: Share main themes, timeline, self-check scores, and what support would help today.';
     }
-  };
+    bridgeBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  section.querySelector('#btn-bridge').onclick = openSessionReport;
+  const bannerBtn = section.querySelector('#btn-open-report-banner');
+  if (bannerBtn) bannerBtn.onclick = openSessionReport;
+
   section.querySelector('#bridge-close').onclick = () => {
     bridgeBox.hidden = true;
   };
   section.querySelector('#bridge-copy').onclick = async () => {
     await navigator.clipboard?.writeText(section.querySelector('#bridge-text').value).catch(() => {});
-    section.querySelector('#bridge-status').textContent = 'Copied to clipboard.';
+    section.querySelector('#bridge-status').textContent = 'Report copied to clipboard.';
+  };
+  section.querySelector('#bridge-download').onclick = () => {
+    const content = section.querySelector('#bridge-text').value;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nriti-session-report-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    section.querySelector('#bridge-status').textContent = 'Report downloaded (.txt).';
   };
 
   const sayBox = section.querySelector('#sayit-box');
@@ -496,13 +574,6 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     await navigator.clipboard?.writeText(section.querySelector('#sayit-out').value).catch(() => {});
     section.querySelector('#sayit-status').textContent = 'Draft copied. You choose if and when to send it.';
   };
-
-  if (state.suggestBridgeNote) {
-    const notice = document.createElement('div');
-    notice.className = 'banner-notice banner-moss';
-    notice.textContent = 'Ongoing strain noticed: you can tap "Make a Bridge Note" below to prepare a short note for your therapist or counsellor.';
-    section.insertBefore(notice, section.querySelector('#chat-form'));
-  }
 
   return section;
 }

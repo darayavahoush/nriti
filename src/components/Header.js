@@ -1,7 +1,15 @@
 import { t } from '../i18n/strings.js';
 import { setState } from '../lib/state.js';
 
-export function renderHeader({ language, theme = 'auto', onOpenHelp }) {
+const THEMES = [
+  { id: 'monsoon', label: 'Monsoon' },
+  { id: 'kdrama', label: 'Seoul Dusk' },
+  { id: 'vicedusk', label: 'Vice Sunset' },
+  { id: 'chaiwood', label: 'Chai & Wood' },
+  { id: 'midnight', label: 'Candlelight' },
+];
+
+export function renderHeader({ language, theme = 'monsoon', onOpenHelp }) {
   const header = document.createElement('header');
   header.className = 'topbar';
 
@@ -17,17 +25,19 @@ export function renderHeader({ language, theme = 'auto', onOpenHelp }) {
     window.location.replace('https://www.google.com');
   };
 
-  const isCurrentlyDark =
-    theme === 'dark' ||
-    (theme === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+  const currentIdx = Math.max(
+    0,
+    THEMES.findIndex((th) => th.id === theme),
+  );
+  const nextTheme = THEMES[(currentIdx + 1) % THEMES.length];
 
   const themeBtn = document.createElement('button');
   themeBtn.type = 'button';
   themeBtn.className = 'icon-btn';
-  themeBtn.setAttribute('aria-label', isCurrentlyDark ? 'Switch to warm paper light mode' : 'Switch to evening dark mode');
-  themeBtn.textContent = isCurrentlyDark ? 'Paper' : 'Evening';
+  themeBtn.setAttribute('aria-label', `Current mood: ${THEMES[currentIdx].label}. Tap to switch to ${nextTheme.label}.`);
+  themeBtn.textContent = `Mood: ${THEMES[currentIdx].label}`;
   themeBtn.onclick = () => {
-    setState({ theme: isCurrentlyDark ? 'light' : 'dark' });
+    setState({ theme: nextTheme.id });
   };
 
   left.append(exitBtn, themeBtn);

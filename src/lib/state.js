@@ -1,22 +1,29 @@
-const STORAGE_KEY = 'nriti_local_state_v2';
+const STORAGE_KEY = 'nriti_local_state_v3';
 
 const defaultState = {
   token: null,
   user: null,
   college: null,
   language: 'en',
-  theme: 'light', // 'light' (Vintage Paper default) | 'dark' (Candlelight) | 'auto'
+  theme: 'monsoon', // 'monsoon' | 'kdrama' | 'vicedusk' | 'chaiwood' | 'midnight'
+  fontStyle: 'editorial', // 'editorial' | 'clean' | 'storybook'
+  fontScale: 'regular', // 'regular' | 'large'
+  paperGrain: true,
   currentRoute: 'welcome',
   learnTab: 'toolkit',
   sessionId: null,
-  messages: [], // Kept in memory/local session until deleted; never includes streaks
+  messages: [],
   isTyping: false,
   offlineStep: null,
   suggestBridgeNote: false,
   gentleWrapUp: false,
   dailyNudge: false,
-  moodLogs: [], // Private local mood/sleep logs (no streaks, no guilt)
+  moodLogs: [],
   journalEntries: [],
+  abcEntries: [],
+  inkblotNotes: [],
+  lastTestScores: [], // Non-diagnostic self-check history kept on device for optional therapist report
+  affirmations: [], // { id, label, dataUrl, createdAt } stored locally only
   programmeProgress: {
     procrastination: 0,
     exams: 0,
@@ -59,8 +66,15 @@ export function setState(patch) {
         college: state.college,
         language: state.language,
         theme: state.theme,
+        fontStyle: state.fontStyle,
+        fontScale: state.fontScale,
+        paperGrain: state.paperGrain,
         moodLogs: state.moodLogs,
         journalEntries: state.journalEntries,
+        abcEntries: state.abcEntries,
+        inkblotNotes: state.inkblotNotes,
+        lastTestScores: state.lastTestScores,
+        affirmations: state.affirmations,
         programmeProgress: state.programmeProgress,
         cachedHelp: state.cachedHelp,
         cachedArticles: state.cachedArticles,

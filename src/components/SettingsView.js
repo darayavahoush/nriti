@@ -2,17 +2,65 @@ import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState, clearAllLocalState } from '../lib/state.js';
 
+const THEME_OPTIONS = [
+  { id: 'monsoon', name: 'Monsoon Verandah', desc: 'Rainy teal & terracotta', colors: ['#eef4f3', '#2d6f6a', '#c67652'] },
+  { id: 'kdrama', name: 'Seoul Dusk (K-Drama)', desc: 'Lavender twilight & amber', colors: ['#f4eef7', '#6d5284', '#cf8a3c'] },
+  { id: 'vicedusk', name: 'Vice Sunset', desc: 'Pastel peach & ocean teal', colors: ['#fdf1ea', '#236f76', '#d97852'] },
+  { id: 'chaiwood', name: 'Chai & Teakwood', desc: 'Homely cream & warm wood', colors: ['#f5eee3', '#4b6946', '#c28329'] },
+  { id: 'midnight', name: 'Candlelight Night', desc: 'Deep indigo & warm gold', colors: ['#171a26', '#96be9c', '#e3b15b'] },
+];
+
 export function renderSettingsView({ state, onNavigate }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
-  const theme = state.theme || 'auto';
+  const theme = state.theme || 'monsoon';
+  const fontStyle = state.fontStyle || 'editorial';
+  const fontScale = state.fontScale || 'regular';
+  const paperGrain = state.paperGrain !== false;
   const examOn = Boolean(state.user?.examSeasonMode);
 
   section.innerHTML = `
     <h2>${t(lang, 'settingsTitle')}</h2>
 
     <div class="card stack">
+      <h3>Customise your safe space</h3>
+      <p class="muted" style="margin:0">Pick a colour mood, typography, and texture that feels like home to you.</p>
+
+      <div class="theme-swatches" id="s-themes">
+        ${THEME_OPTIONS.map(
+          (th) => `
+          <button type="button" class="swatch-btn" data-theme-pick="${th.id}" aria-pressed="${String(theme === th.id)}">
+            <span class="swatch-dots">${th.colors.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+            <strong>${th.name}</strong>
+            <span class="muted" style="font-size:0.8rem">${th.desc}</span>
+          </button>`,
+        ).join('')}
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="s-font">Typography style</label>
+          <select id="s-font">
+            <option value="editorial" ${fontStyle === 'editorial' ? 'selected' : ''}>Editorial Serif + Sans</option>
+            <option value="storybook" ${fontStyle === 'storybook' ? 'selected' : ''}>Storybook Serif</option>
+            <option value="clean" ${fontStyle === 'clean' ? 'selected' : ''}>Clean Hyperlegible</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="s-scale">Text size</label>
+          <select id="s-scale">
+            <option value="regular" ${fontScale === 'regular' ? 'selected' : ''}>Comfortable (18px)</option>
+            <option value="large" ${fontScale === 'large' ? 'selected' : ''}>Extra large (20px)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check-label">
+        <input type="checkbox" id="s-grain" ${paperGrain ? 'checked' : ''} />
+        <span>Subtle textured paper finish</span>
+      </label>
+
       <div class="field">
         <label for="s-lang">Language / भाषा</label>
         <select id="s-lang">
@@ -22,29 +70,24 @@ export function renderSettingsView({ state, onNavigate }) {
         </select>
       </div>
 
-      <div class="field">
-        <label for="s-theme">Appearance</label>
-        <select id="s-theme">
-          <option value="auto" ${theme === 'auto' ? 'selected' : ''}>Match device</option>
-          <option value="light" ${theme === 'light' ? 'selected' : ''}>Warm paper (Light)</option>
-          <option value="dark" ${theme === 'dark' ? 'selected' : ''}>Evening ink (Dark)</option>
-        </select>
-      </div>
-
-      <label class="check-label">
-        <input type="checkbox" id="s-exam" ${examOn ? 'checked' : ''} />
-        <span>
-          <strong>Exam-season mode</strong> (off by default)<br/>
-          <span class="muted">Shows short sleep &amp; stress reminders around ${state.college?.examStart || 'exam dates'} – ${state.college?.examEnd || ''}. Switch off anytime.</span>
-        </span>
-      </label>
+      ${
+        state.college?.examStart
+          ? `<label class="check-label">
+              <input type="checkbox" id="s-exam" ${examOn ? 'checked' : ''} />
+              <span>
+                <strong>Exam-season mode</strong> (off by default)<br/>
+                <span class="muted">Shows short sleep &amp; stress reminders around ${state.college.examStart} – ${state.college.examEnd}.</span>
+              </span>
+            </label>`
+          : ''
+      }
     </div>
 
     <div class="card stack">
       <h3>What your college can and cannot see</h3>
       <ul style="margin:0;padding-left:1.25rem">
-        <li>Your college <strong>never</strong> sees your nickname, chats, self-test scores, or journal.</li>
-        <li>Your college only sees grouped counts (referrals opened, offline steps, post-session feelings) when <strong>10 or more</strong> students use Nriti.</li>
+        <li>If you entered independently (or even with a college code), your college <strong>never</strong> sees your nickname, chats, self-test scores, journal, or voice affirmations.</li>
+        <li>Voice affirmations &amp; mirror camera never leave your device.</li>
         <li>Chats are encrypted and deleted automatically after 90 days—or immediately when you tap delete.</li>
       </ul>
     </div>
@@ -61,6 +104,24 @@ export function renderSettingsView({ state, onNavigate }) {
     </div>
   `;
 
+  section.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+    btn.onclick = () => {
+      setState({ theme: btn.dataset.themePick });
+    };
+  });
+
+  section.querySelector('#s-font').onchange = (e) => {
+    setState({ fontStyle: e.target.value });
+  };
+
+  section.querySelector('#s-scale').onchange = (e) => {
+    setState({ fontScale: e.target.value });
+  };
+
+  section.querySelector('#s-grain').onchange = (e) => {
+    setState({ paperGrain: e.target.checked });
+  };
+
   section.querySelector('#s-lang').onchange = async (e) => {
     const newLang = e.target.value;
     if (state.token) {
@@ -72,19 +133,18 @@ export function renderSettingsView({ state, onNavigate }) {
     });
   };
 
-  section.querySelector('#s-theme').onchange = (e) => {
-    setState({ theme: e.target.value });
-  };
-
-  section.querySelector('#s-exam').onchange = async (e) => {
-    const examSeasonMode = e.target.checked;
-    if (state.token) {
-      await api.updatePreferences({ examSeasonMode }).catch(() => {});
-    }
-    setState({
-      user: state.user ? { ...state.user, examSeasonMode } : null,
-    });
-  };
+  const examCheckbox = section.querySelector('#s-exam');
+  if (examCheckbox) {
+    examCheckbox.onchange = async (e) => {
+      const examSeasonMode = e.target.checked;
+      if (state.token) {
+        await api.updatePreferences({ examSeasonMode }).catch(() => {});
+      }
+      setState({
+        user: state.user ? { ...state.user, examSeasonMode } : null,
+      });
+    };
+  }
 
   section.querySelector('#s-export').onclick = async () => {
     const status = section.querySelector('#s-status');

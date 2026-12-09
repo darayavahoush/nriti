@@ -8,8 +8,8 @@ const TOPIC_CHIPS = [
   { id: 'cant-start', label: { en: 'Can’t start', hi: 'शुरू नहीं हो पा रहा', hinglish: 'Shuru nahi ho raha' }, prompt: "I can't even start my work today." },
   { id: 'loneliness', label: { en: 'Loneliness', hi: 'अकेलापन', hinglish: 'Akelapan' }, prompt: 'I feel like I have no one here on campus.' },
   { id: 'anxious', label: { en: 'Scared / panicky', hi: 'घबराहट', hinglish: 'Ghabrahat' }, prompt: 'im scared and anxious' },
-  { id: 'sleep', label: { en: 'Sleep', hi: 'नींद', hinglish: 'Neend' }, prompt: "I'm up till 4 AM and cannot sleep." },
-  { id: 'worth', label: { en: 'Self-worth', hi: 'आत्म-संदेह', hinglish: 'Self-doubt' }, prompt: 'I feel like everyone is better than me.' },
+  { id: 'sleep', label: { en: 'Sleep & affirmations', hi: 'नींद', hinglish: 'Neend' }, prompt: "I can't sleep, let's open sleep music." },
+  { id: 'abc', label: { en: 'ABC thought reset', hi: 'ABC अभ्यास', hinglish: 'ABC thought reset' }, prompt: "Let's try the ABC CBT technique." },
 ];
 
 const TABOO_CARDS = [
@@ -26,14 +26,11 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   const examOn = Boolean(state.user?.examSeasonMode);
 
   section.innerHTML = `
-    <p class="editorial-kicker">Your quiet corner</p>
+    <p class="editorial-kicker">Your quiet space</p>
     <figure class="plate-frame">
       <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
     </figure>
     <h1>${t(lang, 'homeGreeting', name)}</h1>
-    <div class="journal-flourish" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 19c3-8 8-12 14-14-1 7-5 12-14 14Z"/><path d="M6 19c-1-3-1-6 0-9"/></svg>
-    </div>
     <p class="muted" style="text-align:center">${t(lang, 'homeSub')}</p>
 
     ${
@@ -46,27 +43,42 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
         : ''
     }
 
-    <div class="grid-2" aria-label="Quick safe space paths">
-      <button type="button" class="tile-btn sage" id="tile-breathe">
-        <strong>Breathe &amp; settle</strong>
-        <span class="muted">1-minute calm circle (no AI)</span>
+    <div class="grid-2" aria-label="Illustrated safe space activities">
+      <button type="button" class="photo-tile" id="tile-sleep">
+        <img src="/assets/plate-sleep.jpg" alt="Neem branches under a thin crescent moon over rooftops" />
+        <div class="photo-tile-body">
+          <strong>Sleep music &amp; voice</strong>
+          <span class="muted">60 BPM + your own affirmations</span>
+        </div>
       </button>
-      <button type="button" class="tile-btn honey" id="tile-help">
-        <strong>Affordable therapy</strong>
-        <span class="muted">Free NGOs &amp; ₹500+ online care</span>
+
+      <button type="button" class="photo-tile" id="tile-jpmr">
+        <img src="/assets/plate-jpmr.jpg" alt="Calm resting hands on a cotton shawl beside a ceramic cup" />
+        <div class="photo-tile-body">
+          <strong>JPMR, mirror &amp; ABC</strong>
+          <span class="muted">Body calm &amp; thought reframing</span>
+        </div>
       </button>
-      <button type="button" class="tile-btn blush" id="tile-tests">
-        <strong>2-minute check-in</strong>
-        <span class="muted">PHQ-9, GAD-7 &amp; loneliness</span>
+
+      <button type="button" class="photo-tile" id="tile-help">
+        <img src="/assets/plate-help.jpg" alt="A lit doorway open at night" />
+        <div class="photo-tile-body">
+          <strong>Affordable therapists</strong>
+          <span class="muted">Free NGOs &amp; ₹500+ online care</span>
+        </div>
       </button>
-      <button type="button" class="tile-btn" id="tile-journal">
-        <strong>Private journal</strong>
-        <span class="muted">Stays only on your device</span>
+
+      <button type="button" class="photo-tile" id="tile-tests">
+        <img src="/assets/plate-journal.jpg" alt="An open vintage diary with pressed jasmine petals" />
+        <div class="photo-tile-body">
+          <strong>Self-checks &amp; inkblots</strong>
+          <span class="muted">Mood, self-image &amp; MANAS guides</span>
+        </div>
       </button>
     </div>
 
     <div class="card stack">
-      <h2 style="font-size:1.18rem;margin:0">Write what is on your mind</h2>
+      <h2 style="font-size:1.2rem;margin:0">Talk it through</h2>
       <div class="chips" id="topic-chips" aria-label="Common topics"></div>
       <form id="home-quick-form" class="stack">
         <div class="row">
@@ -77,24 +89,23 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       </form>
     </div>
 
-    <div class="tulsi-divider" aria-hidden="true"></div>
     <div class="card-honey stack">
       <h2 style="font-size:1.15rem;margin:0">${t(lang, 'tabooTitle')}</h2>
       <div class="chips" id="taboo-chips"></div>
     </div>
   `;
 
-  section.querySelector('#tile-breathe').onclick = () => {
+  section.querySelector('#tile-sleep').onclick = () => {
+    setState({ learnTab: 'sleep' });
+    onNavigate('learn');
+  };
+  section.querySelector('#tile-jpmr').onclick = () => {
     setState({ learnTab: 'toolkit' });
     onNavigate('learn');
   };
   section.querySelector('#tile-help').onclick = () => onNavigate('help');
   section.querySelector('#tile-tests').onclick = () => {
     setState({ learnTab: 'tests' });
-    onNavigate('learn');
-  };
-  section.querySelector('#tile-journal').onclick = () => {
-    setState({ learnTab: 'toolkit' });
     onNavigate('learn');
   };
 

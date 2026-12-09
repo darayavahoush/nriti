@@ -18,6 +18,8 @@ export function createContentRouter() {
         title: a.title[lang] || a.title.en,
         summary: a.summary[lang] || a.summary.en,
         body: a.body[lang] || a.body.en,
+        sourceOrg: a.sourceOrg || '',
+        sourceUrl: a.sourceUrl || '',
         reviewerName: a.reviewerName,
         reviewerRole: a.reviewerRole,
         reviewedAt: a.reviewedAt,
@@ -66,11 +68,23 @@ function explainBand(result, lang) {
     if (result.band === 'high') {
       return lang === 'hi'
         ? 'यह स्क्रीनिंग बताती है कि आप इन दिनों काफी अकेलापन महसूस कर रहे हैं। यह कोई निदान नहीं है। कैंपस क्लब या काउंसलर से जुड़ना एक अच्छा अगला कदम हो सकता है।'
-        : 'This screening suggests you have been feeling quite isolated lately. It is not a diagnosis. Trying a campus club, calling someone from home, or meeting the counsellor could help.';
+        : 'This screening suggests you have been feeling quite isolated lately. It is not a diagnosis. Trying a hobby group, calling someone from home, or booking an affordable online session could help.';
     }
     return lang === 'hi'
       ? 'आपका स्कोर कम से मध्यम अकेलापन दिखाता है। यह कोई निदान नहीं है—अपने परिचितों से जुड़े रहें।'
       : 'Your score suggests low to moderate loneliness right now. This is a check-in, not a diagnosis.';
+  }
+
+  if (result.testId === 'selfImage') {
+    if (result.band === 'harsh_self_criticism') {
+      return lang === 'hi'
+        ? 'आप इन दिनों खुद के प्रति काफी सख्त महसूस कर रहे हैं। यह निदान नहीं है—मिरर अभ्यास और एक काउंसलर से बात करना आत्म-दया बढ़ाने में मदद कर सकता है।'
+        : 'You seem to be carrying a lot of harsh self-criticism right now. This is a reflection check, not a diagnosis—trying the Mirror Affirmation activity or sharing this in a Therapist Session Report could be a gentle next step.';
+    }
+    if (result.band === 'mixed_self_view') {
+      return 'Your self-image feels a little unsteady lately—some days kinder, some days harder. Try the Mirror & Daily Affirmation activity or the ABC Thought Challenge in Toolkit.';
+    }
+    return 'Your self-image feels fairly steady right now. Keep treating yourself with the same patience you would offer a close friend.';
   }
 
   if (result.band === 'severe' || result.band === 'moderately_severe') {
