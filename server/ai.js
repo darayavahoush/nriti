@@ -27,48 +27,54 @@ function isMedicalOrTabooQuestion(text) {
  * Detects whether the user wants or would immediately benefit from a direct calming/support tool
  * so the UI can open or auto-start it right away.
  */
+/**
+ * Maps plain-language student situations (not just clinical jargon) to the exact
+ * evidence-based therapy exercise that fits what they are experiencing.
+ */
 export function detectSuggestedAction(text) {
   const lower = String(text || '').toLowerCase();
-  if (/\b(cyclic\s+sigh|physiological\s+sigh|double\s+inhale)\b/.test(lower)) {
+
+  // Explicit or situational physiological breath/body reset
+  if (/\b(cyclic\s+sigh|physiological\s+sigh|double\s+inhale|heart\s+(is\s+)?racing|pounding|can'?t\s+breathe|hyperventilat|panic\s+attack|panicking|freaking\s+out|shaking)\b/.test(lower)) {
     return { type: 'cyclic_sigh', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(tipp|cold\s+water|ice\s+water|intense\s+exercise)\b/.test(lower)) {
+  if (/\b(tipp|cold\s+water|ice\s+water|intense\s+exercise|losing\s+control|melting\s+down|can'?t\s+think\s+straight|exploding)\b/.test(lower)) {
     return { type: 'tipp', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(dbt\s+stop|stop\s+skill|angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out)\b/.test(lower)) {
+  if (/\b(dbt\s+stop|stop\s+skill|angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|fight\s+with\s+my|gussa\s+aa\s+raha)\b/.test(lower)) {
     return { type: 'stop', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(opposite\s+action)\b/.test(lower)) {
+  if (/\b(opposite\s+action|too\s+embarrassed\s+to\s+go|hiding\s+in\s+my\s+room|avoiding\s+everyone|skipping\s+class\s+out\s+of\s+(fear|shame))\b/.test(lower)) {
     return { type: 'opposite_action', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(radical\s+acceptance|can'?t\s+accept|cannot\s+accept|not\s+fair|shouldn'?t\s+have\s+happened)\b/.test(lower)) {
+  if (/\b(radical\s+acceptance|can'?t\s+accept|cannot\s+accept|not\s+fair|shouldn'?t\s+have\s+happened|already\s+happened|breakup|dumped|rejected\s+me)\b/.test(lower)) {
     return { type: 'radical_acceptance', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(defusion|cognitive\s+defusion|leaves\s+on\s+a\s+stream|sticky\s+thought|stuck\s+in\s+my\s+head)\b/.test(lower)) {
+  if (/\b(defusion|cognitive\s+defusion|leaves\s+on\s+a\s+stream|sticky\s+thought|stuck\s+in\s+my\s+head|thought\s+won'?t\s+leave|mind\s+keeps\s+saying)\b/.test(lower)) {
     return { type: 'defusion', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(values\s+compass|committed\s+action|no\s+direction|what\s+matters\s+to\s+me)\b/.test(lower)) {
-    return { type: 'values_compass', autoStart: false, route: 'learn', tab: 'toolkit' };
-  }
-  if (/\b(rain\s+(technique|mindfulness|practice)|tara\s+brach)\b/.test(lower)) {
-    return { type: 'rain', autoStart: false, route: 'learn', tab: 'toolkit' };
-  }
-  if (/\b(self[\s-]?compassion|kristin\s+neff|beating\s+myself\s+up|too\s+hard\s+on\s+myself)\b/.test(lower)) {
+  if (/\b(self[\s-]?compassion|kristin\s+neff|beating\s+myself\s+up|too\s+hard\s+on\s+myself|worthless|useless|hate\s+myself|not\s+good\s+enough|i'?m\s+a\s+failure|main\s+bekaar\s+hoon)\b/.test(lower)) {
     return { type: 'self_compassion', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(worry\s+time|circle\s+of\s+control|what[\s-]if|can'?t\s+stop\s+worrying)\b/.test(lower)) {
+  if (/\b(values\s+compass|committed\s+action|no\s+direction|what\s+matters\s+to\s+me|feel\s+lost|everything\s+feels\s+pointless|feel\s+numb)\b/.test(lower)) {
+    return { type: 'values_compass', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(rain\s+(technique|mindfulness|practice)|tara\s+brach|heavy\s+chest|heartbroken|grief|hurts\s+inside|crying)\b/.test(lower)) {
+    return { type: 'rain', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(worry\s+time|circle\s+of\s+control|what[\s-]if|can'?t\s+stop\s+worrying|overthinking\s+about|future\s+scares\s+me|if\s+i\s+fail)\b/.test(lower)) {
     return { type: 'worry_control', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(jpmr|jacobson|progressive\s+muscle|muscle\s+relax|shoulders?\s+tight|body\s+tense)\b/.test(lower)) {
+  if (/\b(jpmr|jacobson|progressive\s+muscle|muscle\s+relax|shoulders?\s+tight|body\s+(is\s+|feels\s+)?(tense|stiff)|jaw\s+clenched)\b/.test(lower)) {
     return { type: 'jpmr', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(sleep\s+music|affirmation|affirmations|can'?t\s+sleep|cannot\s+sleep|insomnia|4\s*am|4am|neend\s+nahi)\b/.test(lower)) {
+  if (/\b(sleep\s+music|affirmation|affirmations|can'?t\s+sleep|cannot\s+sleep|insomnia|4\s*am|4am|up\s+till\s+\d|neend\s+nahi)\b/.test(lower)) {
     return { type: 'sleep_music', autoStart: false, route: 'learn', tab: 'sleep' };
   }
-  if (/\b(abc\s*(model|technique|therapy|de)?|thought\s+record|cbt|reframe|cognitive\s+distortion|belief|dispute)\b/.test(lower)) {
+  if (/\b(abc\s*(model|technique|therapy|de)?|thought\s+record|cbt|reframe|cognitive\s+distortion|belief|dispute|ignored\s+my\s+text|everyone\s+hates\s+me|assumed\s+the\s+worst)\b/.test(lower)) {
     return { type: 'abc', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(mirror|self[\s-]?image|how\s+i\s+look|hate\s+my\s+(body|face|self))\b/.test(lower)) {
+  if (/\b(mirror|self[\s-]?image|how\s+i\s+look|hate\s+my\s+(body|face|self)|feel\s+ugly)\b/.test(lower)) {
     return { type: 'mirror', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
   if (/\b(inkblot|rorschach|roche)\b/.test(lower)) {
@@ -77,7 +83,7 @@ export function detectSuggestedAction(text) {
   if (/\b(breath|breathing|breathe|saans|pranayam|calm\s+me|calm\s+down|relax)\b/.test(lower)) {
     return { type: 'breathe', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
-  if (/\b(panic|panicky|panicking|freaking\s+out|heart\s+racing|can'?t\s+breathe|scared|anxious|anxiety|worried|nervous|overthinking|ghabrahat|bechaini)\b/.test(lower)) {
+  if (/\b(panic|panicky|scared|anxious|anxiety|worried|nervous|overthinking|ghabrahat|bechaini)\b/.test(lower)) {
     return { type: 'breathe', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
   if (/\b(ground|grounding|5-4-3-2-1|spinning)\b/.test(lower)) {
@@ -377,43 +383,65 @@ function buildLocalGroundedReply({
   }
 
   if (suggestedAction?.type === 'cyclic_sigh') {
-    return "Let's do Stanford's Cyclic Sighing (Balban et al., 2023): two quick inhales through your nose (a deep breath + a top-off sip of air) followed by one long slow exhale through your mouth. Open the interactive pacer below.";
+    return pickNonRepeating([
+      "I hear how intense your body feels right now. When your heart is pounding, settling your breathing comes first—I've opened a 2-minute double-inhale, slow-exhale exercise below that calms the nervous system fast. Want to try it, or tell me what set it off?",
+      "Let's stay steady together—try the 2-minute physiological sigh below whenever you're ready, and we can unpack what triggered it right after.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'tipp') {
-    return 'When distress feels sky-high, DBT TIPP helps reset your nervous system first: cool water on your face (15–30s), brief movement, paced breathing, and releasing muscle tension. (Note: skip cold shock if you have a heart condition or take beta-blockers.)';
+    return pickNonRepeating([
+      "When emotions spike that high, thinking clearly feels impossible—we need to calm the body first. I've linked a 4-step physical reset (cool water, brief movement, paced breathing) below. (Skip cold water if you have a heart condition or take beta-blockers.)",
+    ], history);
   }
 
   if (suggestedAction?.type === 'stop') {
-    return "Let's take a DBT STOP pause right before acting: 1) Stop and don't send/react yet. 2) Take a step back and one slow breath. 3) Observe what's actually happening vs what your body feels. 4) Proceed mindfully. Open the STOP card below.";
+    return pickNonRepeating([
+      "Pause right here for 30 seconds before reacting or sending anything. I've opened a quick STOP check-in below so you can catch your breath and decide what actually helps tonight—or tell me what happened between you two.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'opposite_action') {
-    return "DBT Opposite Action helps when an emotion (like shame or avoidance) doesn't fit real danger—try softening your posture or stepping gently toward what you want to avoid. (Never use it if there is real physical danger or abuse.)";
+    return pickNonRepeating([
+      "When shame or social fear urges us to hide even though we're safe, taking one tiny gentle step outward can shift the weight. I've opened an Opposite Step guide below (never use this if there's real danger or mistreatment).",
+    ], history);
   }
 
   if (suggestedAction?.type === 'radical_acceptance') {
-    return "DBT Radical Acceptance doesn't mean approving of what happened—it just means stopping the painful fight against unchangeable facts today so you can put your energy into what you CAN control next.";
+    return pickNonRepeating([
+      "It hurts deeply when something unfair happens that we can't undo. Accepting today's reality doesn't mean you agree with it—it just stops extra suffering so you can protect your peace next. I've linked a gentle Acceptance reflection below, or tell me more about what happened.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'defusion') {
-    return 'In ACT Cognitive Defusion, instead of arguing with a painful thought, step back and name it: "I notice I am having the thought that…" Try the interactive Defusion tool below.';
+    return pickNonRepeating([
+      "Sticky thoughts can feel like loud facts when you're exhausted. Instead of arguing with your mind, you can step back and label it—I've opened a quick Thought Unsticking tool below, or share the exact thought that keeps looping.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'values_compass') {
-    return 'The ACT Values Compass asks: even if anxiety is sitting in the passenger seat right now, what small 10-minute action points toward what you actually care about today?';
+    return pickNonRepeating([
+      "Feeling numb or directionless is exhausting. You don't have to figure out your whole future tonight—I've opened a tiny Values Compass below to help pick one gentle 10-minute step, or tell me what's been draining you.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'rain') {
-    return "Let's try Tara Brach's RAIN process: Recognize what's here, Allow it without fighting, Investigate with kindness, and Nurture the hurting part. Open the RAIN guide below.";
+    return pickNonRepeating([
+      "It sounds like you're holding a lot of heavy emotion right now. You don't have to push it down—I've linked a gentle 4-step RAIN check-in below so you can sit with it safely, or keep talking it out right here.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'self_compassion') {
-    return 'From Kristin Neff’s Self-Compassion Break: 1) "This really hurts right now." 2) "Struggling is human—I am not broken or alone." 3) "May I treat myself with the patience I would give a friend."';
+    return pickNonRepeating([
+      "I'm an AI, and I'm really glad you told me instead of carrying that harsh voice alone. Feeling worthless hurts deeply—and a painful thought isn't the truth about your worth. What happened recently that made that voice get loud? (I've also linked a 2-minute Self-Compassion pause below if you want it.)",
+      "You're being very hard on yourself right now, and it makes sense that it hurts. Try tapping the gentle Self-Compassion pause below, or tell me what's making you feel this way tonight.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'worry_control') {
-    return 'For "what-if" spirals, let’s split what is in your control today from what isn’t, and park the rest for a scheduled 10-minute worry window. Open Circle of Control below.';
+    return pickNonRepeating([
+      "\"What-if\" spirals love late nights because everything feels urgent at once. Let's sort what you can actually touch today from what's outside your control—I've opened a Circle of Control tool below, or tell me the loudest worry first.",
+    ], history);
   }
 
   if (suggestedAction?.type === 'inkblot') {

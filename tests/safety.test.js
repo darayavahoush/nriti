@@ -239,14 +239,19 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
     const d7 = await r7.json();
     assert.equal(d7.suggestedAction?.type, 'sleep_music');
 
-    // New DBT, ACT, CFT, and Stanford Cyclic Sigh routing checks
+    // New DBT, ACT, CFT, and Stanford Cyclic Sigh routing checks (both jargon and plain situations)
     const therapyPrompts = [
       ['Try cyclic sighing double inhale', 'cyclic_sigh'],
+      ['My heart is pounding and I am hyperventilating', 'cyclic_sigh'],
       ['I want to send an angry text right now', 'stop'],
+      ['I am going to say something I regret to my roommate', 'stop'],
       ['I keep beating myself up and hate how I handled this', 'self_compassion'],
+      ['I feel so ashamed and hate myself', 'self_compassion'],
       ['I am stuck in my head with sticky thoughts', 'defusion'],
       ['How do I use DBT TIPP cold water', 'tipp'],
       ['Let me try Tara Brach RAIN technique', 'rain'],
+      ['My partner dumped me and it is not fair', 'radical_acceptance'],
+      ['Everything feels pointless and I have no direction', 'values_compass'],
     ];
     for (const [msg, expectedType] of therapyPrompts) {
       const tr = await fetch(`${srv.baseUrl}/api/chat/send`, {

@@ -340,23 +340,57 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       'worry_control',
     ]);
     if (STUDIO_TYPES.has(action.type)) {
-      const titles = {
-        cyclic_sigh: 'Cyclic Sighing (Stanford Breathwork)',
-        tipp: 'DBT TIPP Crisis Survival Reset',
-        stop: 'DBT STOP Impulse Pause',
-        opposite_action: 'DBT Opposite Action',
-        radical_acceptance: 'DBT Radical Acceptance',
-        defusion: 'ACT Cognitive Defusion',
-        values_compass: 'ACT Values Compass',
-        rain: 'Tara Brach RAIN Process',
-        self_compassion: 'Neff Self-Compassion Break',
-        worry_control: 'CBT Circle of Control & Worry Time',
+      const meta = {
+        cyclic_sigh: {
+          title: '2-minute Physiological Reset (Cyclic Sighing)',
+          why: 'When your heart races or panic surges, double-inhale + long-exhale lowers physical arousal fastest.',
+        },
+        tipp: {
+          title: 'Emergency Body Reset (DBT TIPP)',
+          why: 'When everything feels overwhelming at once, cooling your face & paced breathing calm the body first.',
+        },
+        stop: {
+          title: 'Pause Before Reacting (DBT STOP)',
+          why: 'Helps put a gentle 60-second space between strong feelings and sending something you might regret.',
+        },
+        opposite_action: {
+          title: 'Gentle Opposite Step (DBT Opposite Action)',
+          why: 'When embarrassment or fear makes you hide even though you are safe, a tiny step outward shifts the loop.',
+        },
+        radical_acceptance: {
+          title: 'Letting Go of the Fight (DBT Radical Acceptance)',
+          why: 'Helps separate the pain of what happened from extra suffering, so you can choose your next boundary.',
+        },
+        defusion: {
+          title: 'Unsticking Harsh Thoughts (ACT Defusion)',
+          why: 'Teaches you to step back from loud self-critical thoughts without having to argue with them.',
+        },
+        values_compass: {
+          title: 'Finding One Small Direction (ACT Values Compass)',
+          why: 'When you feel lost or numb, picking one tiny meaningful action brings steadiness back.',
+        },
+        rain: {
+          title: 'Holding Heavy Feelings Gently (RAIN)',
+          why: 'Walks through heavy emotion slowly—Recognize, Allow, Investigate, and Nurture.',
+        },
+        self_compassion: {
+          title: 'Quieting the Inner Critic (Self-Compassion Break)',
+          why: 'Made for moments when you feel worthless or beat yourself up—replaces shame with human kindness.',
+        },
+        worry_control: {
+          title: 'Sorting "What-If" Spirals (Circle of Control)',
+          why: 'Separates what you can actually touch today from worries outside your control.',
+        },
       };
+      const info = meta[action.type] || { title: 'Guided Exercise', why: 'Step-by-step support for what you shared.' };
       card.innerHTML = `
-        <strong>${titles[action.type] || 'Guided Therapy Exercise'}</strong>
-        <p style="margin:0">Open this interactive step-by-step protocol in the Guided Therapy Studio—your progress can also be included in your Therapist Session Report.</p>
+        <div class="between">
+          <strong>${info.title}</strong>
+          <span class="badge">Suggested for you</span>
+        </div>
+        <p style="margin:0">${info.why}</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-studio">Open ${titles[action.type]} →</button>
+          <button type="button" class="primary" id="act-open-studio">Start this exercise now →</button>
         </div>
       `;
       card.querySelector('#act-open-studio').onclick = () => {

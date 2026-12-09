@@ -3,6 +3,7 @@ import { getState, setState, subscribe } from './lib/state.js';
 import { renderHeader } from './components/Header.js';
 import { renderNav } from './components/Nav.js';
 import { ensureHelpDialog, openHelpDialog } from './components/HelpDialog.js';
+import { mountMoodCanvas } from './lib/moodCanvas.js';
 import { renderWelcomeView } from './components/WelcomeView.js';
 import { renderHomeView } from './components/HomeView.js';
 import { renderChatView } from './components/ChatView.js';
@@ -41,19 +42,25 @@ function render() {
     sceneEl.className = 'mood-scene';
     sceneEl.setAttribute('aria-hidden', 'true');
     sceneEl.innerHTML = `
-      <div class="scene-layer scene-clouds"></div>
-      <div class="scene-layer scene-rain"></div>
-      <div class="scene-layer scene-bokeh">
-        <span></span><span></span><span></span><span></span>
+      <div class="scene-layer scene-clouds">
+        <svg class="cloud-svg cloud-1" viewBox="0 0 360 120" fill="currentColor"><path d="M40 95h270a32 32 0 0 0 6-63 48 48 0 0 0-92-12 56 56 0 0 0-104 14 38 38 0 0 0-80 61Z"/></svg>
+        <svg class="cloud-svg cloud-2" viewBox="0 0 360 120" fill="currentColor"><path d="M30 96h290a28 28 0 0 0 4-55 44 44 0 0 0-82-15 52 52 0 0 0-98 10 34 34 0 0 0-114 60Z"/></svg>
+        <svg class="cloud-svg cloud-3" viewBox="0 0 360 120" fill="currentColor"><path d="M50 96h250a30 30 0 0 0 2-58 46 46 0 0 0-86-14 50 50 0 0 0-92 16 32 32 0 0 0-74 56Z"/></svg>
+      </div>
+      <div class="scene-layer scene-kdrama-sky">
+        <div class="kdrama-glow"></div>
+        <svg class="kdrama-roofs" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 120V78l42-18 42 18v42h24V58h56v62h22V70l52-24 52 24v50h30V48h64v72h26V65l48-19 48 19v55h34V56h60v64z" fill="currentColor"/></svg>
       </div>
       <div class="scene-layer scene-sunset">
         <div class="sunset-sun"></div>
+        <div class="sunset-water"></div>
         <svg class="sunset-palms" viewBox="0 0 400 180" preserveAspectRatio="none">
           <path d="M0 180 Q35 120 70 88 Q45 92 22 104 Q55 76 92 78 Q72 64 46 66 Q88 55 118 76 Q102 92 92 120 Q114 96 142 96 Q116 116 95 140 L78 180 Z" fill="currentColor"/>
           <path d="M400 180 Q360 115 325 84 Q352 90 375 102 Q342 72 305 74 Q328 60 352 62 Q312 52 285 72 Q302 88 310 115 Q286 92 260 94 Q288 114 310 138 L328 180 Z" fill="currentColor"/>
         </svg>
       </div>
       <div class="scene-layer scene-steam">
+        <div class="sunbeam"></div>
         <span></span><span></span><span></span>
       </div>
       <div class="scene-layer scene-stars">
@@ -62,6 +69,7 @@ function render() {
     `;
     document.body.prepend(sceneEl);
   }
+  mountMoodCanvas(sceneEl, theme);
 
   root.replaceChildren();
 
