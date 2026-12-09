@@ -138,7 +138,7 @@ export function createChatRouter(store) {
   });
 
   router.post('/bridge-note', (req, res) => {
-    const { sessionId, testScores = [], abcEntries = [] } = req.body || {};
+    const { sessionId, testScores = [], abcEntries = [], therapyLogs = [] } = req.body || {};
     const messages = sessionId ? store.getSessionMessages(sessionId, req.user.id) : [];
     const note = buildBridgeNote({
       nickname: req.user.nickname,
@@ -146,6 +146,7 @@ export function createChatRouter(store) {
       language: req.user.language,
       testScores,
       abcEntries,
+      therapyLogs,
     });
     res.json({ note });
   });

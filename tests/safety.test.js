@@ -239,7 +239,26 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
     const d7 = await r7.json();
     assert.equal(d7.suggestedAction?.type, 'sleep_music');
 
-    // Therapist Session Report includes optional test scores & ABC entries
+    // New DBT, ACT, CFT, and Stanford Cyclic Sigh routing checks
+    const therapyPrompts = [
+      ['Try cyclic sighing double inhale', 'cyclic_sigh'],
+      ['I want to send an angry text right now', 'stop'],
+      ['I keep beating myself up and hate how I handled this', 'self_compassion'],
+      ['I am stuck in my head with sticky thoughts', 'defusion'],
+      ['How do I use DBT TIPP cold water', 'tipp'],
+      ['Let me try Tara Brach RAIN technique', 'rain'],
+    ];
+    for (const [msg, expectedType] of therapyPrompts) {
+      const tr = await fetch(`${srv.baseUrl}/api/chat/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ sessionId: d1.sessionId, text: msg }),
+      });
+      const td = await tr.json();
+      assert.equal(td.suggestedAction?.type, expectedType, `Expected ${expectedType} for "${msg}"`);
+    }
+
+    // Therapist Session Report includes optional test scores, ABC entries, and therapyLogs
     const repRes = await fetch(`${srv.baseUrl}/api/chat/bridge-note`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -247,6 +266,7 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
         sessionId: d1.sessionId,
         testScores: [{ testId: 'phq9', total: 14, max: 27, band: 'moderate' }],
         abcEntries: [{ a: 'Failed quiz', b: 'I am useless', d: 'One quiz does not define me' }],
+        therapyLogs: [{ technique: 'DBT STOP', summary: 'Urge: angry text -> Put phone down for 20 min' }],
       }),
     });
     assert.equal(repRes.status, 200);
@@ -254,6 +274,7 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
     assert.match(repData.note, /THERAPIST \/ COUNSELLOR SESSION HANDOFF REPORT/);
     assert.match(repData.note, /PHQ9: 14\/27/);
     assert.match(repData.note, /Failed quiz/);
+    assert.match(repData.note, /DBT STOP/);
   } finally {
     await srv.close();
   }

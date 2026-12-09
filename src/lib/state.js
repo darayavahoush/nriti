@@ -11,6 +11,7 @@ const defaultState = {
   paperGrain: true,
   currentRoute: 'welcome',
   learnTab: 'toolkit',
+  therapyTool: 'cyclic_sigh',
   sessionId: null,
   messages: [],
   isTyping: false,
@@ -21,6 +22,7 @@ const defaultState = {
   moodLogs: [],
   journalEntries: [],
   abcEntries: [],
+  therapyLogs: [],
   inkblotNotes: [],
   lastTestScores: [], // Non-diagnostic self-check history kept on device for optional therapist report
   affirmations: [], // { id, label, dataUrl, createdAt } stored locally only
@@ -72,6 +74,7 @@ export function setState(patch) {
         moodLogs: state.moodLogs,
         journalEntries: state.journalEntries,
         abcEntries: state.abcEntries,
+        therapyLogs: state.therapyLogs,
         inkblotNotes: state.inkblotNotes,
         lastTestScores: state.lastTestScores,
         affirmations: state.affirmations,

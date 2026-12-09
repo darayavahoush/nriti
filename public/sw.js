@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nriti-offline-v6';
+const CACHE_NAME = 'nriti-offline-v7';
 
 const OFFLINE_ASSETS = [
   '/',

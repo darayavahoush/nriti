@@ -7,6 +7,7 @@ import {
   getSleepAudioStatus,
   createVoiceRecorder,
 } from '../lib/sleepAudio.js';
+import { renderTherapyStudio } from './TherapyStudio.js';
 
 const PHQ9_QUESTIONS = [
   'Little interest or pleasure in doing things',
@@ -165,33 +166,18 @@ export function renderLearnView({ state, onOpenHelp }) {
 
   function renderToolkit() {
     clearMediaAndTimers();
-    const abcSaved = state.abcEntries || [];
     let affIndex = Math.floor(Math.random() * DAILY_AFFIRMATIONS.length);
 
-    panel.innerHTML = `
-      <div class="card stack">
-        <img class="plate-wide" src="/assets/plate-breathe.jpg" alt="A single lotus leaf on still water with concentric ripples" />
-        <h3>1-minute Breathing &amp; Grounding</h3>
-        <div id="orb" aria-live="polite">Ready</div>
-        <button type="button" class="primary" id="t-breathe-go">Start one minute</button>
-        <p class="muted" style="margin:0">5-4-3-2-1 Grounding: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.</p>
-      </div>
+    panel.innerHTML = '';
+    panel.append(
+      renderTherapyStudio({
+        state,
+      }),
+    );
 
-      <div class="card-sage stack">
-        <img class="plate-wide" src="/assets/plate-jpmr.jpg" alt="Calm resting hands on a woven cotton shawl beside a warm ceramic cup" />
-        <h3>JPMR — Progressive Muscle Relaxation</h3>
-        <p class="muted" style="margin:0">Jacobson’s technique: tense one muscle group gently while breathing in (5s), then release completely while breathing out (12s).</p>
-        <div id="jpmr-box" class="card stack" style="gap:0.4rem">
-          <strong id="jpmr-group">Ready to start (5 muscle groups)</strong>
-          <p id="jpmr-cue" style="margin:0">Sit comfortably and uncross your ankles.</p>
-          <span id="jpmr-phase" class="badge" style="width:fit-content">Waiting</span>
-        </div>
-        <div class="row">
-          <button type="button" class="primary" id="jpmr-start">Start guided JPMR</button>
-          <button type="button" class="ghost" id="jpmr-stop">Stop</button>
-        </div>
-      </div>
-
+    const extraWrap = document.createElement('div');
+    extraWrap.className = 'stack';
+    extraWrap.innerHTML = `
       <div class="card-honey stack">
         <h3>Mirror &amp; Daily Affirmation Practice</h3>
         <p class="muted" style="margin:0">Look at yourself softly—without scanning for flaws. Optional live mirror stays strictly on your screen (never recorded or uploaded).</p>
@@ -205,38 +191,6 @@ export function renderLearnView({ state, onOpenHelp }) {
         <div class="row" style="justify-content:center">
           <button type="button" id="mirror-cam-btn">Turn on mirror camera</button>
           <button type="button" class="ghost" id="aff-next-btn">Next affirmation</button>
-        </div>
-      </div>
-
-      <div class="card stack">
-        <img class="plate-wide" src="/assets/plate-journal.jpg" alt="An open cloth-bound vintage diary with pressed jasmine petals" />
-        <h3>ABC Thought Reframe (CBT Worksheet)</h3>
-        <p class="muted" style="margin:0">Walk through a difficult moment step-by-step. Saved locally—and can be added to your Therapist Session Report.</p>
-        <div class="field">
-          <label for="abc-a">A — What happened? (Activating event)</label>
-          <input id="abc-a" placeholder="e.g. Got low marks on a quiz / friend didn't reply" />
-        </div>
-        <div class="field">
-          <label for="abc-b">B — What automatic thought or belief came up?</label>
-          <input id="abc-b" placeholder="e.g. I am stupid and nothing will work out" />
-        </div>
-        <div class="field">
-          <label for="abc-c">C — How did it make you feel or act?</label>
-          <input id="abc-c" placeholder="e.g. Anxious, stayed in bed, avoided studying" />
-        </div>
-        <div class="field">
-          <label for="abc-d">D — A fairer, more realistic view (Disputation)</label>
-          <input id="abc-d" placeholder="e.g. One quiz is feedback, not my whole future" />
-        </div>
-        <button type="button" class="primary" id="abc-save">Save ABC reflection</button>
-        <div id="abc-list" class="stack">
-          ${abcSaved
-            .slice(0, 3)
-            .map(
-              (item) =>
-                `<div class="banner-notice"><strong>${escapeHtml(item.a)}</strong><p style="margin:0.2rem 0 0">Belief: ${escapeHtml(item.b)} → Fairer view: ${escapeHtml(item.d || '—')}</p></div>`,
-            )
-            .join('')}
         </div>
       </div>
 
@@ -265,84 +219,12 @@ export function renderLearnView({ state, onOpenHelp }) {
         <div id="t-journal-list" class="stack"></div>
       </div>
     `;
-
-    // Breathing orb
-    panel.querySelector('#t-breathe-go').onclick = () => {
-      clearInterval(breathTimer);
-      let stepCount = 0;
-      const orb = panel.querySelector('#orb');
-      const tick = () => {
-        if (stepCount >= 15) {
-          clearInterval(breathTimer);
-          orb.textContent = 'Done';
-          orb.style.transform = '';
-          return;
-        }
-        const inhale = stepCount++ % 2 === 0;
-        orb.textContent = inhale ? 'Breathe in' : 'Breathe out';
-        orb.style.transform = `scale(${inhale ? 1.18 : 0.85})`;
-      };
-      tick();
-      breathTimer = setInterval(tick, 4000);
-    };
-
-    // JPMR Guided Sequence
-    const groupEl = panel.querySelector('#jpmr-group');
-    const cueEl = panel.querySelector('#jpmr-cue');
-    const phaseEl = panel.querySelector('#jpmr-phase');
-
-    panel.querySelector('#jpmr-start').onclick = () => {
-      clearInterval(jpmrTimer);
-      let idx = 0;
-      let phase = 'tense'; // 'tense' (5s) -> 'release' (12s)
-      let secs = 5;
-
-      const updateUi = () => {
-        if (idx >= JPMR_STEPS.length) {
-          clearInterval(jpmrTimer);
-          groupEl.textContent = 'JPMR complete';
-          cueEl.textContent = 'Notice the warmth and heaviness in your muscles. Take one slow breath.';
-          phaseEl.textContent = 'Settled';
-          return;
-        }
-        const cur = JPMR_STEPS[idx];
-        groupEl.textContent = `${idx + 1}/${JPMR_STEPS.length}: ${cur.group}`;
-        if (phase === 'tense') {
-          cueEl.textContent = `${cur.cue} Breathe in gently…`;
-          phaseEl.textContent = `Tense gently · ${secs}s`;
-        } else {
-          cueEl.textContent = 'Let go completely. Let your muscles drop heavy and warm while breathing out.';
-          phaseEl.textContent = `Release & breathe out · ${secs}s`;
-        }
-      };
-
-      updateUi();
-      jpmrTimer = setInterval(() => {
-        secs -= 1;
-        if (secs <= 0) {
-          if (phase === 'tense') {
-            phase = 'release';
-            secs = 12;
-          } else {
-            idx += 1;
-            phase = 'tense';
-            secs = 5;
-          }
-        }
-        updateUi();
-      }, 1000);
-    };
-
-    panel.querySelector('#jpmr-stop').onclick = () => {
-      clearInterval(jpmrTimer);
-      groupEl.textContent = 'Paused';
-      phaseEl.textContent = 'Waiting';
-    };
+    panel.append(extraWrap);
 
     // Mirror activity
-    const camBtn = panel.querySelector('#mirror-cam-btn');
-    const vidEl = panel.querySelector('#mirror-video');
-    const imgEl = panel.querySelector('#mirror-img');
+    const camBtn = extraWrap.querySelector('#mirror-cam-btn');
+    const vidEl = extraWrap.querySelector('#mirror-video');
+    const imgEl = extraWrap.querySelector('#mirror-img');
     camBtn.onclick = async () => {
       if (mirrorStream) {
         mirrorStream.getTracks().forEach((tr) => tr.stop());
@@ -363,40 +245,27 @@ export function renderLearnView({ state, onOpenHelp }) {
       }
     };
 
-    panel.querySelector('#aff-next-btn').onclick = () => {
+    extraWrap.querySelector('#aff-next-btn').onclick = () => {
       affIndex = (affIndex + 1) % DAILY_AFFIRMATIONS.length;
-      panel.querySelector('#aff-quote').textContent = `“${DAILY_AFFIRMATIONS[affIndex]}”`;
-    };
-
-    // ABC Worksheet
-    panel.querySelector('#abc-save').onclick = () => {
-      const a = panel.querySelector('#abc-a').value.trim();
-      const b = panel.querySelector('#abc-b').value.trim();
-      const c = panel.querySelector('#abc-c').value.trim();
-      const d = panel.querySelector('#abc-d').value.trim();
-      if (!a && !b) return;
-      const updated = [{ ts: Date.now(), a, b, c, d }, ...(state.abcEntries || [])];
-      state.abcEntries = updated;
-      setState({ abcEntries: updated });
-      renderToolkit();
+      extraWrap.querySelector('#aff-quote').textContent = `“${DAILY_AFFIRMATIONS[affIndex]}”`;
     };
 
     // Task breaker & Timer
-    panel.querySelector('#t-break-btn').onclick = () => {
-      const task = panel.querySelector('#t-task-in').value.trim() || 'your work';
-      const out = panel.querySelector('#t-break-out');
+    extraWrap.querySelector('#t-break-btn').onclick = () => {
+      const task = extraWrap.querySelector('#t-task-in').value.trim() || 'your work';
+      const out = extraWrap.querySelector('#t-break-out');
       out.hidden = false;
       out.textContent = `Tiny step for "${task}": Open just one file or page, set the 5-minute timer below, and work on only two lines or one problem.`;
     };
 
     let remaining = 300;
-    const disp = panel.querySelector('#t-timer-disp');
+    const disp = extraWrap.querySelector('#t-timer-disp');
     const renderTime = () => {
       const m = String(Math.floor(remaining / 60)).padStart(2, '0');
       const s = String(remaining % 60).padStart(2, '0');
       disp.textContent = `${m}:${s}`;
     };
-    panel.querySelector('#t-timer-start').onclick = () => {
+    extraWrap.querySelector('#t-timer-start').onclick = () => {
       clearInterval(focusTimer);
       focusTimer = setInterval(() => {
         if (remaining <= 0) {
@@ -408,7 +277,7 @@ export function renderLearnView({ state, onOpenHelp }) {
         renderTime();
       }, 1000);
     };
-    panel.querySelector('#t-timer-reset').onclick = () => {
+    extraWrap.querySelector('#t-timer-reset').onclick = () => {
       clearInterval(focusTimer);
       remaining = 300;
       renderTime();
@@ -416,7 +285,7 @@ export function renderLearnView({ state, onOpenHelp }) {
 
     // Journal
     const renderJournal = () => {
-      const list = panel.querySelector('#t-journal-list');
+      const list = extraWrap.querySelector('#t-journal-list');
       const entries = state.journalEntries || [];
       if (entries.length === 0) {
         list.innerHTML = '<p class="muted">No journal entries yet.</p>';
@@ -431,13 +300,13 @@ export function renderLearnView({ state, onOpenHelp }) {
     };
     renderJournal();
 
-    panel.querySelector('#t-journal-save').onclick = () => {
-      const text = panel.querySelector('#t-journal-in').value.trim();
+    extraWrap.querySelector('#t-journal-save').onclick = () => {
+      const text = extraWrap.querySelector('#t-journal-in').value.trim();
       if (!text) return;
       const updated = [{ ts: Date.now(), text }, ...(state.journalEntries || [])];
       state.journalEntries = updated;
       setState({ journalEntries: updated });
-      panel.querySelector('#t-journal-in').value = '';
+      extraWrap.querySelector('#t-journal-in').value = '';
       renderJournal();
     };
   }

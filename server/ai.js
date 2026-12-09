@@ -29,13 +29,43 @@ function isMedicalOrTabooQuestion(text) {
  */
 export function detectSuggestedAction(text) {
   const lower = String(text || '').toLowerCase();
+  if (/\b(cyclic\s+sigh|physiological\s+sigh|double\s+inhale)\b/.test(lower)) {
+    return { type: 'cyclic_sigh', autoStart: true, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(tipp|cold\s+water|ice\s+water|intense\s+exercise)\b/.test(lower)) {
+    return { type: 'tipp', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(dbt\s+stop|stop\s+skill|angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out)\b/.test(lower)) {
+    return { type: 'stop', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(opposite\s+action)\b/.test(lower)) {
+    return { type: 'opposite_action', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(radical\s+acceptance|can'?t\s+accept|cannot\s+accept|not\s+fair|shouldn'?t\s+have\s+happened)\b/.test(lower)) {
+    return { type: 'radical_acceptance', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(defusion|cognitive\s+defusion|leaves\s+on\s+a\s+stream|sticky\s+thought|stuck\s+in\s+my\s+head)\b/.test(lower)) {
+    return { type: 'defusion', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(values\s+compass|committed\s+action|no\s+direction|what\s+matters\s+to\s+me)\b/.test(lower)) {
+    return { type: 'values_compass', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(rain\s+(technique|mindfulness|practice)|tara\s+brach)\b/.test(lower)) {
+    return { type: 'rain', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(self[\s-]?compassion|kristin\s+neff|beating\s+myself\s+up|too\s+hard\s+on\s+myself)\b/.test(lower)) {
+    return { type: 'self_compassion', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(worry\s+time|circle\s+of\s+control|what[\s-]if|can'?t\s+stop\s+worrying)\b/.test(lower)) {
+    return { type: 'worry_control', autoStart: false, route: 'learn', tab: 'toolkit' };
+  }
   if (/\b(jpmr|jacobson|progressive\s+muscle|muscle\s+relax|shoulders?\s+tight|body\s+tense)\b/.test(lower)) {
     return { type: 'jpmr', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
   if (/\b(sleep\s+music|affirmation|affirmations|can'?t\s+sleep|cannot\s+sleep|insomnia|4\s*am|4am|neend\s+nahi)\b/.test(lower)) {
     return { type: 'sleep_music', autoStart: false, route: 'learn', tab: 'sleep' };
   }
-  if (/\b(abc\s*(model|technique|therapy)?|thought\s+record|cbt|reframe|belief|dispute|rain\s+technique)\b/.test(lower)) {
+  if (/\b(abc\s*(model|technique|therapy|de)?|thought\s+record|cbt|reframe|cognitive\s+distortion|belief|dispute)\b/.test(lower)) {
     return { type: 'abc', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
   if (/\b(mirror|self[\s-]?image|how\s+i\s+look|hate\s+my\s+(body|face|self))\b/.test(lower)) {
@@ -291,6 +321,46 @@ function buildLocalGroundedReply({
     return "Being hard on how you look or who you are hurts deeply. I've linked our gentle Mirror & Daily Affirmation activity below—no harsh judgement, just one kind truth at a time.";
   }
 
+  if (suggestedAction?.type === 'cyclic_sigh') {
+    return "Let's do Stanford's Cyclic Sighing (Balban et al., 2023): two quick inhales through your nose (a deep breath + a top-off sip of air) followed by one long slow exhale through your mouth. Open the interactive pacer below.";
+  }
+
+  if (suggestedAction?.type === 'tipp') {
+    return 'When distress feels sky-high, DBT TIPP helps reset your nervous system first: cool water on your face (15–30s), brief movement, paced breathing, and releasing muscle tension. (Note: skip cold shock if you have a heart condition or take beta-blockers.)';
+  }
+
+  if (suggestedAction?.type === 'stop') {
+    return "Let's take a DBT STOP pause right before acting: 1) Stop and don't send/react yet. 2) Take a step back and one slow breath. 3) Observe what's actually happening vs what your body feels. 4) Proceed mindfully. Open the STOP card below.";
+  }
+
+  if (suggestedAction?.type === 'opposite_action') {
+    return "DBT Opposite Action helps when an emotion (like shame or avoidance) doesn't fit real danger—try softening your posture or stepping gently toward what you want to avoid. (Never use it if there is real physical danger or abuse.)";
+  }
+
+  if (suggestedAction?.type === 'radical_acceptance') {
+    return "DBT Radical Acceptance doesn't mean approving of what happened—it just means stopping the painful fight against unchangeable facts today so you can put your energy into what you CAN control next.";
+  }
+
+  if (suggestedAction?.type === 'defusion') {
+    return 'In ACT Cognitive Defusion, instead of arguing with a painful thought, step back and name it: "I notice I am having the thought that…" Try the interactive Defusion tool below.';
+  }
+
+  if (suggestedAction?.type === 'values_compass') {
+    return 'The ACT Values Compass asks: even if anxiety is sitting in the passenger seat right now, what small 10-minute action points toward what you actually care about today?';
+  }
+
+  if (suggestedAction?.type === 'rain') {
+    return "Let's try Tara Brach's RAIN process: Recognize what's here, Allow it without fighting, Investigate with kindness, and Nurture the hurting part. Open the RAIN guide below.";
+  }
+
+  if (suggestedAction?.type === 'self_compassion') {
+    return 'From Kristin Neff’s Self-Compassion Break: 1) "This really hurts right now." 2) "Struggling is human—I am not broken or alone." 3) "May I treat myself with the patience I would give a friend."';
+  }
+
+  if (suggestedAction?.type === 'worry_control') {
+    return 'For "what-if" spirals, let’s split what is in your control today from what isn’t, and park the rest for a scheduled 10-minute worry window. Open Circle of Control below.';
+  }
+
   if (suggestedAction?.type === 'inkblot') {
     return "You can try our Inkblot Reflection Studio right below—inspired by symmetrical Rorschach plates as a creative self-reflection mirror (not a clinical diagnosis).";
   }
@@ -435,7 +505,7 @@ function pickOfflineStep(text, language) {
       : 'Take a 5-minute walk without your phone, drink some water, or text one person you trust.';
 }
 
-export function buildBridgeNote({ nickname, messages, language = 'en', testScores = [], abcEntries = [] }) {
+export function buildBridgeNote({ nickname, messages, language = 'en', testScores = [], abcEntries = [], therapyLogs = [] }) {
   const userMessages = messages.filter((m) => m.sender === 'user').map((m) => m.text);
   const topics = Array.from(new Set(messages.map((m) => m.topic).filter(Boolean)));
   const riskTiers = Array.from(new Set(messages.map((m) => m.riskLevel).filter(Boolean)));
@@ -452,6 +522,11 @@ export function buildBridgeNote({ nickname, messages, language = 'en', testScore
     .map((a) => `  • Event (A): ${a.a} | Belief (B): ${a.b} | Reframe: ${a.d || 'In progress'}`)
     .join('\n');
 
+  const therapyLines = (therapyLogs || [])
+    .slice(0, 5)
+    .map((l) => `  • ${l.technique}: ${l.summary}`)
+    .join('\n');
+
   if (language === 'hi') {
     return [
       `=== काउंसलर / थेरेपिस्ट सत्र रिपोर्ट (${dateStr}) ===`,
@@ -463,6 +538,7 @@ export function buildBridgeNote({ nickname, messages, language = 'en', testScore
       snippet || '  (छात्र सीधे बातचीत में साझा करना चाहते हैं)',
       scoreLines ? `\nस्व-जाँच परिणाम (स्क्रीनिंग, निदान नहीं):\n${scoreLines}` : '',
       abcLines ? `\nकिए गए CBT (ABC) अभ्यास:\n${abcLines}` : '',
+      therapyLines ? `\nअन्य स्व-सहायता अभ्यास (DBT/ACT/RAIN/JPMR):\n${therapyLines}` : '',
       '',
       'नोट: यह रिपोर्ट केवल छात्र की सहमति से तैयार की गई है ताकि थेरेपी सत्र में शून्य से शुरुआत न करनी पड़े। Nriti एक AI सहायता उपकरण है, चिकित्सकीय निदान नहीं।',
     ]
@@ -480,6 +556,7 @@ export function buildBridgeNote({ nickname, messages, language = 'en', testScore
     snippet || '  (Student prefers to explain in person)',
     scoreLines ? `\nSelf-check screening scores (non-diagnostic):\n${scoreLines}` : '',
     abcLines ? `\nCBT (ABC) thought reflections tried:\n${abcLines}` : '',
+    therapyLines ? `\nTherapy tools practiced (CBT/DBT/ACT/CFT/Breathwork):\n${therapyLines}` : '',
     '',
     'Questions or goals for this session:',
     '  • [Add anything you want your therapist to know first]',

@@ -327,6 +327,45 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       return card;
     }
 
+    const STUDIO_TYPES = new Set([
+      'cyclic_sigh',
+      'tipp',
+      'stop',
+      'opposite_action',
+      'radical_acceptance',
+      'defusion',
+      'values_compass',
+      'rain',
+      'self_compassion',
+      'worry_control',
+    ]);
+    if (STUDIO_TYPES.has(action.type)) {
+      const titles = {
+        cyclic_sigh: 'Cyclic Sighing (Stanford Breathwork)',
+        tipp: 'DBT TIPP Crisis Survival Reset',
+        stop: 'DBT STOP Impulse Pause',
+        opposite_action: 'DBT Opposite Action',
+        radical_acceptance: 'DBT Radical Acceptance',
+        defusion: 'ACT Cognitive Defusion',
+        values_compass: 'ACT Values Compass',
+        rain: 'Tara Brach RAIN Process',
+        self_compassion: 'Neff Self-Compassion Break',
+        worry_control: 'CBT Circle of Control & Worry Time',
+      };
+      card.innerHTML = `
+        <strong>${titles[action.type] || 'Guided Therapy Exercise'}</strong>
+        <p style="margin:0">Open this interactive step-by-step protocol in the Guided Therapy Studio—your progress can also be included in your Therapist Session Report.</p>
+        <div class="row">
+          <button type="button" class="primary" id="act-open-studio">Open ${titles[action.type]} →</button>
+        </div>
+      `;
+      card.querySelector('#act-open-studio').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: action.type });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
     if (action.type === 'grounding' || action.type === 'timer') {
       card.innerHTML = `
         <strong>${action.type === 'grounding' ? '5-4-3-2-1 Grounding' : 'Start small (5-minute timer)'}</strong>
@@ -518,6 +557,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         sessionId: state.sessionId,
         testScores: state.lastTestScores || [],
         abcEntries: state.abcEntries || [],
+        therapyLogs: state.therapyLogs || [],
       });
       area.value = res.note;
     } catch {
