@@ -187,7 +187,8 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
     });
     const d1 = await r1.json();
     assert.doesNotMatch(d1.reply, /From our reviewed guide/);
-    assert.equal(d1.suggestedAction?.type, 'timer');
+    // Turn 1 listens and asks why first rather than immediately pushing a timer
+    assert.equal(d1.suggestedAction, null);
 
     const r2 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
@@ -196,7 +197,7 @@ test('Conversational routing: panic, anxiety, loneliness & independent mode alwa
     });
     const d2 = await r2.json();
     assert.doesNotMatch(d2.reply, /condom|STI|masturbation|sexual health/i);
-    assert.match(d2.reply, /heaviness|feeling down|counsellor/i);
+    assert.notEqual(d2.reply, d1.reply);
 
     const r3 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
@@ -302,7 +303,7 @@ test('Self-Image screening & MANAS learning articles endpoints', async () => {
   }
 });
 
-test('Multi-turn conversation memory: worthlessness -> talk it out never repeats verbatim', async () => {
+test('Multi-turn therapist listening: scared -> bodyshamed -> called fat -> 2 weeks flows organically without loops', async () => {
   const srv = await startTestServer();
   try {
     const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
@@ -312,30 +313,44 @@ test('Multi-turn conversation memory: worthlessness -> talk it out never repeats
     });
     const { token } = await joinRes.json();
 
+    // Turn 1: explores WHY first instead of pushing breathing immediately
     const r1 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ text: 'im feeling worthless' }),
+      body: JSON.stringify({ text: 'im scared and anxious' }),
     });
     const d1 = await r1.json();
-    assert.doesNotMatch(d1.reply, /college counsellor/i);
+    assert.equal(d1.suggestedAction, null);
+    assert.match(d1.reply, /what's going on|did something happen/i);
 
+    // Turn 2: bodyshaming validated directly
     const r2 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ sessionId: d1.sessionId, text: 'no, i wanna talk this through and be okay' }),
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'ppl bodyshamed me' }),
     });
     const d2 = await r2.json();
-    assert.notEqual(d2.reply, d1.reply);
+    assert.match(d2.reply, /body-shamed|cruel/i);
 
+    // Turn 3: follow-up details get fresh empathetic response + tailored Self-Compassion suggestion
     const r3 = await fetch(`${srv.baseUrl}/api/chat/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ sessionId: d1.sessionId, text: 'talk it out' }),
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'they called me fat' }),
     });
     const d3 = await r3.json();
     assert.notEqual(d3.reply, d2.reply);
-    assert.notEqual(d3.reply, d1.reply);
+    assert.equal(d3.suggestedAction?.type, 'self_compassion');
+
+    // Turn 4: duration answer ("2 weeks") is recognized as a timeline, NEVER echoed as "tell me about '2 weeks'"
+    const r4 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: '2 weeks' }),
+    });
+    const d4 = await r4.json();
+    assert.doesNotMatch(d4.reply, /tell me a bit more about "2 weeks"/i);
+    assert.match(d4.reply, /2 weeks/i);
   } finally {
     await srv.close();
   }
