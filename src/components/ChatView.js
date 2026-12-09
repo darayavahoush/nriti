@@ -10,18 +10,27 @@ const STARTERS = [
   "I can't sleep, open sleep music",
 ];
 
+const MOOD_AVATARS = {
+  monsoon: '/assets/scene-monsoon.jpg',
+  kdrama: '/assets/scene-kdrama.jpg',
+  vicedusk: '/assets/scene-vicedusk.jpg',
+  chaiwood: '/assets/scene-chaiwood.jpg',
+  midnight: '/assets/scene-midnight.jpg',
+};
+
 export function renderChatView({ state, onNavigate, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
   const msgs = state.messages || [];
   const isTyping = Boolean(state.isTyping);
+  const avatarImg = MOOD_AVATARS[state.theme] || '/assets/scene-monsoon.jpg';
   let inlineTimer = null;
 
   section.innerHTML = `
     <div class="chat-header-strip">
       <div class="chat-avatar-wrap">
-        <img class="chat-avatar" src="/assets/plate-home.jpg" alt="" />
+        <img class="chat-avatar" src="${avatarImg}" alt="" />
         <div>
           <h2 style="text-align:left;margin:0">${t(lang, 'talkTitle')}</h2>
           <span class="muted"><span class="status-dot" aria-hidden="true"></span>Nriti · AI listener (not a therapist)</span>

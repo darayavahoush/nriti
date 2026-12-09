@@ -170,6 +170,39 @@ body {
   z-index: 0;
 }
 
+.scene-artwork {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.34;
+  filter: blur(5px) saturate(1.06);
+  transform: scale(1.04);
+  z-index: 0;
+  transition: opacity 0.4s ease;
+}
+
+:root[data-theme='monsoon'] .scene-artwork {
+  background-image: url('/assets/scene-monsoon.jpg');
+}
+
+:root[data-theme='kdrama'] .scene-artwork {
+  background-image: url('/assets/scene-kdrama.jpg');
+}
+
+:root[data-theme='vicedusk'] .scene-artwork {
+  background-image: url('/assets/scene-vicedusk.jpg');
+}
+
+:root[data-theme='chaiwood'] .scene-artwork {
+  background-image: url('/assets/scene-chaiwood.jpg');
+}
+
+:root[data-theme='midnight'] .scene-artwork {
+  background-image: url('/assets/scene-midnight.jpg');
+  opacity: 0.28;
+}
+
 .mood-canvas {
   position: absolute;
   inset: 0;

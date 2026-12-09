@@ -3,11 +3,11 @@ import { api } from '../lib/api.js';
 import { setState, clearAllLocalState } from '../lib/state.js';
 
 const THEME_OPTIONS = [
-  { id: 'monsoon', name: 'Monsoon Verandah', desc: 'Rainy teal & terracotta', colors: ['#eef4f3', '#2d6f6a', '#c67652'] },
-  { id: 'kdrama', name: 'Seoul Dusk (K-Drama)', desc: 'Lavender twilight & amber', colors: ['#f4eef7', '#6d5284', '#cf8a3c'] },
-  { id: 'vicedusk', name: 'Vice Sunset', desc: 'Pastel peach & ocean teal', colors: ['#fdf1ea', '#236f76', '#d97852'] },
-  { id: 'chaiwood', name: 'Chai & Teakwood', desc: 'Homely cream & warm wood', colors: ['#f5eee3', '#4b6946', '#c28329'] },
-  { id: 'midnight', name: 'Candlelight Night', desc: 'Deep indigo & warm gold', colors: ['#171a26', '#96be9c', '#e3b15b'] },
+  { id: 'monsoon', name: 'Monsoon Verandah', desc: 'Fluffy couch, rain & hot chai', img: '/assets/scene-monsoon.jpg', colors: ['#eef4f3', '#2d6f6a', '#c67652'] },
+  { id: 'kdrama', name: 'Seoul Dusk (K-Drama)', desc: 'Matcha & corndog twilight cafe', img: '/assets/scene-kdrama.jpg', colors: ['#f4eef7', '#6d5284', '#cf8a3c'] },
+  { id: 'vicedusk', name: 'Vice Sunset', desc: 'Pastel balcony & ocean palms', img: '/assets/scene-vicedusk.jpg', colors: ['#fdf1ea', '#236f76', '#d97852'] },
+  { id: 'chaiwood', name: 'Chai & Teakwood', desc: 'Sunlit study nook & chai', img: '/assets/scene-chaiwood.jpg', colors: ['#f5eee3', '#4b6946', '#c28329'] },
+  { id: 'midnight', name: 'Candlelight Night', desc: 'Quilt, lamp & starry moon', img: '/assets/scene-midnight.jpg', colors: ['#171a26', '#96be9c', '#e3b15b'] },
 ];
 
 export function renderSettingsView({ state, onNavigate }) {
@@ -31,6 +31,7 @@ export function renderSettingsView({ state, onNavigate }) {
         ${THEME_OPTIONS.map(
           (th) => `
           <button type="button" class="swatch-btn" data-theme-pick="${th.id}" aria-pressed="${String(theme === th.id)}">
+            <img src="${th.img}" alt="" style="width:100%;height:78px;object-fit:cover;border-radius:10px" />
             <span class="swatch-dots">${th.colors.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
             <strong>${th.name}</strong>
             <span class="muted" style="font-size:0.8rem">${th.desc}</span>

@@ -2,15 +2,44 @@ import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 
+const MOOD_SCENES = {
+  monsoon: {
+    img: '/assets/scene-monsoon.jpg',
+    alt: 'A cozy living room sofa with soft blankets and hot masala chai beside a rainy window',
+    kicker: 'Rain outside, warm blanket & hot chai inside',
+  },
+  kdrama: {
+    img: '/assets/scene-kdrama.jpg',
+    alt: 'A glowing Seoul twilight cafe corner with steaming matcha latte and corndog',
+    kicker: 'Twilight streetlamps, warm matcha & a quiet booth',
+  },
+  vicedusk: {
+    img: '/assets/scene-vicedusk.jpg',
+    alt: 'A pastel coral sunset balcony with a wicker lounge chair and ocean palms',
+    kicker: 'Pastel sunset breeze & a quiet balcony chair',
+  },
+  chaiwood: {
+    img: '/assets/scene-chaiwood.jpg',
+    alt: 'A sunlit teakwood study nook with steaming masala chai and an open diary',
+    kicker: 'Afternoon sunbeams, teakwood & hot chai',
+  },
+  midnight: {
+    img: '/assets/scene-midnight.jpg',
+    alt: 'A candlelit bedroom window nook under a starry crescent moon',
+    kicker: 'Quiet candlelight, soft quilt & starry sky',
+  },
+};
+
 export function renderWelcomeView({ state, onNavigate }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
+  const scene = MOOD_SCENES[state.theme] || MOOD_SCENES.monsoon;
 
   section.innerHTML = `
-    <p class="editorial-kicker">A quiet, private space for your mind</p>
+    <p class="editorial-kicker">${scene.kicker}</p>
     <figure class="plate-frame">
-      <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
+      <img src="${scene.img}" alt="${scene.alt}" />
     </figure>
     <h1>${t(lang, 'welcomeTitle')}</h1>
     <div class="journal-flourish" aria-hidden="true">

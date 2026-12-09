@@ -18,17 +18,46 @@ const TABOO_CARDS = [
   { id: 'sexual-health', label: { en: 'Body & sexual health', hi: 'शरीर और यौन स्वास्थ्य', hinglish: 'Body aur sexual health' }, prompt: 'I have a question about periods, contraception, or sexual health.' },
 ];
 
+const MOOD_SCENES = {
+  monsoon: {
+    img: '/assets/scene-monsoon.jpg',
+    alt: 'A cozy living room sofa with soft blankets and hot masala chai beside a rainy window',
+    kicker: 'Monsoon Verandah · hot chai & soft blankets',
+  },
+  kdrama: {
+    img: '/assets/scene-kdrama.jpg',
+    alt: 'A glowing Seoul twilight cafe corner with steaming matcha latte and corndog',
+    kicker: 'Seoul Dusk · warm matcha & twilight lights',
+  },
+  vicedusk: {
+    img: '/assets/scene-vicedusk.jpg',
+    alt: 'A pastel coral sunset balcony with a wicker lounge chair and ocean palms',
+    kicker: 'Vice Sunset · warm breeze & sunset balcony',
+  },
+  chaiwood: {
+    img: '/assets/scene-chaiwood.jpg',
+    alt: 'A sunlit teakwood study nook with steaming masala chai and an open diary',
+    kicker: 'Chai & Teakwood · sunlit desk & quiet notes',
+  },
+  midnight: {
+    img: '/assets/scene-midnight.jpg',
+    alt: 'A candlelit bedroom window nook under a starry crescent moon',
+    kicker: 'Candlelight Night · soft quilt & starry sky',
+  },
+};
+
 export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
   const name = state.user?.nickname || 'friend';
   const examOn = Boolean(state.user?.examSeasonMode);
+  const scene = MOOD_SCENES[state.theme] || MOOD_SCENES.monsoon;
 
   section.innerHTML = `
-    <p class="editorial-kicker">Your quiet space</p>
+    <p class="editorial-kicker">${scene.kicker}</p>
     <figure class="plate-frame">
-      <img src="/assets/plate-home.jpg" alt="An arched window opening onto quiet hills at dusk with a small clay lamp on the sill" />
+      <img src="${scene.img}" alt="${scene.alt}" />
     </figure>
     <h1>${t(lang, 'homeGreeting', name)}</h1>
     <p class="muted" style="text-align:center">${t(lang, 'homeSub')}</p>
