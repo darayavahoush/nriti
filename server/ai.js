@@ -51,7 +51,10 @@ export function detectSuggestedAction(text, history = []) {
     text,
   ].join(' ');
   const lower = String(text || '').toLowerCase();
-  if (/^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(lower)) {
+  if (
+    /^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(lower) ||
+    /^i sorted my thoughts —|^i wrote my thought check —|^i paused before reacting —|^my kind sentence to myself:/.test(lower)
+  ) {
     return null;
   }
   const contextLower = allRecent.toLowerCase();
@@ -389,8 +392,14 @@ function inferSituation(text, history = []) {
   if (/\b(lonely|alone|no\s+one|idk\s+anyone|left\s+out|isolated|akela)\b/.test(combined)) {
     return 'loneliness';
   }
-  if (/\b(scared|anxious|anxiety|panic|panicky|overthinking|worried|nervous|ghabrahat)\b/.test(combined)) {
+  if (/\b(scared|anxious|anxiety|panic|panicky|worried|nervous|ghabrahat|heart\s+(is\s+)?racing|pounding)\b/.test(combined)) {
     return 'anxiety';
+  }
+  if (/\b(overthinking|thoughts\s+won'?t\s+stop|mind\s+won'?t\s+stop|spinning|looping|what[\s-]if)\b/.test(combined)) {
+    return 'overthinking';
+  }
+  if (/\b(angry|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa)\b/.test(combined)) {
+    return 'anger';
   }
   if (/\b(sleep|insomnia|4\s*am|4am|neend|tired|exhausted)\b/.test(combined)) {
     return 'sleep';
@@ -460,9 +469,40 @@ function buildTherapistDialogue({
   const durationReply = isDurationAnswer(text);
   const lastAssistant = [...history].reverse().find((m) => m.sender === 'assistant')?.text || '';
 
-  // 0. Reflection after completing an off-screen Pen & Paper exercise
+  // 0. Reflection after completing an off-screen Pen & Paper exercise OR inline Chat exercise
   if (/^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(lower)) {
-    return "Seeing it physically on paper shrinks the noise in your head. That work is yours—you can lock your screen now and carry that clearer head into your day.";
+    return "Seeing it physically on paper shrinks the noise in your head. What shifted most looking at the page—and are you ready to lock the screen for a bit now?";
+  }
+  if (/^i sorted my thoughts —/.test(lower)) {
+    const ctrlMatch = text.match(/In my control:\s*"([^"]*)"/i);
+    const parkMatch = text.match(/Parked:\s*"([^"]*)"/i);
+    const ctrl = ctrlMatch?.[1]?.trim();
+    const park = parkMatch?.[1]?.trim();
+    if (ctrl && park) {
+      return `Good split—pulling "${ctrl}" back into your hands while parking "${park}". Which feels lighter now, or what's stopping you from taking just 5 mins on "${ctrl}" tomorrow/today?`;
+    }
+    if (ctrl) {
+      return `Smart focus putting "${ctrl}" in your control. Is that one tiny move doable in the next hour, or does rest need to come first?`;
+    }
+    return `You named "${park || 'those worries'}" cleanly as outside tonight's control. Knowing you can't solve it at this hour, what would give your head a real 20-minute break right now?`;
+  }
+  if (/^i wrote my thought check —/.test(lower)) {
+    const fairMatch = text.match(/Fairer view:\s*"([^"]*)"/i);
+    const fair = fairMatch?.[1]?.trim();
+    if (fair) {
+      return `Writing "${fair}" separates the real fact from the fear story. Looking honestly, how believable does "${fair}" feel (1–10), and what's still tugging back?`;
+    }
+    return "Putting what happened next to your scary assumption breaks the spell a bit. What's one fairer angle you'd offer a close friend in this exact spot?";
+  }
+  if (/^i paused before reacting —/.test(lower)) {
+    const choiceMatch = text.match(/Safer choice:\s*"([^"]*)"/i);
+    const choice = choiceMatch?.[1]?.trim();
+    return `Strong pause choosing ${choice ? `"${choice}"` : 'waiting first'} instead of firing back in anger. Now that your pulse dropped slightly, what do you actually want the outcome to be tomorrow?`;
+  }
+  if (/^my kind sentence to myself:/.test(lower)) {
+    const lineMatch = text.match(/to myself:\s*"([^"]*)"/i);
+    const line = lineMatch?.[1]?.trim();
+    return `Holding onto "${line || 'that kindness'}" takes real strength when someone hurts you. If that harsh voice tries returning later tonight, what real-world anchor (water, music, texting someone safe) keeps you steady?`;
   }
 
   // 1. Explicit tool request -> punchy direct handoff
@@ -564,37 +604,45 @@ function buildTherapistDialogue({
   }
 
   const turnFollowUps = {
+    overthinking: [
+      "AI here. Racing thoughts burn you out fast—what single worry keeps playing on loop tonight? Sort what you can touch vs. what can wait below.",
+      "Spinning over 'what-ifs' tricks your brain into solving tomorrow at midnight. Drop the loudest worry below—what's the one tiny piece actually in your hands today?",
+    ],
+    anger: [
+      "AI here. Heat makes every urge feel urgent right now. Run the 30s pause below first—after your shoulders drop, what set this off?",
+      "Good catch pausing before reacting. Once the rush settles for 30 seconds below, what boundary actually protects you better?",
+    ],
     body_shaming: [
-      "What they said isn't who you are. Walk through the 3 kindness steps below—then put the phone down for water.",
-      "You deserve respect in your skin. Try the exercise below to shake their words off.",
+      "What they said isn't who you are. After you walk through the 3 kindness steps below, what would you say if someone spoke like that to a close friend?",
+      "You deserve respect in your skin. Try the 3 taps below first—then tell me if it's still replaying in your head.",
     ],
     worthlessness: [
-      "Rough weeks trick your brain into calling you a failure. Do the 3 kindness taps below right now.",
-      "Let's drop the harsh story—pick one fair truth about yourself below.",
+      "Rough weeks trick your brain into calling you a failure. Do the 3 kindness taps below—and tell me what triggered that voice today?",
+      "Let's drop the harsh story—pick one fair truth about yourself below. Which thought still feels hardest to shake?",
     ],
     anxiety: [
-      "Anyone dealing with that would feel wired. Start the breathing reset right below to calm your chest first.",
-      "Got it. Let your shoulders drop with the guided tool below, then focus only on the next hour.",
+      "Anyone dealing with that would feel wired. Start the breathing circle below first—and tell me what feels scariest right underneath the panic?",
+      "Got it. Let your chest settle for 60 seconds with the guide below, then tell me what's weighing most right now?",
     ],
     academics: [
-      "Backlog makes your brain freeze. Set a tiny 5-minute start below—or close the book for 10 mins first.",
-      "You don't have to fix the semester tonight. Open one small thing below, then stop on purpose.",
+      "Backlog freezes your brain fast. What's the single smallest page you could look at for 5 minutes—or do you just need rest tonight first?",
+      "You don't have to fix the whole semester tonight. Does the stress feel more like fear of failing, or falling behind?",
     ],
     relationship: [
-      "Conflict with people you care about stings. Pause with the exercise below before replying fast.",
-      "Makes sense you're shaken. Cool down first with the steps below, then protect your peace tonight.",
+      "Conflict with people close to you stings. Pause with the exercise below first—what do you actually wish they understood?",
+      "Makes sense you're shaken. Cool down with the steps below—what feels safest for tonight: space, or writing out a calm boundary?",
     ],
     loneliness: [
-      "Day-after-day loneliness wears you down. Check real listening lines & low-cost therapists below anytime.",
-      "You shouldn't have to carry this alone—try texting one safe friend from Home or browse real people below.",
+      "Day-after-day loneliness wears you down. Did moving somewhere new trigger this, or have people felt distant lately?",
+      "You shouldn't have to carry this alone—try texting one safe friend from Home or check real listening lines below. Who feels easiest to ping today?",
     ],
     low_mood: [
-      "When everything feels heavy, tiny steps count most. Try the calming tool below, then step away from screens.",
-      "Be gentle with yourself today—walk through the exercise below and drink some water.",
+      "When everything feels grey, tiny steps count most. What part of the day feels heaviest—mornings, afternoons, or late at night?",
+      "Be gentle with yourself today—try the calming exercise below, then tell me what feels most draining right now?",
     ],
     general: [
-      "I hear you. Walk through the exercise below to take the pressure down, then step away from your screen.",
-      "Thanks for sharing that. Try the guided steps below—or export a Therapist Session Report anytime.",
+      "AI here—tell me what happened in a plain line while you try the exercise below. What feels heaviest right this minute?",
+      "Thanks for sharing that. Try the guided steps below first—and what outcome would make tonight feel 10% easier?",
     ],
   };
 

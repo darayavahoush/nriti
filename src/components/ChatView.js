@@ -506,8 +506,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         const d = card.querySelector('#c-abc-d').value.trim();
         if (!a && !b) return;
         const updated = [{ ts: Date.now(), a, b, c: '', d }, ...(state.abcEntries || [])];
-        setState({ abcEntries: updated });
-        card.querySelector('#c-abc-status').textContent = 'Saved cleanly. You can attach this to your therapist summary anytime.';
+        setState({ abcEntries: updated }, { silent: true });
+        card.querySelector('#c-abc-status').textContent = 'Saved cleanly. Getting Nriti’s follow-up…';
+        submitText(`I wrote my thought check — Happened: "${a}" | Fear thought: "${b}" | Fairer view: "${d}"`);
       };
       card.querySelector('#c-abc-paper').onclick = () => {
         setState({ learnTab: 'paper', paperPromptId: 'camera_brain' });
@@ -560,8 +561,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         const c = card.querySelector('#c-stop-choice').value.trim();
         if (!u && !c) return;
         const updated = [{ ts: Date.now(), technique: 'Cool-down pause (STOP)', summary: `Urge: ${u} → Choice: ${c}` }, ...(state.therapyLogs || [])];
-        setState({ therapyLogs: updated });
-        card.querySelector('#c-stop-status').textContent = 'Saved. Good call waiting before hitting send.';
+        setState({ therapyLogs: updated }, { silent: true });
+        card.querySelector('#c-stop-status').textContent = 'Saved pause. Checking in with Nriti…';
+        submitText(`I paused before reacting — Urge was: "${u}" | Safer choice: "${c}"`);
       };
       card.querySelector('#c-stop-full').onclick = () => {
         stopInlineTimer();
@@ -613,8 +615,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         } else {
           const line = card.querySelector('#c-sc-line').value.trim() || 'I deserve gentleness today.';
           const updated = [{ ts: Date.now(), technique: 'Self-Kindness Pause', summary: line }, ...(state.therapyLogs || [])];
-          setState({ therapyLogs: updated });
-          card.querySelector('#c-sc-status').textContent = 'Saved. Treat yourself gently for the next hour.';
+          setState({ therapyLogs: updated }, { silent: true });
+          card.querySelector('#c-sc-status').textContent = 'Saved. Checking in with Nriti…';
+          submitText(`My kind sentence to myself: "${line}"`);
         }
       };
       card.querySelector('#c-sc-paper').onclick = () => {
@@ -648,8 +651,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         const park = card.querySelector('#c-wc-out').value.trim();
         if (!canDo && !park) return;
         const updated = [{ ts: Date.now(), technique: 'Worry Sort', summary: `Control: ${canDo} · Parked: ${park}` }, ...(state.therapyLogs || [])];
-        setState({ therapyLogs: updated });
-        card.querySelector('#c-wc-status').textContent = 'Sorted and parked. Focus only on box #1 for today.';
+        setState({ therapyLogs: updated }, { silent: true });
+        card.querySelector('#c-wc-status').textContent = 'Sorted and parked. Checking in with Nriti…';
+        submitText(`I sorted my thoughts — In my control: "${canDo}" | Parked: "${park}"`);
       };
       card.querySelector('#c-wc-paper').onclick = () => {
         setState({ learnTab: 'paper', paperPromptId: 'control_circles' });
