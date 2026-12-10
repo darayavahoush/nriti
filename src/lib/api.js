@@ -39,7 +39,7 @@ export const api = {
     ).toString();
     try {
       const data = await request(`/api/help${qs ? `?${qs}` : ''}`);
-      if (!qs) setState({ cachedHelp: data });
+      if (!qs) setState({ cachedHelp: data }, { silent: true });
       return data;
     } catch (err) {
       const cached = getState().cachedHelp;
@@ -51,7 +51,7 @@ export const api = {
   getArticles: async (lang = 'en') => {
     try {
       const data = await request(`/api/content/articles?lang=${encodeURIComponent(lang)}`);
-      setState({ cachedArticles: data.articles || [] });
+      setState({ cachedArticles: data.articles || [] }, { silent: true });
       return data.articles || [];
     } catch {
       return getState().cachedArticles || [];

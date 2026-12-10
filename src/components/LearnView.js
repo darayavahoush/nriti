@@ -690,6 +690,10 @@ export function renderLearnView({ state, onOpenHelp }) {
         <p style="margin:0.25rem 0 0">Plain-language learning guides adapted from India’s Tele-MANAS &amp; NIMHANS MindNotes frameworks plus reviewed sexual health &amp; safety notes.</p>
       </div>
     `;
+    if (!articles || articles.length === 0) {
+      panel.innerHTML += '<p class="muted">Could not load guides offline yet. Open once while connected to save all MANAS guides for offline reading.</p>';
+      return;
+    }
     for (const art of articles) {
       const card = document.createElement('article');
       card.className = 'card stack';
@@ -713,6 +717,7 @@ export function renderLearnView({ state, onOpenHelp }) {
 
   function switchTab(tabId) {
     activeTab = tabId;
+    setState({ learnTab: tabId }, { silent: true });
     section.querySelectorAll('[role="tab"]').forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.tab === tabId));
     });

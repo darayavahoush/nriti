@@ -57,7 +57,7 @@ export function getState() {
   return state;
 }
 
-export function setState(patch) {
+export function setState(patch, { silent = false } = {}) {
   state = { ...state, ...patch };
   try {
     localStorage.setItem(
@@ -86,7 +86,9 @@ export function setState(patch) {
   } catch {
     // Ignore storage quota errors cleanly
   }
-  listeners.forEach((fn) => fn(state));
+  if (!silent) {
+    listeners.forEach((fn) => fn(state));
+  }
 }
 
 export function clearAllLocalState() {
