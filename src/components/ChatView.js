@@ -495,6 +495,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <input id="c-abc-d" placeholder="3. One fairer, kinder thought right now" />
         <div class="row">
           <button type="button" class="primary" id="c-abc-save">Save reflection</button>
+          <button type="button" class="ghost" id="c-abc-paper">Do on pen &amp; paper →</button>
           <button type="button" class="ghost" id="c-abc-open">Open full view →</button>
         </div>
         <p id="c-abc-status" class="muted" role="status" style="margin:0"></p>
@@ -507,6 +508,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         const updated = [{ ts: Date.now(), a, b, c: '', d }, ...(state.abcEntries || [])];
         setState({ abcEntries: updated });
         card.querySelector('#c-abc-status').textContent = 'Saved cleanly. You can attach this to your therapist summary anytime.';
+      };
+      card.querySelector('#c-abc-paper').onclick = () => {
+        setState({ learnTab: 'paper', paperPromptId: 'camera_brain' });
+        onNavigate('learn');
       };
       card.querySelector('#c-abc-open').onclick = () => {
         setState({ learnTab: 'toolkit', therapyTool: 'abc' });
@@ -591,6 +596,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <input id="c-sc-line" placeholder="One kind sentence to yourself right now (optional)" />
         <div class="row">
           <button type="button" class="primary" id="c-sc-next">Next step →</button>
+          <button type="button" class="ghost" id="c-sc-paper">Draw 8 circles on paper →</button>
           <button type="button" class="ghost" id="c-sc-mirror">Mirror &amp; voice care →</button>
         </div>
         <p id="c-sc-status" class="muted" role="status" style="margin:0"></p>
@@ -611,6 +617,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
           card.querySelector('#c-sc-status').textContent = 'Saved. Treat yourself gently for the next hour.';
         }
       };
+      card.querySelector('#c-sc-paper').onclick = () => {
+        setState({ learnTab: 'paper', paperPromptId: action.type === 'self_compassion' ? 'whole_circles' : 'brain_dump' });
+        onNavigate('learn');
+      };
       card.querySelector('#c-sc-mirror').onclick = () => {
         setState({ learnTab: 'toolkit', therapyTool: action.type });
         onNavigate('learn');
@@ -628,6 +638,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <input id="c-wc-out" placeholder="2. Worries I can't control tonight (park until tomorrow)" />
         <div class="row">
           <button type="button" class="primary" id="c-wc-save">Park worries &amp; save</button>
+          <button type="button" class="ghost" id="c-wc-paper">Draw Control Circles on paper →</button>
           <button type="button" class="ghost" id="c-wc-full">Open full tool →</button>
         </div>
         <p id="c-wc-status" class="muted" role="status" style="margin:0"></p>
@@ -639,6 +650,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         const updated = [{ ts: Date.now(), technique: 'Worry Sort', summary: `Control: ${canDo} · Parked: ${park}` }, ...(state.therapyLogs || [])];
         setState({ therapyLogs: updated });
         card.querySelector('#c-wc-status').textContent = 'Sorted and parked. Focus only on box #1 for today.';
+      };
+      card.querySelector('#c-wc-paper').onclick = () => {
+        setState({ learnTab: 'paper', paperPromptId: 'control_circles' });
+        onNavigate('learn');
       };
       card.querySelector('#c-wc-full').onclick = () => {
         setState({ learnTab: 'toolkit', therapyTool: 'worry_control' });

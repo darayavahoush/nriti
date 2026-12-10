@@ -92,7 +92,7 @@ function render() {
   if (route === 'help') {
     view = renderHelpView({ state });
   } else if (route === 'learn') {
-    view = renderLearnView({ state, onOpenHelp: (msg) => openHelpDialog(msg) });
+    view = renderLearnView({ state, onNavigate: navigate, onOpenHelp: (msg) => openHelpDialog(msg) });
   } else if (route === 'dashboard') {
     view = renderDashboardView({ state, onNavigate: navigate });
   } else if (!state.token || route === 'welcome') {

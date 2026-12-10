@@ -12,6 +12,7 @@ const defaultState = {
   currentRoute: 'welcome',
   learnTab: 'toolkit',
   therapyTool: 'cyclic_sigh',
+  paperPromptId: 'whole_circles',
   sessionId: null,
   messages: [],
   isTyping: false,
@@ -26,6 +27,14 @@ const defaultState = {
   inkblotNotes: [],
   lastTestScores: [], // Non-diagnostic self-check history kept on device for optional therapist report
   affirmations: [], // { id, label, dataUrl, createdAt } stored locally only
+  paperEntries: [], // { id, promptId, title, shiftMood, reflection, imageDataUrl, blurred, ts } on-device only
+  circleNodes: [
+    { id: 'c1', text: 'A mistake or hurt today', kind: 'heavy' },
+    { id: 'c2', text: 'Good friend when people need me', kind: 'bright' },
+    { id: 'c3', text: 'Things I love & curiosities', kind: 'bright' },
+    { id: 'c4', text: 'Tough weeks I already survived', kind: 'bright' },
+    { id: 'c5', text: 'Small kindnesses nobody sees', kind: 'bright' },
+  ],
   programmeProgress: {
     procrastination: 0,
     exams: 0,
@@ -78,6 +87,8 @@ export function setState(patch, { silent = false } = {}) {
         inkblotNotes: state.inkblotNotes,
         lastTestScores: state.lastTestScores,
         affirmations: state.affirmations,
+        paperEntries: state.paperEntries,
+        circleNodes: state.circleNodes,
         programmeProgress: state.programmeProgress,
         cachedHelp: state.cachedHelp,
         cachedArticles: state.cachedArticles,

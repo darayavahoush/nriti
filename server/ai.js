@@ -51,6 +51,9 @@ export function detectSuggestedAction(text, history = []) {
     text,
   ].join(' ');
   const lower = String(text || '').toLowerCase();
+  if (/^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(lower)) {
+    return null;
+  }
   const contextLower = allRecent.toLowerCase();
   const userTurns = history.filter((m) => m.sender === 'user').length;
   const explicit = isExplicitToolRequest(text);
@@ -456,6 +459,11 @@ function buildTherapistDialogue({
   const explicitTool = isExplicitToolRequest(text);
   const durationReply = isDurationAnswer(text);
   const lastAssistant = [...history].reverse().find((m) => m.sender === 'assistant')?.text || '';
+
+  // 0. Reflection after completing an off-screen Pen & Paper exercise
+  if (/^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(lower)) {
+    return "Seeing it physically on paper shrinks the noise in your head. That work is yours—you can lock your screen now and carry that clearer head into your day.";
+  }
 
   // 1. Explicit tool request -> punchy direct handoff
   if (explicitTool && suggestedAction) {

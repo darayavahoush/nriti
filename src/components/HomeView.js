@@ -166,7 +166,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       setState({ learnTab: 'sleep' });
       onNavigate('learn');
     } else if (act === 'journal') {
-      setState({ learnTab: 'toolkit', therapyTool: 'abc' });
+      setState({ learnTab: 'paper', paperPromptId: 'whole_circles' });
       onNavigate('learn');
     } else if (act === 'mirror') {
       setState({ learnTab: 'toolkit', therapyTool: 'self_compassion' });

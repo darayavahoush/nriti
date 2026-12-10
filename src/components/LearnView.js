@@ -9,6 +9,7 @@ import {
   createVoiceRecorder,
 } from '../lib/sleepAudio.js';
 import { renderTherapyStudio } from './TherapyStudio.js';
+import { renderPaperDeskView } from './PaperDeskView.js';
 
 const PHQ9_QUESTIONS = [
   'Little interest or pleasure in doing things',
@@ -127,7 +128,7 @@ const PROGRAMMES = [
   },
 ];
 
-export function renderLearnView({ state, onOpenHelp }) {
+export function renderLearnView({ state, onNavigate, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
@@ -144,6 +145,7 @@ export function renderLearnView({ state, onOpenHelp }) {
     <h2 style="margin:0">${t(lang, 'learnTitle')}</h2>
     <div class="tabs" role="tablist" aria-label="Learn sections">
       <button type="button" role="tab" data-tab="toolkit" aria-selected="false">Calm &amp; Body</button>
+      <button type="button" role="tab" data-tab="paper" aria-selected="false">Pen &amp; Paper</button>
       <button type="button" role="tab" data-tab="sleep" aria-selected="false">Sleep Music</button>
       <button type="button" role="tab" data-tab="tests" aria-selected="false">Checks &amp; Inkblots</button>
       <button type="button" role="tab" data-tab="logs" aria-selected="false">Mood &amp; Sleep</button>
@@ -715,6 +717,62 @@ export function renderLearnView({ state, onOpenHelp }) {
     }
   }
 
+  async function sendPaperShiftToChat(summary) {
+    let sessionId = state.sessionId;
+    if (!sessionId) {
+      const started = await api.startChat('paper').catch(() => ({ sessionId: null }));
+      sessionId = started.sessionId;
+    }
+    const nextMsgs = [...(state.messages || []), { sender: 'user', text: summary }];
+    setState({ sessionId, messages: nextMsgs, isTyping: true, currentRoute: 'chat' });
+    onNavigate?.('chat');
+
+    try {
+      const res = await api.sendMessage({
+        sessionId,
+        text: summary,
+        topic: 'paper',
+        history: (state.messages || [])
+          .filter((m) => m && typeof m.text === 'string')
+          .slice(-14)
+          .map((m) => ({ sender: m.sender, text: m.text })),
+      });
+      setState({
+        isTyping: false,
+        sessionId: res.sessionId,
+        messages: [
+          ...nextMsgs,
+          {
+            sender: 'assistant',
+            text: res.reply,
+            riskLevel: res.riskLevel,
+            mythMood: res.mythMood || null,
+            citedArticles: res.citedArticles,
+            suggestedAction: res.suggestedAction || null,
+          },
+        ],
+        offlineStep: res.offlineStep || state.offlineStep,
+      });
+      if (res.openUrgentModal) onOpenHelp(res.reply);
+    } catch (err) {
+      setState({
+        isTyping: false,
+        messages: [...nextMsgs, { sender: 'assistant', text: err.message || 'Saved offline on your device.' }],
+      });
+    }
+  }
+
+  function renderPaperDesk() {
+    clearMediaAndTimers();
+    panel.innerHTML = '';
+    panel.append(
+      renderPaperDeskView({
+        state,
+        onSendShiftToChat: sendPaperShiftToChat,
+      }),
+    );
+  }
+
   function switchTab(tabId) {
     activeTab = tabId;
     setState({ learnTab: tabId }, { silent: true });
@@ -722,6 +780,7 @@ export function renderLearnView({ state, onOpenHelp }) {
       btn.setAttribute('aria-selected', String(btn.dataset.tab === tabId));
     });
     if (tabId === 'toolkit') renderToolkit();
+    else if (tabId === 'paper') renderPaperDesk();
     else if (tabId === 'sleep') renderSleepMusic();
     else if (tabId === 'tests') renderTests();
     else if (tabId === 'logs') renderLogs();
