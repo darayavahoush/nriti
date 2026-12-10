@@ -298,6 +298,27 @@ test('Self-Image screening & MANAS learning articles endpoints', async () => {
     const data = await artRes.json();
     assert.ok(data.articles.some((a) => /MANAS|NIMHANS/i.test(a.sourceOrg)));
     assert.ok(data.articles.some((a) => /60 BPM/i.test(a.title)));
+
+    // Pilot feedback submit & admin read check
+    const fbRes = await fetch(`${srv.baseUrl}/api/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rating: 'idea',
+        category: 'MANAS / Learn',
+        message: 'Articles load super fast now!',
+        route: 'learn',
+        theme: 'goth',
+      }),
+    });
+    assert.equal(fbRes.status, 201);
+    const fbListRes = await fetch(`${srv.baseUrl}/api/admin/feedback`, {
+      headers: { 'x-admin-code': 'PILOT-DEAN-2026' },
+    });
+    assert.equal(fbListRes.status, 200);
+    const fbData = await fbListRes.json();
+    assert.equal(fbData.count, 1);
+    assert.equal(fbData.feedback[0].theme, 'goth');
   } finally {
     await srv.close();
   }

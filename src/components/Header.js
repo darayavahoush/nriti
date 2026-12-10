@@ -13,7 +13,7 @@ const THEMES = [
   { id: 'chaiwood', label: 'Botanical' },
 ];
 
-export function renderHeader({ language, theme = 'monsoon', onOpenHelp }) {
+export function renderHeader({ language, theme = 'monsoon', onOpenHelp, onOpenFeedback }) {
   const header = document.createElement('header');
   header.className = 'topbar';
 
@@ -44,7 +44,15 @@ export function renderHeader({ language, theme = 'monsoon', onOpenHelp }) {
     setState({ theme: nextTheme.id });
   };
 
-  left.append(exitBtn, themeBtn);
+  const fbBtn = document.createElement('button');
+  fbBtn.type = 'button';
+  fbBtn.id = 'btn-open-feedback';
+  fbBtn.className = 'icon-btn';
+  fbBtn.textContent = 'Feedback';
+  fbBtn.setAttribute('aria-label', 'Give quick pilot feedback');
+  fbBtn.onclick = () => onOpenFeedback?.();
+
+  left.append(exitBtn, themeBtn, fbBtn);
 
   const urgentBtn = document.createElement('button');
   urgentBtn.type = 'button';

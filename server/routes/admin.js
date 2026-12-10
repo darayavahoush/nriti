@@ -32,5 +32,14 @@ export function createAdminRouter(store) {
     });
   });
 
+  router.get('/feedback', (req, res) => {
+    const code = req.headers['x-admin-code'] || req.query.adminCode || '';
+    if (code !== config.adminCode) {
+      return res.status(403).json({ error: 'Valid pilot admin code required.' });
+    }
+    const items = store.getFeedbackList();
+    res.json({ count: items.length, feedback: items });
+  });
+
   return router;
 }

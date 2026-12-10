@@ -10,6 +10,7 @@ import {
 } from '../lib/sleepAudio.js';
 import { renderTherapyStudio } from './TherapyStudio.js';
 import { renderPaperDeskView } from './PaperDeskView.js';
+import { REVIEWED_ARTICLES } from '../../server/data/articles.js';
 
 const PHQ9_QUESTIONS = [
   'Little interest or pleasure in doing things',
@@ -682,39 +683,62 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
     }
   }
 
-  async function renderArticles() {
+  function renderArticles() {
     clearMediaAndTimers();
-    panel.innerHTML = '<p class="muted">Loading MANAS &amp; clinician-reviewed guides…</p>';
-    const articles = await api.getArticles(lang);
-    panel.innerHTML = `
-      <div class="banner-notice banner-moss">
-        <strong>MANAS &amp; NIMHANS-aligned Psychoeducation</strong>
-        <p style="margin:0.25rem 0 0">Plain-language learning guides adapted from India’s Tele-MANAS &amp; NIMHANS MindNotes frameworks plus reviewed sexual health &amp; safety notes.</p>
-      </div>
-    `;
-    if (!articles || articles.length === 0) {
-      panel.innerHTML += '<p class="muted">Could not load guides offline yet. Open once while connected to save all MANAS guides for offline reading.</p>';
-      return;
-    }
-    for (const art of articles) {
-      const card = document.createElement('article');
-      card.className = 'card stack';
-      card.innerHTML = `
-        <div class="between">
-          <h3 style="margin:0">${art.title}</h3>
-          <span class="badge">${art.topic}</span>
+    const localArticles = REVIEWED_ARTICLES.map((a) => ({
+      id: a.id,
+      slug: a.slug,
+      topic: a.topic,
+      title: a.title[lang] || a.title.en,
+      summary: a.summary[lang] || a.summary.en,
+      body: a.body[lang] || a.body.en,
+      sourceOrg: a.sourceOrg || '',
+      sourceUrl: a.sourceUrl || '',
+      reviewerName: a.reviewerName,
+      reviewerRole: a.reviewerRole,
+      reviewedAt: a.reviewedAt,
+    }));
+
+    const paintArticles = (articles) => {
+      if (activeTab !== 'articles') return;
+      panel.innerHTML = `
+        <div class="banner-notice banner-moss">
+          <strong>MANAS &amp; NIMHANS-aligned Psychoeducation</strong>
+          <p style="margin:0.25rem 0 0">Plain-language learning guides adapted from India’s Tele-MANAS &amp; NIMHANS MindNotes frameworks plus reviewed sexual health &amp; safety notes.</p>
         </div>
-        <p class="muted" style="margin:0">${art.summary}</p>
-        <div class="stack" style="gap:0.45rem">
-          ${(art.body || []).map((p) => `<p style="margin:0">${p}</p>`).join('')}
-        </div>
-        <p class="muted" style="margin:0;font-size:0.84rem">
-          ${art.sourceOrg ? `${art.sourceOrg} · ` : ''}${art.reviewerName} (${art.reviewedAt})
-          ${art.sourceUrl ? ` · <a href="${art.sourceUrl}" target="_blank" rel="noopener noreferrer">Official site ↗</a>` : ''}
-        </p>
       `;
-      panel.append(card);
-    }
+      for (const art of articles) {
+        const card = document.createElement('article');
+        card.className = 'card stack';
+        card.innerHTML = `
+          <div class="between">
+            <h3 style="margin:0">${escapeHtml(art.title)}</h3>
+            <span class="badge">${escapeHtml(art.topic)}</span>
+          </div>
+          <p class="muted" style="margin:0">${escapeHtml(art.summary)}</p>
+          <div class="stack" style="gap:0.45rem">
+            ${(art.body || []).map((p) => `<p style="margin:0">${escapeHtml(p)}</p>`).join('')}
+          </div>
+          <p class="muted" style="margin:0;font-size:0.84rem">
+            ${art.sourceOrg ? `${escapeHtml(art.sourceOrg)} · ` : ''}${escapeHtml(art.reviewerName)} (${escapeHtml(art.reviewedAt)})
+            ${art.sourceUrl ? ` · <a href="${art.sourceUrl}" target="_blank" rel="noopener noreferrer">Official site ↗</a>` : ''}
+          </p>
+        `;
+        panel.append(card);
+      }
+    };
+
+    // Render all 6 bundled guides instantaneously (0ms, works even completely offline)
+    paintArticles(localArticles);
+
+    // Refresh quietly from server in background if newer guides exist
+    api.getArticles(lang)
+      .then((remote) => {
+        if (Array.isArray(remote) && remote.length > localArticles.length) {
+          paintArticles(remote);
+        }
+      })
+      .catch(() => {});
   }
 
   async function sendPaperShiftToChat(summary) {

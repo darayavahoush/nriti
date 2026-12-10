@@ -61,6 +61,7 @@ export const api = {
   updatePreferences: (payload) => request('/api/me/preferences', { method: 'PATCH', body: JSON.stringify(payload) }),
   exportMe: () => request('/api/me/export'),
   deleteMe: () => request('/api/me', { method: 'DELETE' }),
+  submitFeedback: (payload) => request('/api/feedback', { method: 'POST', body: JSON.stringify(payload) }),
   getAdminStats: (collegeCode, adminCode) =>
     request(`/api/admin/stats?collegeCode=${encodeURIComponent(collegeCode)}`, {
       headers: { 'x-admin-code': adminCode },

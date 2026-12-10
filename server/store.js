@@ -24,6 +24,7 @@ export function createStore(dataFilePath = defaultDataPath) {
     messages: [],
     anonymisedEvents: [],
     deletionRecords: [],
+    feedback: [],
   };
 
   function load() {
@@ -348,6 +349,28 @@ export function createStore(dataFilePath = defaultDataPath) {
     };
   }
 
+  function addFeedback({ rating = 'idea', category = 'general', message = '', route = 'home', theme = 'monsoon', language = 'en' }) {
+    if (!Array.isArray(state.feedback)) state.feedback = [];
+    const entry = {
+      id: crypto.randomUUID(),
+      rating: String(rating || 'idea').slice(0, 32),
+      category: String(category || 'general').slice(0, 48),
+      message: String(message || '').trim().slice(0, 2000),
+      route: String(route || 'home').slice(0, 48),
+      theme: String(theme || 'monsoon').slice(0, 32),
+      language: String(language || 'en').slice(0, 16),
+      createdAt: new Date().toISOString(),
+    };
+    state.feedback.push(entry);
+    save();
+    return { ...entry };
+  }
+
+  function getFeedbackList() {
+    if (!Array.isArray(state.feedback)) return [];
+    return [...state.feedback].reverse();
+  }
+
   return {
     createUser,
     getUser,
@@ -365,6 +388,8 @@ export function createStore(dataFilePath = defaultDataPath) {
     ensureUserFromClaims,
     recordEvent,
     getCollegeStats,
+    addFeedback,
+    getFeedbackList,
     purgeExpiredChats,
     _rawState: () => state,
   };

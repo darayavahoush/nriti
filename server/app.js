@@ -10,6 +10,7 @@ import { createHelpRouter } from './routes/help.js';
 import { createContentRouter } from './routes/content.js';
 import { createMeRouter } from './routes/me.js';
 import { createAdminRouter } from './routes/admin.js';
+import { createFeedbackRouter } from './routes/feedback.js';
 
 export function createApp({ store = createStore(), distDir = path.resolve(process.cwd(), 'dist') } = {}) {
   const app = express();
@@ -35,6 +36,7 @@ export function createApp({ store = createStore(), distDir = path.resolve(proces
   app.use('/api/help', createHelpRouter(store));
   app.use('/api/content', createContentRouter());
   app.use('/api/me', createMeRouter(store));
+  app.use('/api/feedback', createFeedbackRouter(store));
   app.use('/api/admin', createAdminRouter(store));
 
   if (fs.existsSync(distDir)) {

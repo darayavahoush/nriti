@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nriti-offline-v12';
+const CACHE_NAME = 'nriti-offline-v13';
 
 const OFFLINE_ASSETS = [
   '/',
@@ -70,6 +70,22 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.pathname.startsWith('/api/')) return;
+
+  // Network-first for HTML navigations so users always receive new builds immediately
+  if (request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request).then((c) => c || caches.match('/'))),
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then((cached) => {

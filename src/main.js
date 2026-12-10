@@ -3,6 +3,7 @@ import { getState, setState, subscribe } from './lib/state.js';
 import { renderHeader } from './components/Header.js';
 import { renderNav } from './components/Nav.js';
 import { ensureHelpDialog, openHelpDialog } from './components/HelpDialog.js';
+import { ensureFeedbackDialog, openFeedbackDialog } from './components/FeedbackDialog.js';
 import { mountMoodCanvas } from './lib/moodCanvas.js';
 import { renderWelcomeView } from './components/WelcomeView.js';
 import { renderHomeView } from './components/HomeView.js';
@@ -34,6 +35,7 @@ function render() {
   document.documentElement.setAttribute('data-scale', fontScale);
   document.documentElement.setAttribute('data-grain', paperGrain ? 'on' : 'off');
   ensureHelpDialog();
+  ensureFeedbackDialog();
 
   let sceneEl = document.getElementById('mood-scene');
   if (!sceneEl) {
@@ -85,6 +87,7 @@ function render() {
       language: lang,
       theme,
       onOpenHelp: (msg) => openHelpDialog(msg),
+      onOpenFeedback: () => openFeedbackDialog(),
     }),
   );
 
