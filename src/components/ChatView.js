@@ -4,10 +4,20 @@ import { setState } from '../lib/state.js';
 import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib/voice.js';
 
 const STARTERS = [
-  'im scared and anxious',
-  "Let's try the ABC CBT technique",
-  'I need JPMR muscle relaxation',
-  "I can't sleep, open sleep music",
+  "I'm scared & my heart is racing",
+  "People hurt me or made me feel awful",
+  "My thoughts won't stop spinning",
+  "My shoulders & body feel super tense",
+  "I'm angry & about to snap",
+  "I can't sleep tonight",
+];
+
+const FOLLOWUP_PROMPTS = [
+  'Someone hurt or body-shamed me',
+  'Studies & exams feel crushing',
+  'Fight with friend, partner, or family',
+  'My mind won’t stop overthinking',
+  'Just panic in my chest for no reason',
 ];
 
 const MOOD_AVATARS = {
@@ -26,6 +36,11 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   const isTyping = Boolean(state.isTyping);
   const avatarImg = MOOD_AVATARS[state.theme] || '/assets/scene-monsoon.jpg';
   let inlineTimer = null;
+  const stopInlineTimer = () => {
+    clearInterval(inlineTimer);
+    clearTimeout(inlineTimer);
+    inlineTimer = null;
+  };
 
   section.innerHTML = `
     <div class="chat-header-strip">
@@ -151,7 +166,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     const empty = document.createElement('div');
     empty.className = 'msg';
     empty.textContent =
-      "Welcome in. Sit a while—this is a quiet, private journal space. Write in English, Hindi, or Hinglish, or tap a prompt below.";
+      "Hey—I'm an AI here to help you through this, one small step at a time. No confusing therapy jargon. What's going on right now? Pick what fits closest, or tell me in your own words:";
     logEl.append(empty);
   } else {
     msgs.forEach((m, idx) => {
@@ -166,9 +181,22 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       }
       logEl.append(bubble);
 
+      const isLatest = idx === msgs.length - 1 && !isTyping;
       if (m.sender === 'assistant' && m.suggestedAction) {
-        const isLatest = idx === msgs.length - 1 && !isTyping;
         logEl.append(buildActionCard(m.suggestedAction, isLatest));
+      } else if (m.sender === 'assistant' && !m.suggestedAction && isLatest && m.riskLevel !== 'urgent') {
+        const quickBox = document.createElement('div');
+        quickBox.className = 'chips';
+        quickBox.setAttribute('aria-label', 'Quick answers for what is happening');
+        quickBox.style.justifyContent = 'flex-start';
+        for (const q of FOLLOWUP_PROMPTS) {
+          const qb = document.createElement('button');
+          qb.type = 'button';
+          qb.textContent = q;
+          qb.onclick = () => submitText(q);
+          quickBox.append(qb);
+        }
+        logEl.append(quickBox);
       }
     });
   }
@@ -204,7 +232,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <div class="inline-orb" id="inline-orb" aria-live="polite">Breathe in</div>
         <div class="row" style="justify-content:center">
           <button type="button" id="inline-orb-toggle">Pause</button>
-          <button type="button" class="ghost" id="inline-go-learn">Open JPMR &amp; Toolkit →</button>
+          <button type="button" class="ghost" id="inline-go-learn">More calming exercises →</button>
           <button type="button" class="ghost" id="inline-go-help">Free &amp; ₹500+ therapists →</button>
         </div>
       `;
@@ -217,7 +245,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       const tick = () => {
         if (!running) return;
         if (step >= 15) {
-          clearInterval(inlineTimer);
+          stopInlineTimer();
           running = false;
           orb.textContent = 'Well done';
           orb.style.transform = '';
@@ -235,7 +263,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       toggleBtn.onclick = () => {
         if (running) {
           running = false;
-          clearInterval(inlineTimer);
+          stopInlineTimer();
           orb.textContent = 'Paused';
           orb.style.transform = '';
           toggleBtn.textContent = 'Resume';
@@ -249,30 +277,191 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       };
 
       card.querySelector('#inline-go-learn').onclick = () => {
-        clearInterval(inlineTimer);
+        stopInlineTimer();
         setState({ learnTab: 'toolkit' });
         onNavigate('learn');
       };
       card.querySelector('#inline-go-help').onclick = () => {
-        clearInterval(inlineTimer);
+        stopInlineTimer();
         onNavigate('help');
       };
       return card;
     }
 
-    if (action.type === 'jpmr') {
+    if (action.type === 'cyclic_sigh') {
+      if (!isLatest) {
+        card.innerHTML = `
+          <div class="between">
+            <strong>Double-breath calm reset</strong>
+            <button type="button" class="ghost" id="cs-old-open">Open again →</button>
+          </div>
+        `;
+        card.querySelector('#cs-old-open').onclick = () => {
+          setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh' });
+          onNavigate('learn');
+        };
+        return card;
+      }
+
       card.innerHTML = `
         <div class="between">
-          <strong>JPMR — Progressive Muscle Relaxation</strong>
-          <span class="badge">Body calm</span>
+          <strong>Slow down a racing heartbeat</strong>
+          <span class="badge">Live guide</span>
         </div>
-        <p style="margin:0">Curl your shoulders up toward your ears and clench your fists gently for 5 seconds while breathing in… then drop them completely for 12 seconds.</p>
-        <div class="row">
-          <button type="button" class="primary" id="act-open-jpmr">Open full guided JPMR timer →</button>
+        <div class="inline-orb" id="c-cs-orb" aria-live="polite" style="width:9.5rem;height:9.5rem">Deep inhale (nose)</div>
+        <p class="muted" style="text-align:center;margin:0">Inhale nose → quick second sip of air → long slow exhale out your mouth</p>
+        <div class="row" style="justify-content:center">
+          <button type="button" id="c-cs-toggle">Pause</button>
+          <button type="button" class="ghost" id="c-cs-full">Open full view →</button>
         </div>
       `;
-      card.querySelector('#act-open-jpmr').onclick = () => {
-        setState({ learnTab: 'toolkit' });
+      const orb = card.querySelector('#c-cs-orb');
+      const toggle = card.querySelector('#c-cs-toggle');
+      let running = true;
+      let cycle = 0;
+      let step = 0;
+      const runCycle = () => {
+        if (!running) return;
+        if (cycle >= 10) {
+          running = false;
+          orb.textContent = 'Much steadier';
+          orb.style.transform = '';
+          toggle.textContent = 'Do another round';
+          return;
+        }
+        if (step === 0) {
+          orb.textContent = 'Inhale deeply (nose)';
+          orb.style.transform = 'scale(1.12)';
+          step = 1;
+          inlineTimer = setTimeout(runCycle, 2400);
+        } else if (step === 1) {
+          orb.textContent = 'Quick second sip in!';
+          orb.style.transform = 'scale(1.25)';
+          step = 2;
+          inlineTimer = setTimeout(runCycle, 1100);
+        } else {
+          orb.textContent = 'Long slow exhale (mouth)';
+          orb.style.transform = 'scale(0.84)';
+          step = 0;
+          cycle += 1;
+          inlineTimer = setTimeout(runCycle, 5800);
+        }
+      };
+      runCycle();
+      toggle.onclick = () => {
+        if (running) {
+          running = false;
+          stopInlineTimer();
+          orb.textContent = 'Paused';
+          orb.style.transform = '';
+          toggle.textContent = 'Resume';
+        } else {
+          if (cycle >= 10) cycle = 0;
+          running = true;
+          toggle.textContent = 'Pause';
+          runCycle();
+        }
+      };
+      card.querySelector('#c-cs-full').onclick = () => {
+        stopInlineTimer();
+        setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'jpmr') {
+      const steps = [
+        { grp: 'Hands & Forearms', cue: 'Curl both fists gently for 5 seconds… feel the grip.' },
+        { grp: 'Shoulders & Neck', cue: 'Lift both shoulders softly toward your ears.' },
+        { grp: 'Jaw & Forehead', cue: 'Raise your eyebrows slightly and lightly clench your jaw.' },
+        { grp: 'Legs & Feet', cue: 'Press heels gently into the floor and curl toes.' },
+      ];
+      card.innerHTML = `
+        <div class="between">
+          <strong>Release tight shoulders &amp; body tension</strong>
+          <span class="badge" id="c-jpmr-badge">${isLatest ? 'Live timer' : 'Step-by-step'}</span>
+        </div>
+        <div class="card" style="padding:0.85rem">
+          <strong id="c-jpmr-grp">${steps[0].grp}</strong>
+          <p id="c-jpmr-cue" style="margin:0.25rem 0 0">${steps[0].cue}</p>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" id="c-jpmr-toggle">${isLatest ? 'Pause guide' : 'Start live guide'}</button>
+          <button type="button" class="ghost" id="c-jpmr-full">Full 5-part view →</button>
+        </div>
+      `;
+      let idx = 0;
+      let phase = 'tense';
+      let secs = 5;
+      let running = Boolean(isLatest);
+      const badge = card.querySelector('#c-jpmr-badge');
+      const grpEl = card.querySelector('#c-jpmr-grp');
+      const cueEl = card.querySelector('#c-jpmr-cue');
+      const toggle = card.querySelector('#c-jpmr-toggle');
+
+      const paintJpmr = () => {
+        if (idx >= steps.length) {
+          stopInlineTimer();
+          running = false;
+          grpEl.textContent = 'All muscles released';
+          cueEl.textContent = 'Notice the warmth and heaviness in your shoulders now.';
+          badge.textContent = 'Done';
+          toggle.textContent = 'Repeat exercise';
+          return;
+        }
+        const cur = steps[idx];
+        grpEl.textContent = `${idx + 1}/${steps.length}: ${cur.grp}`;
+        if (phase === 'tense') {
+          cueEl.textContent = `${cur.cue} Breathe in gently…`;
+          badge.textContent = `Hold · ${secs}s`;
+        } else {
+          cueEl.textContent = 'Now drop all tension completely while breathing out slowly.';
+          badge.textContent = `Drop & relax · ${secs}s`;
+        }
+      };
+
+      const startJpmr = () => {
+        stopInlineTimer();
+        running = true;
+        toggle.textContent = 'Pause guide';
+        paintJpmr();
+        inlineTimer = setInterval(() => {
+          secs -= 1;
+          if (secs <= 0) {
+            if (phase === 'tense') {
+              phase = 'release';
+              secs = 10;
+            } else {
+              idx += 1;
+              phase = 'tense';
+              secs = 5;
+            }
+          }
+          paintJpmr();
+        }, 1000);
+      };
+
+      if (isLatest) startJpmr();
+
+      toggle.onclick = () => {
+        if (running) {
+          running = false;
+          stopInlineTimer();
+          badge.textContent = 'Paused';
+          toggle.textContent = 'Resume guide';
+        } else {
+          if (idx >= steps.length) {
+            idx = 0;
+            phase = 'tense';
+            secs = 5;
+          }
+          startJpmr();
+        }
+      };
+      card.querySelector('#c-jpmr-full').onclick = () => {
+        stopInlineTimer();
+        setState({ learnTab: 'toolkit', therapyTool: 'jpmr' });
         onNavigate('learn');
       };
       return card;
@@ -280,13 +469,13 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
     if (action.type === 'abc') {
       card.innerHTML = `
-        <strong>ABC Thought Helper (CBT)</strong>
-        <input id="c-abc-a" placeholder="A: What happened?" />
-        <input id="c-abc-b" placeholder="B: What belief popped into your head?" />
-        <input id="c-abc-d" placeholder="D: One fairer, kinder thought" />
+        <strong>Untangle that thought (3 quick boxes)</strong>
+        <input id="c-abc-a" placeholder="1. What actually happened?" />
+        <input id="c-abc-b" placeholder="2. What harsh thought popped up?" />
+        <input id="c-abc-d" placeholder="3. One fairer, kinder thought right now" />
         <div class="row">
-          <button type="button" class="primary" id="c-abc-save">Save ABC reflection</button>
-          <button type="button" class="ghost" id="c-abc-open">Open full CBT Toolkit →</button>
+          <button type="button" class="primary" id="c-abc-save">Save reflection</button>
+          <button type="button" class="ghost" id="c-abc-open">Open full view →</button>
         </div>
         <p id="c-abc-status" class="muted" role="status" style="margin:0"></p>
       `;
@@ -297,10 +486,142 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         if (!a && !b) return;
         const updated = [{ ts: Date.now(), a, b, c: '', d }, ...(state.abcEntries || [])];
         setState({ abcEntries: updated });
-        card.querySelector('#c-abc-status').textContent = 'Saved! It can also be included in your Therapist Session Report.';
+        card.querySelector('#c-abc-status').textContent = 'Saved cleanly. You can attach this to your therapist summary anytime.';
       };
       card.querySelector('#c-abc-open').onclick = () => {
-        setState({ learnTab: 'toolkit' });
+        setState({ learnTab: 'toolkit', therapyTool: 'abc' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'stop') {
+      card.innerHTML = `
+        <div class="between">
+          <strong>Cool down before texting or reacting</strong>
+          <span class="badge" id="c-stop-clock">30s pause</span>
+        </div>
+        <p style="margin:0">Put your thumb off Send for 30 seconds first—let the adrenaline peak and pass.</p>
+        <div class="row">
+          <button type="button" class="primary" id="c-stop-go">Start 30-second pause</button>
+          <button type="button" class="ghost" id="c-stop-full">Open full check-in →</button>
+        </div>
+        <input id="c-stop-urge" placeholder="What are you itching to say or do?" />
+        <input id="c-stop-choice" placeholder="One safer choice for tomorrow-you (e.g. wait 20 mins)" />
+        <div><button type="button" id="c-stop-save">Save decision</button></div>
+        <p id="c-stop-status" class="muted" role="status" style="margin:0"></p>
+      `;
+      const clock = card.querySelector('#c-stop-clock');
+      const goBtn = card.querySelector('#c-stop-go');
+      goBtn.onclick = () => {
+        stopInlineTimer();
+        let left = 30;
+        goBtn.disabled = true;
+        clock.textContent = `${left}s left`;
+        inlineTimer = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            stopInlineTimer();
+            clock.textContent = 'Pause complete';
+            goBtn.disabled = false;
+            goBtn.textContent = 'Pause another 30s';
+          } else {
+            clock.textContent = `${left}s left`;
+          }
+        }, 1000);
+      };
+      card.querySelector('#c-stop-save').onclick = () => {
+        const u = card.querySelector('#c-stop-urge').value.trim();
+        const c = card.querySelector('#c-stop-choice').value.trim();
+        if (!u && !c) return;
+        const updated = [{ ts: Date.now(), technique: 'Cool-down pause (STOP)', summary: `Urge: ${u} → Choice: ${c}` }, ...(state.therapyLogs || [])];
+        setState({ therapyLogs: updated });
+        card.querySelector('#c-stop-status').textContent = 'Saved. Good call waiting before hitting send.';
+      };
+      card.querySelector('#c-stop-full').onclick = () => {
+        stopInlineTimer();
+        setState({ learnTab: 'toolkit', therapyTool: 'stop' });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'self_compassion' || action.type === 'rain') {
+      const steps = action.type === 'self_compassion'
+        ? [
+            { title: 'Step 1 of 3 — Notice the sting', body: 'Put one hand lightly over your chest or stomach and say quietly: "This genuinely hurts right now."' },
+            { title: 'Step 2 of 3 — You are not broken', body: 'Cruel words or rough weeks would hurt anyone. You don’t have to earn kindness by being perfect.' },
+            { title: 'Step 3 of 3 — Talk like a friend', body: 'Write or whisper one sentence you would say to a close friend going through this exact thing.' },
+          ]
+        : [
+            { title: 'Step 1 of 3 — Name what is here', body: 'Without judging yourself, name the heaviest emotion right now (hurt, lonely, exhausted, betrayed).' },
+            { title: 'Step 2 of 3 — Let it sit for 10 seconds', body: 'Drop your shoulders—you don’t have to fix the whole month tonight.' },
+            { title: 'Step 3 of 3 — One gentle step', body: 'Pick one tiny comforting thing for the next 10 minutes: water, warm tea, music, or lying down.' },
+          ];
+      let stepIdx = 0;
+      card.innerHTML = `
+        <div class="between">
+          <strong>${action.type === 'self_compassion' ? 'Quiet the harsh voice right now' : 'Hold heavy hurt gently'}</strong>
+          <span class="badge" id="c-sc-badge">Step 1/3</span>
+        </div>
+        <div class="card" style="padding:0.85rem">
+          <strong id="c-sc-t">${steps[0].title}</strong>
+          <p id="c-sc-b" style="margin:0.25rem 0 0">${steps[0].body}</p>
+        </div>
+        <input id="c-sc-line" placeholder="One kind sentence to yourself right now (optional)" />
+        <div class="row">
+          <button type="button" class="primary" id="c-sc-next">Next step →</button>
+          <button type="button" class="ghost" id="c-sc-mirror">Mirror &amp; voice care →</button>
+        </div>
+        <p id="c-sc-status" class="muted" role="status" style="margin:0"></p>
+      `;
+      card.querySelector('#c-sc-next').onclick = () => {
+        if (stepIdx < steps.length - 1) {
+          stepIdx += 1;
+          card.querySelector('#c-sc-badge').textContent = `Step ${stepIdx + 1}/3`;
+          card.querySelector('#c-sc-t').textContent = steps[stepIdx].title;
+          card.querySelector('#c-sc-b').textContent = steps[stepIdx].body;
+          if (stepIdx === steps.length - 1) {
+            card.querySelector('#c-sc-next').textContent = 'Save & finish';
+          }
+        } else {
+          const line = card.querySelector('#c-sc-line').value.trim() || 'I deserve gentleness today.';
+          const updated = [{ ts: Date.now(), technique: 'Self-Kindness Pause', summary: line }, ...(state.therapyLogs || [])];
+          setState({ therapyLogs: updated });
+          card.querySelector('#c-sc-status').textContent = 'Saved. Treat yourself gently for the next hour.';
+        }
+      };
+      card.querySelector('#c-sc-mirror').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: action.type });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'worry_control') {
+      card.innerHTML = `
+        <div class="between">
+          <strong>Empty the racing thoughts out of your head</strong>
+          <span class="badge">2-minute sort</span>
+        </div>
+        <input id="c-wc-in" placeholder="1. One tiny step actually in my control today" />
+        <input id="c-wc-out" placeholder="2. Worries I can't control tonight (park until tomorrow)" />
+        <div class="row">
+          <button type="button" class="primary" id="c-wc-save">Park worries &amp; save</button>
+          <button type="button" class="ghost" id="c-wc-full">Open full tool →</button>
+        </div>
+        <p id="c-wc-status" class="muted" role="status" style="margin:0"></p>
+      `;
+      card.querySelector('#c-wc-save').onclick = () => {
+        const canDo = card.querySelector('#c-wc-in').value.trim();
+        const park = card.querySelector('#c-wc-out').value.trim();
+        if (!canDo && !park) return;
+        const updated = [{ ts: Date.now(), technique: 'Worry Sort', summary: `Control: ${canDo} · Parked: ${park}` }, ...(state.therapyLogs || [])];
+        setState({ therapyLogs: updated });
+        card.querySelector('#c-wc-status').textContent = 'Sorted and parked. Focus only on box #1 for today.';
+      };
+      card.querySelector('#c-wc-full').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: 'worry_control' });
         onNavigate('learn');
       };
       return card;
@@ -308,10 +629,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
     if (action.type === 'sleep_music') {
       card.innerHTML = `
-        <strong>60 BPM Sleep Music &amp; Voice Affirmations</strong>
-        <p style="margin:0">Open the sleep soundscape player and layer your own recorded calm affirmations.</p>
+        <strong>Soothing 60 BPM sleep music &amp; voice mode</strong>
+        <p style="margin:0">Turn on offline rain, ocean, or singing-bowl soundscapes—and even loop affirmations in your own voice.</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-sleep">Open Sleep Music Mode →</button>
+          <button type="button" class="primary" id="act-open-sleep">Take me straight to Sleep Music →</button>
         </div>
       `;
       card.querySelector('#act-open-sleep').onclick = () => {
@@ -324,9 +645,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     if (action.type === 'mirror' || action.type === 'inkblot' || action.type === 'tests') {
       const targetTab = action.type === 'mirror' ? 'toolkit' : 'tests';
       card.innerHTML = `
-        <strong>${action.type === 'mirror' ? 'Mirror & Daily Affirmation Activity' : action.type === 'inkblot' ? 'Inkblot Reflection Studio' : '2-minute Self-checks'}</strong>
+        <strong>${action.type === 'mirror' ? 'Gentle Mirror & Daily Affirmation Activity' : action.type === 'inkblot' ? 'Quiet Inkblot Reflection' : '2-minute Check-in (how heavy things feel)'}</strong>
         <div class="row">
-          <button type="button" class="primary" id="act-open-target">Open now →</button>
+          <button type="button" class="primary" id="act-open-target">Take me straight there →</button>
         </div>
       `;
       card.querySelector('#act-open-target').onclick = () => {
@@ -337,69 +658,44 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     }
 
     const STUDIO_TYPES = new Set([
-      'cyclic_sigh',
       'tipp',
-      'stop',
       'opposite_action',
       'radical_acceptance',
       'defusion',
       'values_compass',
-      'rain',
-      'self_compassion',
-      'worry_control',
     ]);
     if (STUDIO_TYPES.has(action.type)) {
       const meta = {
-        cyclic_sigh: {
-          title: '2-minute Physiological Reset (Cyclic Sighing)',
-          why: 'When your heart races or panic surges, double-inhale + long-exhale lowers physical arousal fastest.',
-        },
         tipp: {
-          title: 'Emergency Body Reset (DBT TIPP)',
-          why: 'When everything feels overwhelming at once, cooling your face & paced breathing calm the body first.',
-        },
-        stop: {
-          title: 'Pause Before Reacting (DBT STOP)',
-          why: 'Helps put a gentle 60-second space between strong feelings and sending something you might regret.',
+          title: 'Cool down intense panic fast',
+          why: '1) Splash cool water on your face or wrists  2) Walk briskly or shake out arms for 30s  3) Exhale slower than you inhale (4s in, 6s out).',
         },
         opposite_action: {
-          title: 'Gentle Opposite Step (DBT Opposite Action)',
-          why: 'When embarrassment or fear makes you hide even though you are safe, a tiny step outward shifts the loop.',
+          title: 'Take one tiny safe step out',
+          why: 'If you are safe and embarrassment makes you want to hide completely: sit up, drink water, or send a 1-line check-in to someone safe.',
         },
         radical_acceptance: {
-          title: 'Letting Go of the Fight (DBT Radical Acceptance)',
-          why: 'Helps separate the pain of what happened from extra suffering, so you can choose your next boundary.',
+          title: 'Stop fighting what already happened',
+          why: 'You don’t have to like what happened—just acknowledge "This happened today, now what protects my peace next?"',
         },
         defusion: {
-          title: 'Unsticking Harsh Thoughts (ACT Defusion)',
-          why: 'Teaches you to step back from loud self-critical thoughts without having to argue with them.',
+          title: 'Unstick a thought stuck on repeat',
+          why: 'Add "I notice my brain is replaying the story that…" in front of the harsh thought so you don’t have to wrestle with it.',
         },
         values_compass: {
-          title: 'Finding One Small Direction (ACT Values Compass)',
-          why: 'When you feel lost or numb, picking one tiny meaningful action brings steadiness back.',
-        },
-        rain: {
-          title: 'Holding Heavy Feelings Gently (RAIN)',
-          why: 'Walks through heavy emotion slowly—Recognize, Allow, Investigate, and Nurture.',
-        },
-        self_compassion: {
-          title: 'Quieting the Inner Critic (Self-Compassion Break)',
-          why: 'Made for moments when you feel worthless or beat yourself up—replaces shame with human kindness.',
-        },
-        worry_control: {
-          title: 'Sorting "What-If" Spirals (Circle of Control)',
-          why: 'Separates what you can actually touch today from worries outside your control.',
+          title: 'Pick one tiny steady direction',
+          why: 'Forget fixing the whole year—choose just one small area today (rest, one small task, or calling someone).',
         },
       };
-      const info = meta[action.type] || { title: 'Guided Exercise', why: 'Step-by-step support for what you shared.' };
+      const info = meta[action.type] || { title: 'Step-by-step calming guide', why: 'Follow these gentle steps right at your own pace.' };
       card.innerHTML = `
         <div class="between">
           <strong>${info.title}</strong>
-          <span class="badge">Suggested for you</span>
+          <span class="badge">Right here for you</span>
         </div>
         <p style="margin:0">${info.why}</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-studio">Start this exercise now →</button>
+          <button type="button" class="primary" id="act-open-studio">Open full guided steps →</button>
         </div>
       `;
       card.querySelector('#act-open-studio').onclick = () => {
@@ -456,7 +752,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
   async function submitText(text) {
     if (!text || state.isTyping) return;
-    clearInterval(inlineTimer);
+    stopInlineTimer();
     const nextMsgs = [...(state.messages || []), { sender: 'user', text }];
     setState({ messages: nextMsgs, isTyping: true });
 
@@ -586,7 +882,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   const delBtn = section.querySelector('#btn-delete-chat');
   if (delBtn) {
     delBtn.onclick = async () => {
-      clearInterval(inlineTimer);
+      stopInlineTimer();
       if (state.sessionId) {
         await api.deleteChat(state.sessionId).catch(() => {});
       }

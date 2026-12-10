@@ -24,6 +24,12 @@ function isMedicalOrTabooQuestion(text) {
   );
 }
 
+function hasConcreteTrigger(lower) {
+  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+start|cant\s+start|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone)\b/.test(
+    lower,
+  );
+}
+
 /**
  * Checks whether the student explicitly asked for an exercise / tool right now,
  * vs sharing a feeling where a real therapist should listen & explore WHY first.
@@ -115,49 +121,50 @@ export function detectSuggestedAction(text, history = []) {
     return { type: 'help', autoStart: false, route: 'help' };
   }
 
-  // Situational matching: ONLY suggest/attach an exercise card once we have listened first
-  // (userTurns >= 2) OR the user explicitly asks what to do / how to cope!
-  const readyForSuggestion = explicit || userTurns >= 2;
+  // Situational matching: if they only share a vague mood on turn 0 ("im scared"),
+  // ask what's up once first. As soon as they tell us what's going on (userTurns >= 1)
+  // OR mention a concrete trigger right away, immediately attach the guided activity!
+  const readyForSuggestion = explicit || userTurns >= 1 || hasConcreteTrigger(lower);
   if (!readyForSuggestion) return null;
 
   const matchSituationToAction = (str) => {
     if (/\b(angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa\s+aa\s+raha)\b/.test(str)) {
-      return { type: 'stop', autoStart: false, route: 'learn', tab: 'toolkit' };
+      return { type: 'stop', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|fat|ugly|appearance|hate\s+my\s+(body|face)|beating\s+myself\s+up|worthless|useless|hate\s+myself|not\s+good\s+enough|ashamed)\b/.test(str)) {
-      return { type: 'self_compassion', autoStart: false, route: 'learn', tab: 'toolkit' };
+    if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|fat|ugly|appearance|hate\s+my\s+(body|face)|beating\s+myself\s+up|worthless|useless|hate\s+myself|not\s+good\s+enough|ashamed)\b/.test(str)) {
+      return { type: 'self_compassion', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(sticky\s+thought|stuck\s+in\s+my\s+head|thought\s+won'?t\s+leave|mind\s+keeps\s+saying)\b/.test(str)) {
-      return { type: 'defusion', autoStart: false, route: 'learn', tab: 'toolkit' };
+      return { type: 'defusion', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(too\s+embarrassed\s+to\s+go|hiding\s+in\s+my\s+room|avoiding\s+everyone|skipping\s+class\s+out\s+of\s+(fear|shame))\b/.test(str)) {
-      return { type: 'opposite_action', autoStart: false, route: 'learn', tab: 'toolkit' };
+      return { type: 'opposite_action', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(can'?t\s+accept|cannot\s+accept|not\s+fair|shouldn'?t\s+have\s+happened|already\s+happened|breakup|dumped|rejected\s+me)\b/.test(str)) {
-      return { type: 'radical_acceptance', autoStart: false, route: 'learn', tab: 'toolkit' };
+      return { type: 'radical_acceptance', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(heart\s+(is\s+)?racing|pounding|shaking|panicky|panicking|freaking\s+out)\b/.test(str)) {
       return { type: 'cyclic_sigh', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(what[\s-]if|can'?t\s+stop\s+worrying|overthinking\s+about|future\s+scares\s+me|if\s+i\s+fail)\b/.test(str)) {
-      return { type: 'worry_control', autoStart: false, route: 'learn', tab: 'toolkit' };
+    if (/\b(what[\s-]if|can'?t\s+stop\s+worrying|thoughts\s+won'?t\s+stop|mind\s+won'?t\s+stop|overthinking|future\s+scares\s+me|if\s+i\s+fail)\b/.test(str)) {
+      return { type: 'worry_control', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(feel\s+lost|everything\s+feels\s+pointless|feel\s+numb|no\s+direction)\b/.test(str)) {
-      return { type: 'values_compass', autoStart: false, route: 'learn', tab: 'toolkit' };
+      return { type: 'values_compass', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(heavy\s+chest|heartbroken|grief|hurts\s+inside|crying)\b/.test(str)) {
-      return { type: 'rain', autoStart: false, route: 'learn', tab: 'toolkit' };
+      return { type: 'rain', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(shoulders?\s+tight|body\s+(is\s+|feels\s+)?(tense|stiff)|jaw\s+clenched)\b/.test(str)) {
+    if (/\b(shoulders?.*(tight|tense)|body\s+(is\s+|feels\s+)?(tense|stiff)|super\s+tense|jaw\s+clenched)\b/.test(str)) {
       return { type: 'jpmr', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(can'?t\s+start|cant\s+start|cannot\s+start|procrastinat|backlog)\b/.test(str)) {
-      return { type: 'timer', autoStart: false, route: 'learn', tab: 'toolkit' };
+    if (/\b(can'?t\s+start|cant\s+start|cannot\s+start|procrastinat|backlog|piling\s+up)\b/.test(str)) {
+      return { type: 'timer', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(idk\s+anyone|no\s+one|lonely|alone|isolated)\b/.test(str)) {
       return { type: 'help', autoStart: false, route: 'help' };
     }
-    if (/\b(scared|anxious|anxiety|worried|nervous|overwhelmed)\b/.test(str)) {
+    if (/\b(scared|anxious|anxiety|worried|nervous|overwhelmed|chest\s+feels\s+tight)\b/.test(str)) {
       return { type: 'breathe', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     return null;
@@ -407,21 +414,21 @@ function buildTherapistDialogue({
   const durationReply = isDurationAnswer(text);
   const lastAssistant = [...history].reverse().find((m) => m.sender === 'assistant')?.text || '';
 
-  // 1. Explicit tool request -> warm brief context + direct handoff to that exercise
+  // 1. Explicit tool request -> warm brief context + direct spoon-fed handoff
   if (explicitTool && suggestedAction) {
     const toolReplies = {
-      cyclic_sigh: "Right here with you—let's bring your breathing down first. I've opened the 2-minute Cyclic Sighing pacer below (double inhale through the nose, long exhale through the mouth). Whenever your pulse settles, tell me what set this off.",
-      breathe: "Let's slow down together for a minute. Follow the breathing circle below, and once you're a bit steadier, we can talk through what's making you feel this way.",
-      jpmr: "Let's shake out that physical tension—I've opened the step-by-step Muscle Relaxation (JPMR) timer below.",
-      sleep_music: "I've linked our 60 BPM Sleep Music & Voice Affirmations space below so you can wind down gently tonight.",
-      abc: "Let's examine that thought together calmly—I've opened the ABC Thought Worksheet below.",
-      stop: "Pause right here before replying or reacting—I've opened the 30-second DBT STOP check-in below.",
-      self_compassion: "I've opened a gentle 2-minute Self-Compassion pause below—and we can keep talking right here afterward.",
-      defusion: "I've opened the Thought Unsticking (Defusion) exercise below so you don't have to fight that thought head-on.",
-      tipp: "I've opened the 4-step physical reset (TIPP) below to help settle the surge in your body first.",
-      rain: "I've opened the 4-step RAIN check-in below so you can hold what you're feeling gently.",
-      worry_control: "I've opened the Circle of Control below to separate what you can touch today from the 'what-if' noise.",
-      values_compass: "I've opened the Values Compass below to help pick one small steady step.",
+      cyclic_sigh: "Right here with you—let's slow your heartbeat down first. Follow the 2-minute double-breath circle below (two quick inhales through your nose, one long slow exhale out). Whenever you feel steadier, tell me what's going on.",
+      breathe: "Let's slow down together for a minute. Just follow the breathing circle right below—we'll sort out the rest after your body catches its breath.",
+      jpmr: "Let's get that tightness out of your shoulders and body—tap Start below and follow along step-by-step (tense gently for 5 seconds, then drop).",
+      sleep_music: "I've put the soothing 60 BPM sleep music and your own calming voice mode right below—tap to open straight into it.",
+      abc: "Let's untangle that thought slowly—I've opened a 3-box helper right below so you don't have to carry it all in your head.",
+      stop: "Wait—don't hit send or react just yet. Take the 30-second cool-down timer right below first.",
+      self_compassion: "Let's take the sting out of that harsh voice first—follow the 3 short kind steps right below, one tap at a time.",
+      defusion: "Instead of fighting that thought in your head, try the simple 2-step unsticking helper right below.",
+      tipp: "When panic hits hard, start with your body first—check off the quick physical cooldown steps below.",
+      rain: "Heavy hurt takes energy to carry. Walk through the 3 gentle steps right below at your own pace.",
+      worry_control: "When worries spin in circles, let's dump them into two clean boxes below—what you can touch today vs what can wait.",
+      values_compass: "You don't have to figure out your whole week tonight—just use the 2 quick prompts below to pick one tiny steady step.",
     };
     if (toolReplies[suggestedAction.type]) {
       return toolReplies[suggestedAction.type];
@@ -443,11 +450,11 @@ function buildTherapistDialogue({
   }
 
   // 3. Specific situation: Body-shaming / appearance comments (listen & validate warmly!)
-  if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|called\s+me|fat|ugly)\b/.test(lower)) {
+  if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|called\s+me|fat|ugly)\b/.test(lower)) {
     return pickFreshResponse([
-      "I'm really sorry someone said that to you. Being body-shamed or called names is cruel, and it makes complete sense why you're feeling shaken, anxious, or guarded right now. Who said that to you, and what's been sitting heaviest in your head since it happened?",
-      "Hearing someone target your body like that hurts deeply—and it says everything about their lack of empathy, not your worth as a person. Have they been doing this repeatedly around college or online, or was this one painful moment?",
-      "That kind of comment sticks like a bruise, especially when you're already stressed. When their words replay in your head, what do you end up believing about yourself—and how would you talk to a close friend if someone called them that?",
+      "I'm really sorry someone said that to you. Being body-shamed or called names is cruel, and it makes complete sense why you're feeling shaken, anxious, or guarded right now. Walk through the quick kindness reset I opened right below first—and if you want, tell me who said it.",
+      "Hearing someone target your body like that hurts deeply—and it says everything about their lack of empathy, not your worth as a person. I opened a gentle step-by-step reset below for when people's words sting like this.",
+      "That kind of comment sticks like a bruise, especially when you're already stressed. Try the quick exercise right below to quiet their voice—and tell me what's sitting heaviest in your head.",
     ], history);
   }
 

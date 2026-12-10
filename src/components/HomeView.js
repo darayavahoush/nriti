@@ -4,12 +4,13 @@ import { setState } from '../lib/state.js';
 import { startListening, isSpeechRecognitionSupported } from '../lib/voice.js';
 
 const TOPIC_CHIPS = [
-  { id: 'studies', label: { en: 'Studies & exams', hi: 'पढ़ाई और परीक्षा', hinglish: 'Padhai aur exams' }, prompt: 'I am overwhelmed with studies and exams.' },
-  { id: 'cant-start', label: { en: 'Can’t start', hi: 'शुरू नहीं हो पा रहा', hinglish: 'Shuru nahi ho raha' }, prompt: "I can't even start my work today." },
-  { id: 'loneliness', label: { en: 'Loneliness', hi: 'अकेलापन', hinglish: 'Akelapan' }, prompt: 'I feel like I have no one here on campus.' },
-  { id: 'anxious', label: { en: 'Scared / panicky', hi: 'घबराहट', hinglish: 'Ghabrahat' }, prompt: 'im scared and anxious' },
-  { id: 'sleep', label: { en: 'Sleep & affirmations', hi: 'नींद', hinglish: 'Neend' }, prompt: "I can't sleep, let's open sleep music." },
-  { id: 'abc', label: { en: 'ABC thought reset', hi: 'ABC अभ्यास', hinglish: 'ABC thought reset' }, prompt: "Let's try the ABC CBT technique." },
+  { id: 'studies', label: { en: 'Studies & exams piling up', hi: 'पढ़ाई और परीक्षा', hinglish: 'Padhai aur exams' }, prompt: 'I am overwhelmed with studies and exams.' },
+  { id: 'cant-start', label: { en: 'Stuck & can’t start', hi: 'शुरू नहीं हो पा रहा', hinglish: 'Shuru nahi ho raha' }, prompt: "I can't even start my work today." },
+  { id: 'loneliness', label: { en: 'Feeling lonely', hi: 'अकेलापन', hinglish: 'Akelapan' }, prompt: 'I feel like I have no one here on campus.' },
+  { id: 'anxious', label: { en: 'Scared / heart racing', hi: 'घबराहट', hinglish: 'Ghabrahat' }, prompt: "I'm scared and my heart is racing" },
+  { id: 'overthinking', label: { en: 'Thoughts won’t stop spinning', hi: 'विचार रुक नहीं रहे', hinglish: 'Mind overthinking kar raha hai' }, prompt: "My thoughts won't stop spinning and I can't stop worrying." },
+  { id: 'hurt', label: { en: 'Someone hurt / shamed me', hi: 'किसी ने बुरा बोला', hinglish: 'Kisi ne hurt kiya' }, prompt: 'People made cruel comments about me and I keep beating myself up.' },
+  { id: 'sleep', label: { en: 'Can’t sleep tonight', hi: 'नींद नहीं आ रही', hinglish: 'Neend nahi aa rahi' }, prompt: "I can't sleep, open sleep music." },
 ];
 
 const TABOO_CARDS = [
@@ -84,8 +85,8 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       <button type="button" class="photo-tile" id="tile-jpmr">
         <img src="/assets/plate-jpmr.jpg" alt="Calm resting hands on a cotton shawl beside a ceramic cup" />
         <div class="photo-tile-body">
-          <strong>JPMR, mirror &amp; ABC</strong>
-          <span class="muted">Body calm &amp; thought reframing</span>
+          <strong>Calm body &amp; racing mind</strong>
+          <span class="muted">Guided muscle relax, mirror care &amp; thought steps</span>
         </div>
       </button>
 
@@ -100,8 +101,8 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       <button type="button" class="photo-tile" id="tile-tests">
         <img src="/assets/plate-journal.jpg" alt="An open vintage diary with pressed jasmine petals" />
         <div class="photo-tile-body">
-          <strong>Self-checks &amp; inkblots</strong>
-          <span class="muted">Mood, self-image &amp; MANAS guides</span>
+          <strong>Quick mood &amp; self-check</strong>
+          <span class="muted">See how heavy things feel + plain guides</span>
         </div>
       </button>
     </div>
@@ -150,7 +151,18 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
 
     try {
       const minPause = new Promise((r) => setTimeout(r, 420));
-      const [res] = await Promise.all([api.sendMessage({ sessionId, text, topic: topicId }), minPause]);
+      const [res] = await Promise.all([
+        api.sendMessage({
+          sessionId,
+          text,
+          topic: topicId,
+          history: (state.messages || [])
+            .filter((m) => m && typeof m.text === 'string')
+            .slice(-14)
+            .map((m) => ({ sender: m.sender, text: m.text })),
+        }),
+        minPause,
+      ]);
       setState({
         isTyping: false,
         sessionId: res.sessionId,

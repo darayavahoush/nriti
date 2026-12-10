@@ -32,7 +32,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
   function renderStudio() {
     stopTimers();
-    const pillars = ['All', 'Breath & Body', 'DBT', 'CBT', 'ACT', 'Compassion & RAIN'];
+    const pillars = ['All', 'Body calm', 'Cooling down', 'Overthinking', 'Heavy hurt'];
     const filtered = activePillar === 'All'
       ? THERAPY_TECHNIQUES
       : THERAPY_TECHNIQUES.filter((t) => t.pillar === activePillar);
@@ -46,10 +46,10 @@ export function renderTherapyStudio({ state, onLogSaved }) {
     wrap.innerHTML = `
       <div class="card-sage stack">
         <div class="between">
-          <h3 style="margin:0">Guided Therapy Studio</h3>
-          <span class="badge">${THERAPY_TECHNIQUES.length} protocols</span>
+          <h3 style="margin:0">Step-by-step calming exercises</h3>
+          <span class="badge">${THERAPY_TECHNIQUES.length} guided tools</span>
         </div>
-        <p class="muted" style="margin:0">Evidence-based CBT, DBT, ACT, CFT, and breathwork tools you can practice step-by-step—and attach to your Therapist Session Report.</p>
+        <p class="muted" style="margin:0">You don’t need to know any therapy jargon—pick how you feel right now and follow the guided steps. Saved entries can go into your Therapist Session Report.</p>
         <div class="tabs" id="th-pillars" style="justify-content:flex-start;margin:0">
           ${pillars
             .map(
