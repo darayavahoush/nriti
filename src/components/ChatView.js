@@ -2,6 +2,7 @@ import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib/voice.js';
+import { downloadLockScreenCard } from '../lib/lockCard.js';
 
 const STARTERS = [
   "I'm scared & my heart is racing",
@@ -102,8 +103,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
               <span class="badge">After chatting</span>
             </div>
             <p style="margin:0">${state.offlineStep}</p>
-            <div>
+            <div class="row">
               <button type="button" id="btn-offline-done">${t(lang, 'offlineStepDone')}</button>
+              <button type="button" class="ghost" id="btn-chat-pocket">Save pocket calm card (PNG)</button>
             </div>
             <div class="stack" style="gap:0.45rem;padding-top:0.4rem;border-top:1px dashed var(--hairline-strong)">
               <span class="muted">${t(lang, 'feelingPrompt')}</span>
@@ -166,10 +168,24 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     const empty = document.createElement('div');
     empty.className = 'msg';
     empty.textContent =
-      "Hey—I'm an AI here to help you through this, one small step at a time. No confusing therapy jargon. What's going on right now? Pick what fits closest, or tell me in your own words:";
+      "Hey—I'm an AI here to help you step by step. Zero jargon. What's going on right now?";
     logEl.append(empty);
   } else {
+    let lastMythId = null;
     msgs.forEach((m, idx) => {
+      if (m.sender === 'assistant' && m.mythMood && m.mythMood.id !== lastMythId) {
+        lastMythId = m.mythMood.id;
+        const fig = document.createElement('div');
+        fig.className = 'myth-vignette';
+        const img = document.createElement('img');
+        img.src = m.mythMood.img;
+        img.alt = '';
+        const cap = document.createElement('small');
+        cap.textContent = m.mythMood.caption;
+        fig.append(img, cap);
+        logEl.append(fig);
+      }
+
       const bubble = document.createElement('div');
       bubble.className = `msg${m.sender === 'user' ? ' me' : ''}${m.riskLevel === 'urgent' ? ' urgent-msg' : ''}`;
       bubble.textContent = m.text;
@@ -778,6 +794,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
             sender: 'assistant',
             text: res.reply,
             riskLevel: res.riskLevel,
+            mythMood: res.mythMood || null,
             citedArticles: res.citedArticles,
             suggestedAction: res.suggestedAction || null,
           },
@@ -865,7 +882,21 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       if (state.sessionId) {
         await api.endChat({ sessionId: state.sessionId, offlineStepCompleted: true }).catch(() => {});
       }
-      section.querySelector('#wrap-feedback').textContent = 'Recorded (without personal details). Glad you stepped away for a moment.';
+      section.querySelector('#wrap-feedback').textContent = 'Recorded (without personal details). Go live this offline—you can close Nriti now.';
+    };
+  }
+
+  const pocketBtn = section.querySelector('#btn-chat-pocket');
+  if (pocketBtn) {
+    pocketBtn.onclick = () => {
+      downloadLockScreenCard({
+        theme: state.theme || 'monsoon',
+        steps: [
+          `1. ${state.offlineStep || 'Step away from your screen for 5 minutes.'}`,
+          '2. Two quick inhales nose → slow long exhale mouth.',
+          '3. Drop shoulders. Text one real person you trust.',
+        ],
+      });
     };
   }
 

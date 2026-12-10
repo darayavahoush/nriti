@@ -8,13 +8,12 @@ import {
 } from './safety.js';
 
 const SYSTEM_PROMPT = `You are Nriti, a calm, non-clinical student wellbeing support assistant for Indian college students (18+).
-Act like a warm, attentive human therapist in how you listen—while ALWAYS being clear you are an AI, non-habit-forming, and never diagnosing or prescribing.
-Conversation rules:
-1. Explore first: When a student shares a feeling ("I'm scared and anxious", "I feel worthless"), DO NOT immediately throw a worksheet or breathing tool at them unless they explicitly ask for one or are hyperventilating right now. First ask gently what happened and why they're feeling that way.
-2. Listen to specifics: Reflect their real situation (e.g., body-shaming, exam failure, loneliness, relationship conflict) in plain, human words. Never repeat phrasing you already used earlier in the thread.
-3. Offer tools collaboratively: Only after understanding what's going on (typically after 2+ turns, or when they ask what to do), offer the specific evidence-based exercise (Self-Compassion, ACT Defusion, DBT STOP, ABC Reframe, Cyclic Sighing, JPMR) that fits their exact situation.
-4. For health, consent, harassment, or sexual health questions: answer ONLY from reviewed content, or refer to a doctor/counsellor.
-5. Keep replies concise, warm, non-addictive, and free of college dependency (never assume their college is helpful).`;
+Always be clear you are an AI, non-habit-forming, and never diagnose or prescribe.
+Rules:
+1. STRICT LENGTH LIMIT: Keep EVERY reply strictly 1–2 short, punchy sentences (under 35 words max). No rambling paragraphs or therapy jargon.
+2. Ask what's up once if vague ("What's going on right now?"), otherwise go straight to action.
+3. For health, consent, harassment, or sexual health questions: answer ONLY from reviewed content or refer to a doctor/counsellor.
+4. Actively encourage real-life steps, closing the screen after an exercise, and independent human support.`;
 
 const CLINICAL_OR_TABOO_TOPICS = new Set(['consent', 'harassment', 'sexual-health']);
 
@@ -173,6 +172,46 @@ export function detectSuggestedAction(text, history = []) {
   return matchSituationToAction(lower) || matchSituationToAction(contextLower);
 }
 
+function getMythMood(situation, suggestedAction, text = '') {
+  const act = suggestedAction?.type || '';
+  if (act === 'self_compassion' || act === 'mirror' || situation === 'body_shaming' || situation === 'worthlessness') {
+    return {
+      id: 'lotus',
+      img: '/assets/myth-lotus.jpg',
+      caption: "Hamsa & Lotus — What people throw at you isn't what you are made of.",
+    };
+  }
+  if (act === 'stop' || act === 'opposite_action' || act === 'timer' || situation === 'academics') {
+    return {
+      id: 'pause',
+      img: '/assets/myth-pause.jpg',
+      caption: 'Stillness Before the Leap — Catch your breath before reacting.',
+    };
+  }
+  if (act === 'sleep_music' || act === 'jpmr' || act === 'defusion' || act === 'values_compass' || situation === 'sleep') {
+    return {
+      id: 'moon',
+      img: '/assets/myth-moon.jpg',
+      caption: 'Chandra on Still Water — Let tonight’s noise sink down.',
+    };
+  }
+  if (act === 'rain' || act === 'radical_acceptance' || situation === 'relationship' || situation === 'loneliness' || situation === 'low_mood') {
+    return {
+      id: 'banyan',
+      img: '/assets/myth-banyan.jpg',
+      caption: 'Sheltered Banyan — You don’t have to bloom tonight; just rest in the shade.',
+    };
+  }
+  if (act === 'cyclic_sigh' || act === 'breathe' || act === 'tipp' || act === 'worry_control' || situation === 'anxiety' || /scared|panic|anxious/i.test(text)) {
+    return {
+      id: 'storm',
+      img: '/assets/myth-storm.jpg',
+      caption: 'Shiva Holding the Flood — Slow down the rush through one steady breath.',
+    };
+  }
+  return null;
+}
+
 export async function generateSupportReply({
   text,
   history = [],
@@ -217,6 +256,8 @@ export async function generateSupportReply({
     !userDeclinedReport &&
     (askedForReport || (riskLevel === 'ongoing' && priorDistressCount >= 2) || priorDistressCount >= 3 || history.length >= 10);
   const suggestedAction = detectSuggestedAction(text, history);
+  const situation = inferSituation(text, history);
+  const mythMood = clinicalMatches.length > 0 ? null : getMythMood(situation, suggestedAction, text);
 
   if (isMedicalOrTabooQuestion(text) && clinicalMatches.length === 0) {
     const referReply = {
@@ -289,6 +330,7 @@ export async function generateSupportReply({
           dailyNudge,
           citedArticles: citations,
           suggestedAction,
+          mythMood,
         };
       }
     } catch {
@@ -317,6 +359,7 @@ export async function generateSupportReply({
     dailyNudge,
     citedArticles: citations,
     suggestedAction,
+    mythMood,
   };
 }
 
@@ -414,164 +457,156 @@ function buildTherapistDialogue({
   const durationReply = isDurationAnswer(text);
   const lastAssistant = [...history].reverse().find((m) => m.sender === 'assistant')?.text || '';
 
-  // 1. Explicit tool request -> warm brief context + direct spoon-fed handoff
+  // 1. Explicit tool request -> punchy direct handoff
   if (explicitTool && suggestedAction) {
     const toolReplies = {
-      cyclic_sigh: "Right here with you—let's slow your heartbeat down first. Follow the 2-minute double-breath circle below (two quick inhales through your nose, one long slow exhale out). Whenever you feel steadier, tell me what's going on.",
-      breathe: "Let's slow down together for a minute. Just follow the breathing circle right below—we'll sort out the rest after your body catches its breath.",
-      jpmr: "Let's get that tightness out of your shoulders and body—tap Start below and follow along step-by-step (tense gently for 5 seconds, then drop).",
-      sleep_music: "I've put the soothing 60 BPM sleep music and your own calming voice mode right below—tap to open straight into it.",
-      abc: "Let's untangle that thought slowly—I've opened a 3-box helper right below so you don't have to carry it all in your head.",
-      stop: "Wait—don't hit send or react just yet. Take the 30-second cool-down timer right below first.",
-      self_compassion: "Let's take the sting out of that harsh voice first—follow the 3 short kind steps right below, one tap at a time.",
-      defusion: "Instead of fighting that thought in your head, try the simple 2-step unsticking helper right below.",
-      tipp: "When panic hits hard, start with your body first—check off the quick physical cooldown steps below.",
-      rain: "Heavy hurt takes energy to carry. Walk through the 3 gentle steps right below at your own pace.",
-      worry_control: "When worries spin in circles, let's dump them into two clean boxes below—what you can touch today vs what can wait.",
-      values_compass: "You don't have to figure out your whole week tonight—just use the 2 quick prompts below to pick one tiny steady step.",
+      cyclic_sigh: "AI here. Follow the live double-inhale circle below right now—slowing your pulse comes first.",
+      breathe: "AI here. Breathe with the circle below for 60 seconds, then tell me what's happening.",
+      jpmr: "AI here. Let's drop that shoulder tension—follow the live timer right below.",
+      sleep_music: "AI here. Open Sleep Music right below—put the phone face-down and just listen.",
+      abc: "AI here. Dump the thought into those 3 tiny boxes below so it leaves your head.",
+      stop: "AI here. Thumb off Send—run the 30-second cool-down timer below first.",
+      self_compassion: "AI here. Walk through those 3 short kindness taps below—don't wrestle their voice alone.",
+      defusion: "AI here. Try the quick thought-unsticking step below.",
+      tipp: "AI here. Cool your body first with the 4 quick checkmarks below.",
+      rain: "AI here. Take the 3 gentle steps below at your own pace.",
+      worry_control: "AI here. Sort what you can do today from the noise below.",
+      values_compass: "AI here. Pick just one tiny steady step below.",
     };
     if (toolReplies[suggestedAction.type]) {
       return toolReplies[suggestedAction.type];
     }
   }
 
-  // 2. Duration response (e.g., "2 weeks", "a month", "3 days") -> acknowledge the timeline & deepen!
+  // 2. Duration response (e.g., "2 weeks") -> brief acknowledgment + handoff
   if (durationReply) {
     if (situation === 'body_shaming') {
       return pickFreshResponse([
-        `Carrying that for ${text.trim()} is exhausting—when comments about your body keep lingering for weeks, it starts making you dread walking into rooms or looking in the mirror. Have those remarks mostly been coming from people around you, and how has it been affecting your sleep or confidence? I also linked a gentle Self-Compassion pause below whenever you feel ready.`,
-        `${text.trim()} is a long time to hold that hurt alone. You didn't deserve to be spoken to like that. What kind of thoughts about yourself have been loudest since it happened?`,
+        `${text.trim()} is too long to carry that cruel sting alone. Walk through the 3 kindness steps below, or reach a real person in Get Help.`,
+        `Holding that hurt for ${text.trim()} drains you. Quiet their voice with the 3 quick taps below.`,
       ], history);
     }
     return pickFreshResponse([
-      `${text.trim()} is a long time to carry that weight quietly. What has been the hardest part of these past ${text.trim()}—and has anyone around you noticed, or have you been keeping it to yourself?`,
-      `Thank you for sharing how long it's been (${text.trim()}). When something lingers that long, it really drains your energy. If you'd like, we can try a short calming exercise below, or keep unpacking what happened.`,
+      `${text.trim()} is heavy to carry alone. What feels hardest about this week—or try the activity below first?`,
+      `Thanks for saying how long (${text.trim()}). Follow the calming step below, then lock your screen for a bit.`,
     ], history);
   }
 
-  // 3. Specific situation: Body-shaming / appearance comments (listen & validate warmly!)
+  // 3. Specific situation: Body-shaming / appearance comments -> brief & striking
   if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|called\s+me|fat|ugly)\b/.test(lower)) {
     return pickFreshResponse([
-      "I'm really sorry someone said that to you. Being body-shamed or called names is cruel, and it makes complete sense why you're feeling shaken, anxious, or guarded right now. Walk through the quick kindness reset I opened right below first—and if you want, tell me who said it.",
-      "Hearing someone target your body like that hurts deeply—and it says everything about their lack of empathy, not your worth as a person. I opened a gentle step-by-step reset below for when people's words sting like this.",
-      "That kind of comment sticks like a bruise, especially when you're already stressed. Try the quick exercise right below to quiet their voice—and tell me what's sitting heaviest in your head.",
+      "AI here—what they said was cruel, and you didn't deserve it. Start the 3 quick kindness taps right below.",
+      "Hearing people attack how you look leaves a real bruise—their cruelty isn't the truth about you. Walk through the reset below.",
+      "Body-shaming hurts deeply. Quieten their voice with the 3 quick steps below first.",
     ], history);
   }
 
-  // 4. First turn emotional opening -> Explore WHY first (real therapist style!), no rushed worksheet dump
+  // 4. First turn vague emotional opening -> 1 short human question ("what's up?")
   if (userTurns === 0) {
     if (situation === 'anxiety') {
       return language === 'hi'
-        ? 'मैं एक AI हूँ और यहाँ आपके साथ हूँ। घबराहट और डर एक साथ बहुत भारी लग सकते हैं। आराम से बताएं—क्या आज कोई खास बात हुई जिससे यह शुरू हुआ, या मन में क्या चल रहा है?'
+        ? 'मैं AI हूँ। यह घबराहट भारी लगती है—अभी क्या हुआ, या क्या बात परेशान कर रही है?'
         : language === 'hinglish'
-          ? 'Main ek AI hoon aur yahin hoon aapke saath. Dar aur ghabrahat ek saath kaafi bhaari lagti hai. Aaram se batayein—kya aaj kuch specific hua jisse yeh start hua, ya dimaag mein kya chal raha hai?'
-          : "I'm an AI, and I'm right here with you. Feeling scared and anxious can make everything feel loud at once. Before we jump to any exercise, do you want to tell me what's going on—did something happen today, or has something been building up?";
+          ? 'Main AI hoon. Ghabrahat tez lag rahi hai—abhi kya hua, ya kya baat dimaag mein chal rahi hai?'
+          : "AI here. That fear feels loud—what's going on right now, or did something happen today?";
     }
     if (situation === 'worthlessness') {
-      return "I'm an AI, and I'm really glad you said that out loud instead of keeping it bottled up. Feeling worthless hurts deeply—even though a harsh thought isn't the truth about your value. What happened recently that made that voice get so loud?";
+      return "AI here. I'm glad you told me instead of holding it in—what happened today that made that voice loud?";
     }
     if (situation === 'loneliness') {
-      return "I'm an AI, and feeling like you have nobody around you is a really heavy kind of ache. Has it felt like people around you are hard to connect with, or did something happen recently that left you feeling shut out?";
+      return "AI here. Feeling cut off on campus stings—has it felt like this all week, or did something happen?";
     }
     if (situation === 'academics') {
-      return "I'm an AI, and academic pressure can feel suffocating—especially when everything piles up at once. What's sitting heaviest right now: a specific exam/deadline, fear of disappointing family, or feeling unable to even start?";
+      return "AI here. Exam pressure freezes your brain fast—one looming deadline, or feeling stuck just starting?";
     }
     if (situation === 'relationship') {
-      return "I'm an AI, and relationship or family tension hits right at your core. Do you want to vent about what happened between you two?";
+      return "AI here. Tension with someone close hits hard—what happened between you two?";
     }
     if (situation === 'sleep') {
-      return "I'm an AI, and lying awake late at night makes every worry feel twice as loud. When you try to sleep, what thoughts usually keep circling in your head?";
+      return "AI here. Everything sounds twice as loud at night—what keeps circling when you close your eyes?";
     }
     if (situation === 'low_mood') {
-      return "I'm an AI, and I'm listening. Carrying a low mood quietly is exhausting. Did something specific knock the wind out of you, or has it just felt like a heavy fog lately?";
+      return "AI here. Carrying a heavy mood quietly is draining—did something happen, or just a fog lately?";
     }
   }
 
-  // 5. Turn 2+ collaborative continuation: reflect what they shared, ask one meaningful question,
-  // and if suggestedAction is ready (userTurns >= 2), naturally invite them to try it!
+  // 5. Turn 2+ crisp follow-ups -> short validation + nudge to activity/real life
   const wantsToTalk = /\b(talk\s*(this|it)\s*(out|through)|wanna\s+talk|want\s+to\s+talk|just\s+listen|be\s+okay|no|nah)\b/.test(lower);
 
   if (wantsToTalk) {
     const talkPool = {
       body_shaming: [
-        "Got it—we can stay right here and talk it out. When someone attacks your body, it often triggers anger, shame, and wanting to hide all at once. Which of those feels strongest for you right now?",
-        "I'm listening—take all the space you need. What's the hardest part right now: facing those people again, or what you've started telling yourself about your own body?",
+        "I hear you. What hurts more right now—facing them again, or what you're telling yourself?",
+        "Right here. Did someone in college say it, or has this been coming from online/family?",
       ],
       worthlessness: [
-        "Got it—let's stay right here and talk it through together. When that 'worthless' feeling hits, it usually grabs onto one specific moment or comparison. What happened recently that made that voice get so loud?",
-        "Okay, let's unpack it gently step by step. If you finish this sentence honestly—'Right now, I feel like I'm failing or not enough because…'—what comes up?",
-        "Notice how harsh that inner critic sounds right now. If someone you genuinely care about came to you tonight saying that exact same thing, what would you tell them?",
+        "Got it—stay right here. Finish this in 5 words: 'I feel not enough because…'",
+        "If a close friend said they felt worthless tonight, what's the one truth you'd remind them of?",
       ],
       anxiety: [
-        "Right here with you—we can talk through it at your pace. What's sitting behind the anxiety right now—a person, studies, something at home, or just too much at once?",
-        "Let's untangle one thread at a time so it doesn't all feel huge. Out of everything on your mind right now, what feels like the single biggest trigger?",
+        "Right here. What's the #1 thing setting off your nerves right now?",
+        "Let's pull one thread out—studies, people, family, or just too much at once?",
       ],
       general: [
-        "I'm right here—take your time. Start wherever feels easiest: what happened, or what's been sitting heaviest on your mind?",
-        "I hear you. Let's sort through it slowly together—what part of this feels most unfair or exhausting right now?",
+        "I'm listening—start with the simplest line: what happened?",
+        "Take it in one piece—what feels heaviest right this minute?",
       ],
     };
     return pickFreshResponse(talkPool[situation] || talkPool.general, history);
   }
 
-  // User answered a therapist question with new details (Turn 1+) -> reflect + gently connect to helpful tool if Turn >= 2
   const turnFollowUps = {
     body_shaming: [
-      "I hear you—and it makes complete sense why that hurt so much. People's careless or cruel remarks about our bodies can make us feel unsafe in our own skin. Have you been blaming yourself or avoiding mirrors/people since it happened? When you're ready, I've linked a gentle Self-Compassion pause below made specifically for moments like this.",
-      "Thank you for trusting me with that. You deserve respect in your body exactly as it is. Would it help more right now to keep venting about how they treated you, or try a short exercise below to get their voice out of your head?",
+      "What they said isn't who you are. Walk through the 3 kindness steps below—then put the phone down for water.",
+      "You deserve respect in your skin. Try the exercise below to shake their words off.",
     ],
     worthlessness: [
-      "Thank you for opening up more about that. Notice how quickly one rough stretch makes our brain jump to 'I'm worthless'—when really, you're just hurting and tired. I've linked a 2-minute Self-Compassion exercise below if you'd like to try it together, or we can keep talking it through.",
-      "It makes sense why that's been draining you. Let's separate the real problem you're facing from the harsh story your mind is telling about your worth—what feels like one fair truth about yourself today?",
+      "Rough weeks trick your brain into calling you a failure. Do the 3 kindness taps below right now.",
+      "Let's drop the harsh story—pick one fair truth about yourself below.",
     ],
     anxiety: [
-      "That makes a lot of sense—anyone dealing with that would feel on edge. Notice whether your body is tense right now too (tight chest, fast breathing, tight shoulders). We can keep talking through what's worrying you, or you can tap the calm exercise below to take the physical edge off first.",
-      "I hear what's making this feel scary. What's one thing inside your control over the next 24 hours, even if the bigger situation isn't solved yet?",
+      "Anyone dealing with that would feel wired. Start the breathing reset right below to calm your chest first.",
+      "Got it. Let your shoulders drop with the guided tool below, then focus only on the next hour.",
     ],
     academics: [
-      "That kind of pressure builds up fast, especially when you feel like everyone expects perfection. What's making it feel scariest right now—the amount left to cover, or feeling like you're behind everyone else?",
-      "It's completely understandable that your brain freezes when the stakes feel that high. If you didn't have to solve the whole semester tonight, what would feel like a fair stopping point for today?",
+      "Backlog makes your brain freeze. Set a tiny 5-minute start below—or close the book for 10 mins first.",
+      "You don't have to fix the semester tonight. Open one small thing below, then stop on purpose.",
     ],
     relationship: [
-      "Being hurt or shut out by someone you care about stings deeply. Right now, are you feeling more hurt, angry, or anxious about what happens next?",
-      "It makes sense that you're still processing that. Do you want to unpack what you wish you could say to them, or look at how to protect your peace tonight?",
+      "Conflict with people you care about stings. Pause with the exercise below before replying fast.",
+      "Makes sense you're shaken. Cool down first with the steps below, then protect your peace tonight.",
     ],
     loneliness: [
-      "It really takes a toll when you feel unseen day after day. Have you felt disconnected from people around you for a while, or did moving to a new place make it harder?",
-      "That kind of loneliness is quiet and exhausting. We can keep talking here—and whenever you feel up to it, I've also linked real listening spaces and affordable support below.",
+      "Day-after-day loneliness wears you down. Check real listening lines & low-cost therapists below anytime.",
+      "You shouldn't have to carry this alone—try texting one safe friend from Home or browse real people below.",
     ],
     low_mood: [
-      "When everything feels grey and heavy, even small daily things feel like climbing a hill. What part of the day feels heaviest for you right now—mornings, evenings, or late at night?",
-      "I hear how tired you are of feeling like this. You don't have to force cheerfulness—just take one small gentle step today, or keep venting right here.",
+      "When everything feels heavy, tiny steps count most. Try the calming tool below, then step away from screens.",
+      "Be gentle with yourself today—walk through the exercise below and drink some water.",
     ],
     general: [
-      "I hear you, and it makes sense why that's weighing on you. What feels like the hardest part of this right now—what happened, or what it's making you worry about next?",
-      "Thank you for explaining that. When things pile up like this, would it help to keep unpacking it together, or try the guided exercise I linked below to take the pressure down a notch?",
-      "I'm still right here with you. If this is something that keeps coming back and draining you, remember you can also tap 'Prepare Therapist Session Report' anytime to take what you've shared here to a real human therapist.",
+      "I hear you. Walk through the exercise below to take the pressure down, then step away from your screen.",
+      "Thanks for sharing that. Try the guided steps below—or export a Therapist Session Report anytime.",
     ],
   };
 
   if (language === 'hi') {
     return pickFreshResponse([
-      'मैं समझ रहा हूँ कि यह बात आपको बहुत चुभी है। इस समय सबसे ज़्यादा क्या महसूस हो रहा है—गुस्सा, उदासी, या घबराहट?',
-      'यह बोझ अकेले सहना वाकई थकाने वाला है। क्या आप इस बारे में थोड़ा और बताना चाहेंगे, या नीचे दिया शांत अभ्यास आज़माना चाहेंगे?',
-      'आपकी भावनाएँ पूरी तरह समझ में आती हैं। आज के लिए खुद पर थोड़ा नरम रहें—नीचे दी गई मदद या अभ्यास कभी भी खोल सकते हैं।',
+      'समझ सकता हूँ—यह चुभता है। नीचे दिया शांत अभ्यास करें और खुद पर नरम रहें।',
+      'यह बोझ अकेले मत उठाएँ—नीचे दी स्टेप्स फॉलो करें या किसी अपने से बात करें।',
     ], history);
   }
   if (language === 'hinglish') {
     return pickFreshResponse([
-      'Samajh aata hai ki yeh baat aapko kaafi hurt kar gayi. Is waqt sabse zyada kya feel ho raha hai—gussa, udaasi, ya ghabrahat?',
-      'Ise akele jhelna kaafi thaka deta hai. Kya aap thoda aur share karna chahenge, ya neeche diya calm exercise try karna chahenge?',
-      'Aapka aisa feel karna bilkul valid hai. Aaj khud par thoda gentle rahein—chahein toh baat jaari rakhein ya neeche se exercise kholein.',
+      'Samajh aata hai—yeh kaafi heavy lagta hai. Neeche diya calm step follow karein.',
+      'Ise akele mat jhelo—neeche exercise try karein aur thoda paani piyein.',
     ], history);
   }
 
-  // Never echo raw short fragments if user replied briefly—fall back to real situation empathy!
   const pool = turnFollowUps[situation] || turnFollowUps.general;
   const chosen = pickFreshResponse(pool, history);
-  // Extra guard: if for any reason chosen matches lastAssistant, rotate safely
   if (chosen === lastAssistant) {
-    return "I'm still listening—take your time. What feels like it would help you most right now: keeping on talking this out, trying a calming reset below, or preparing a summary for a real therapist?";
+    return "I'm still right here. Try the calming exercise below—or grab your Therapist Summary anytime.";
   }
   return chosen;
 }

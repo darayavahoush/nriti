@@ -1,137 +1,147 @@
 :root,
 :root[data-theme='monsoon'] {
   color-scheme: light;
-  --paper: rgba(244, 249, 249, 0.84);
-  --paper-edge: #d8e8ea;
-  --bg-gradient: linear-gradient(175deg, #c6dce0 0%, #dfecec 46%, #d2e2db 100%);
-  --paper-glow: rgba(45, 118, 114, 0.14);
-  --paper-glow-moss: rgba(200, 116, 86, 0.11);
-  --leaf: rgba(252, 254, 254, 0.92);
-  --sage-card: rgba(217, 233, 229, 0.9);
-  --honey-card: rgba(246, 231, 220, 0.92);
-  --blush-card: rgba(242, 228, 228, 0.92);
-  --surface-alt: #dfeceb;
-  --user-bubble: #dcece8;
-  --ink: #1e3236;
-  --ink-muted: #4b6166;
-  --moss: #2d6f6a;
-  --moss-soft: rgba(45, 111, 106, 0.14);
-  --madder: #a63d46;
-  --ochre: #c67652;
-  --ochre-soft: rgba(198, 118, 82, 0.16);
-  --hairline: rgba(30, 50, 54, 0.12);
-  --hairline-strong: rgba(30, 50, 54, 0.24);
-  --nav-bg: rgba(235, 243, 243, 0.9);
-  --nav-active: rgba(45, 111, 106, 0.16);
-  --shadow: 0 6px 22px rgba(24, 48, 52, 0.08);
+  --paper: rgba(232, 246, 245, 0.78);
+  --paper-edge: #0c2f34;
+  --bg-gradient: linear-gradient(168deg, #0b3337 0%, #165156 50%, #0d3a3a 100%);
+  --paper-glow: rgba(94, 214, 198, 0.22);
+  --paper-glow-moss: rgba(244, 184, 96, 0.18);
+  --leaf: rgba(246, 253, 252, 0.94);
+  --sage-card: rgba(208, 236, 232, 0.92);
+  --honey-card: rgba(252, 236, 214, 0.94);
+  --blush-card: rgba(248, 224, 226, 0.94);
+  --surface-alt: #d2ece8;
+  --user-bubble: #cfeae4;
+  --ink: #0f2c30;
+  --ink-muted: #38595f;
+  --moss: #196b65;
+  --moss-soft: rgba(25, 107, 101, 0.16);
+  --madder: #b83241;
+  --ochre: #d87a2f;
+  --ochre-soft: rgba(216, 122, 47, 0.2);
+  --hairline: rgba(15, 44, 48, 0.14);
+  --hairline-strong: rgba(15, 44, 48, 0.28);
+  --nav-bg: rgba(226, 243, 242, 0.92);
+  --nav-active: rgba(25, 107, 101, 0.2);
+  --shadow: 0 10px 28px rgba(7, 30, 34, 0.18);
+  --sticker-edge: #f7f4eb;
+  --scenery-tint: linear-gradient(180deg, rgba(8, 34, 38, 0.18) 0%, rgba(12, 44, 48, 0.56) 100%);
 }
 
 :root[data-theme='kdrama'] {
   color-scheme: light;
-  --paper: rgba(249, 244, 252, 0.84);
-  --paper-edge: #e4d9ee;
-  --bg-gradient: linear-gradient(175deg, #d7cbe8 0%, #f1e1eb 52%, #fae4cf 100%);
-  --paper-glow: rgba(180, 120, 168, 0.18);
-  --paper-glow-moss: rgba(214, 148, 72, 0.16);
-  --leaf: rgba(253, 250, 255, 0.92);
-  --sage-card: rgba(235, 224, 243, 0.9);
-  --honey-card: rgba(250, 232, 212, 0.92);
-  --blush-card: rgba(246, 224, 232, 0.92);
-  --surface-alt: #ece2f2;
-  --user-bubble: #f4e0e7;
-  --ink: #2c2038;
-  --ink-muted: #5d4f6b;
-  --moss: #6d5284;
-  --moss-soft: rgba(109, 82, 132, 0.14);
-  --madder: #a83f4d;
-  --ochre: #cf8a3c;
-  --ochre-soft: rgba(207, 138, 60, 0.17);
-  --hairline: rgba(44, 32, 56, 0.12);
-  --hairline-strong: rgba(44, 32, 56, 0.24);
-  --nav-bg: rgba(245, 237, 249, 0.9);
-  --nav-active: rgba(207, 138, 60, 0.18);
-  --shadow: 0 6px 22px rgba(44, 32, 56, 0.08);
+  --paper: rgba(248, 238, 252, 0.78);
+  --paper-edge: #241236;
+  --bg-gradient: linear-gradient(168deg, #25133b 0%, #4d2661 48%, #7f3d62 100%);
+  --paper-glow: rgba(255, 118, 152, 0.24);
+  --paper-glow-moss: rgba(255, 186, 104, 0.2);
+  --leaf: rgba(254, 248, 255, 0.94);
+  --sage-card: rgba(235, 218, 246, 0.92);
+  --honey-card: rgba(255, 232, 212, 0.94);
+  --blush-card: rgba(253, 218, 232, 0.94);
+  --surface-alt: #ecd8f4;
+  --user-bubble: #fad7e4;
+  --ink: #251238;
+  --ink-muted: #583f70;
+  --moss: #6d3a8a;
+  --moss-soft: rgba(109, 58, 138, 0.16);
+  --madder: #bd3347;
+  --ochre: #e06b7f;
+  --ochre-soft: rgba(224, 107, 127, 0.22);
+  --hairline: rgba(37, 18, 56, 0.14);
+  --hairline-strong: rgba(37, 18, 56, 0.28);
+  --nav-bg: rgba(246, 234, 252, 0.92);
+  --nav-active: rgba(224, 107, 127, 0.2);
+  --shadow: 0 10px 28px rgba(26, 10, 42, 0.2);
+  --sticker-edge: #fff6fa;
+  --scenery-tint: linear-gradient(180deg, rgba(32, 14, 52, 0.16) 0%, rgba(48, 19, 64, 0.52) 100%);
 }
 
 :root[data-theme='vicedusk'] {
   color-scheme: light;
-  --paper: rgba(254, 246, 241, 0.83);
-  --paper-edge: #f4dcd2;
-  --bg-gradient: linear-gradient(175deg, #dfd2ec 0%, #fbd6cb 48%, #fde8c8 100%);
-  --paper-glow: rgba(232, 124, 98, 0.2);
-  --paper-glow-moss: rgba(42, 120, 130, 0.14);
-  --leaf: rgba(255, 251, 248, 0.92);
-  --sage-card: rgba(226, 239, 241, 0.9);
-  --honey-card: rgba(253, 230, 211, 0.92);
-  --blush-card: rgba(249, 222, 222, 0.92);
-  --surface-alt: #f4e4db;
-  --user-bubble: #fbe2d2;
-  --ink: #28213d;
-  --ink-muted: #594f70;
-  --moss: #236f76;
-  --moss-soft: rgba(35, 111, 118, 0.14);
-  --madder: #ab3c49;
-  --ochre: #d97852;
-  --ochre-soft: rgba(217, 120, 82, 0.17);
-  --hairline: rgba(40, 33, 61, 0.12);
-  --hairline-strong: rgba(40, 33, 61, 0.24);
-  --nav-bg: rgba(253, 241, 234, 0.9);
-  --nav-active: rgba(217, 120, 82, 0.18);
-  --shadow: 0 6px 22px rgba(40, 33, 61, 0.08);
+  --paper: rgba(255, 240, 234, 0.78);
+  --paper-edge: #1a1640;
+  --bg-gradient: linear-gradient(168deg, #1b1847 0%, #61265f 48%, #c75159 100%);
+  --paper-glow: rgba(255, 123, 84, 0.26);
+  --paper-glow-moss: rgba(44, 211, 209, 0.18);
+  --leaf: rgba(255, 250, 246, 0.94);
+  --sage-card: rgba(214, 240, 243, 0.92);
+  --honey-card: rgba(255, 229, 206, 0.94);
+  --blush-card: rgba(254, 216, 224, 0.94);
+  --surface-alt: #f8ddd2;
+  --user-bubble: #fdd8c4;
+  --ink: #1e1942;
+  --ink-muted: #504675;
+  --moss: #1b7880;
+  --moss-soft: rgba(27, 120, 128, 0.17);
+  --madder: #ba3244;
+  --ochre: #ea6842;
+  --ochre-soft: rgba(234, 104, 66, 0.22);
+  --hairline: rgba(30, 25, 66, 0.14);
+  --hairline-strong: rgba(30, 25, 66, 0.28);
+  --nav-bg: rgba(254, 238, 230, 0.92);
+  --nav-active: rgba(234, 104, 66, 0.2);
+  --shadow: 0 10px 28px rgba(24, 14, 48, 0.2);
+  --sticker-edge: #fff7f2;
+  --scenery-tint: linear-gradient(180deg, rgba(25, 20, 62, 0.14) 0%, rgba(72, 24, 66, 0.5) 100%);
 }
 
 :root[data-theme='chaiwood'] {
   color-scheme: light;
-  --paper: rgba(248, 241, 230, 0.86);
-  --paper-edge: #e5d7c3;
-  --bg-gradient: linear-gradient(175deg, #f7ecd9 0%, #ecdec6 55%, #decab0 100%);
-  --paper-glow: rgba(196, 132, 48, 0.18);
-  --paper-glow-moss: rgba(78, 108, 72, 0.12);
-  --leaf: rgba(253, 250, 243, 0.93);
-  --sage-card: rgba(229, 238, 224, 0.9);
-  --honey-card: rgba(246, 227, 198, 0.92);
-  --blush-card: rgba(243, 226, 220, 0.92);
-  --surface-alt: #ebe0cf;
-  --user-bubble: #f3e1c4;
-  --ink: #29211d;
-  --ink-muted: #5f534c;
-  --moss: #4b6946;
-  --moss-soft: rgba(75, 105, 70, 0.14);
-  --madder: #a3434a;
-  --ochre: #c28329;
-  --ochre-soft: rgba(194, 131, 41, 0.17);
-  --hairline: rgba(41, 33, 29, 0.12);
-  --hairline-strong: rgba(41, 33, 29, 0.24);
-  --nav-bg: rgba(245, 238, 227, 0.92);
-  --nav-active: rgba(194, 131, 41, 0.18);
-  --shadow: 0 6px 22px rgba(41, 33, 29, 0.08);
+  --paper: rgba(242, 246, 236, 0.8);
+  --paper-edge: #143326;
+  --bg-gradient: linear-gradient(168deg, #133327 0%, #23503b 52%, #395e3f 100%);
+  --paper-glow: rgba(224, 122, 63, 0.22);
+  --paper-glow-moss: rgba(132, 196, 148, 0.2);
+  --leaf: rgba(253, 251, 244, 0.95);
+  --sage-card: rgba(215, 236, 216, 0.93);
+  --honey-card: rgba(252, 229, 198, 0.94);
+  --blush-card: rgba(246, 220, 212, 0.94);
+  --surface-alt: #dfead8;
+  --user-bubble: #dcebd2;
+  --ink: #172b20;
+  --ink-muted: #425e4d;
+  --moss: #286140;
+  --moss-soft: rgba(40, 97, 64, 0.16);
+  --madder: #b53844;
+  --ochre: #d16b34;
+  --ochre-soft: rgba(209, 107, 52, 0.2);
+  --hairline: rgba(23, 43, 32, 0.14);
+  --hairline-strong: rgba(23, 43, 32, 0.28);
+  --nav-bg: rgba(240, 245, 234, 0.92);
+  --nav-active: rgba(209, 107, 52, 0.2);
+  --shadow: 0 10px 28px rgba(13, 36, 25, 0.2);
+  --sticker-edge: #fffbf1;
+  --scenery-tint: linear-gradient(180deg, rgba(16, 44, 33, 0.18) 0%, rgba(20, 51, 38, 0.52) 100%);
 }
 
 :root[data-theme='midnight'] {
   color-scheme: dark;
-  --paper: rgba(24, 28, 42, 0.84);
-  --paper-edge: #0f1320;
-  --bg-gradient: linear-gradient(175deg, #0b101c 0%, #161d31 55%, #201c2d 100%);
-  --paper-glow: rgba(227, 177, 91, 0.14);
-  --paper-glow-moss: rgba(132, 178, 152, 0.1);
-  --leaf: rgba(34, 39, 57, 0.92);
-  --sage-card: rgba(32, 44, 44, 0.92);
-  --honey-card: rgba(47, 41, 35, 0.92);
-  --blush-card: rgba(48, 36, 42, 0.92);
-  --surface-alt: #2b3044;
-  --user-bubble: #322d3a;
-  --ink: #f1e9d8;
-  --ink-muted: #c2baa8;
-  --moss: #96be9c;
-  --moss-soft: rgba(150, 190, 156, 0.16);
-  --madder: #d98286;
-  --ochre: #e3b15b;
-  --ochre-soft: rgba(227, 177, 91, 0.17);
-  --hairline: rgba(241, 233, 216, 0.13);
-  --hairline-strong: rgba(241, 233, 216, 0.24);
-  --nav-bg: rgba(21, 24, 36, 0.92);
-  --nav-active: rgba(227, 177, 91, 0.18);
-  --shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+  --paper: rgba(15, 21, 42, 0.78);
+  --paper-edge: #070b17;
+  --bg-gradient: linear-gradient(168deg, #070b18 0%, #121c3a 52%, #1d1832 100%);
+  --paper-glow: rgba(242, 180, 89, 0.18);
+  --paper-glow-moss: rgba(136, 201, 161, 0.14);
+  --leaf: rgba(24, 32, 58, 0.92);
+  --sage-card: rgba(24, 46, 48, 0.92);
+  --honey-card: rgba(46, 38, 28, 0.92);
+  --blush-card: rgba(50, 30, 42, 0.92);
+  --surface-alt: #243054;
+  --user-bubble: #293258;
+  --ink: #f4ecda;
+  --ink-muted: #c2c8dc;
+  --moss: #88cca0;
+  --moss-soft: rgba(136, 204, 160, 0.18);
+  --madder: #e27880;
+  --ochre: #f2b459;
+  --ochre-soft: rgba(242, 180, 89, 0.22);
+  --hairline: rgba(244, 236, 218, 0.15);
+  --hairline-strong: rgba(244, 236, 218, 0.3);
+  --nav-bg: rgba(13, 19, 38, 0.92);
+  --nav-active: rgba(242, 180, 89, 0.2);
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  --sticker-edge: #f3e8d2;
+  --scenery-tint: linear-gradient(180deg, rgba(7, 11, 24, 0.25) 0%, rgba(12, 18, 40, 0.65) 100%);
 }
 
 * {
@@ -172,12 +182,12 @@ body {
 
 .scene-artwork {
   position: absolute;
-  inset: -20px;
+  inset: -16px;
   background-size: cover;
   background-position: center;
-  opacity: 0.34;
-  filter: blur(5px) saturate(1.06);
-  transform: scale(1.04);
+  opacity: 0.56;
+  filter: blur(2px) saturate(1.15);
+  transform: scale(1.03);
   z-index: 0;
   transition: opacity 0.4s ease;
 }
@@ -412,15 +422,24 @@ html[data-grain='off'] body::after {
 main {
   position: relative;
   z-index: 1;
-  max-width: 44rem;
+  max-width: 56rem;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 0.9rem 1.35rem 8.5rem;
+  padding: 0.9rem 1.2rem 8.5rem;
   background: var(--paper);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 0 46px rgba(24, 24, 30, 0.08);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 56px rgba(10, 14, 24, 0.22);
   border-left: 1px solid var(--hairline);
   border-right: 1px solid var(--hairline);
+}
+
+main.is-room-view {
+  max-width: 68rem;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-left: none;
+  border-right: none;
 }
 
 header.topbar {
@@ -1245,4 +1264,258 @@ details.card summary {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   border: 0;
+}
+
+/* =====================================================================
+   INTERACTIVE STICKER SANCTUARY ROOM (Phase 1 & 2)
+   ===================================================================== */
+.room-stage {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 2px solid var(--sticker-edge);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.34);
+  padding: 1.1rem;
+  display: grid;
+  gap: 1rem;
+  background-color: var(--paper-edge);
+}
+
+.room-scenery-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+  transform: scale(1.02);
+}
+
+.room-scenery-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scenery-tint);
+  z-index: 1;
+}
+
+.room-hud {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.room-kicker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(15, 22, 34, 0.62);
+  color: #fff9ef;
+  border: 1px solid rgba(255, 249, 239, 0.28);
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+
+.room-board {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+.room-wing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 820px) {
+  .room-stage {
+    padding: 1.5rem;
+    min-height: 36rem;
+    align-content: space-between;
+  }
+  .room-board {
+    grid-template-columns: 12.5rem minmax(0, 1fr) 12.5rem;
+    gap: 1.1rem;
+    align-items: center;
+  }
+  .room-wing {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+}
+
+/* Tactile die-cut illustrated sticker cards */
+.sticker-btn {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.22rem;
+  padding: 0.65rem 0.55rem 0.7rem;
+  border-radius: 22px;
+  background: var(--leaf);
+  color: var(--ink);
+  border: 3px solid var(--sticker-edge);
+  box-shadow:
+    0 10px 24px rgba(8, 12, 22, 0.26),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.sticker-btn:nth-child(odd) {
+  --tilt: -1.6deg;
+}
+
+.sticker-btn:nth-child(even) {
+  --tilt: 1.4deg;
+}
+
+.sticker-btn:hover:not(:disabled),
+.sticker-btn:focus-visible {
+  transform: translateY(-4px) rotate(0deg) scale(1.03);
+  background: var(--honey-card);
+  box-shadow: 0 16px 32px rgba(8, 12, 22, 0.34);
+}
+
+.sticker-btn:active:not(:disabled) {
+  transform: scale(0.97) rotate(0deg);
+}
+
+.sticker-art {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.14));
+}
+
+.sticker-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sticker-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.sticker-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.15;
+}
+
+/* Central Talk-to-Nriti AI Sanctuary Dock */
+.talk-dock {
+  background: var(--leaf);
+  color: var(--ink);
+  border: 3px solid var(--sticker-edge);
+  border-radius: 28px;
+  padding: 1.25rem;
+  box-shadow: 0 20px 50px rgba(8, 12, 22, 0.38);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.talk-dock h1 {
+  font-size: 1.55rem;
+  margin: 0;
+  text-align: left;
+}
+
+.talk-dock-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.talk-dock-pills button {
+  min-height: 44px;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  background: var(--sage-card);
+  border: 1.5px solid var(--hairline-strong);
+  font-weight: 600;
+}
+
+.talk-dock-pills button:hover {
+  background: var(--honey-card);
+  border-color: var(--ochre);
+}
+
+.room-bottom-bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 820px) {
+  .room-bottom-bar {
+    max-width: 34rem;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+/* Header readability over rich dark/jewel room backdrop */
+main.is-room-view header.topbar {
+  background: var(--leaf);
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  border: 2px solid var(--sticker-edge);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+/* Mood-triggered mythological lithograph vignette inside Chat */
+.myth-vignette {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  background: var(--honey-card);
+  border: 2px solid var(--sticker-edge);
+  border-radius: 20px;
+  padding: 0.65rem 0.85rem;
+  box-shadow: var(--shadow);
+  align-self: flex-start;
+  max-width: 92%;
+}
+
+.myth-vignette img {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1.5px solid var(--hairline-strong);
+}
+
+.myth-vignette small {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-btn {
+    transform: none !important;
+    transition: none;
+  }
 }

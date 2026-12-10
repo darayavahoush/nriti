@@ -2,142 +2,164 @@ import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 import { startListening, isSpeechRecognitionSupported } from '../lib/voice.js';
+import { getStickerArt } from '../lib/stickers.js';
+import { AMBIENT_MODES, startSleepMusic, stopSleepMusic, getSleepAudioStatus } from '../lib/sleepAudio.js';
+import { downloadLockScreenCard, REAL_HUMAN_PINGS } from '../lib/lockCard.js';
 
-const TOPIC_CHIPS = [
-  { id: 'studies', label: { en: 'Studies & exams piling up', hi: 'पढ़ाई और परीक्षा', hinglish: 'Padhai aur exams' }, prompt: 'I am overwhelmed with studies and exams.' },
-  { id: 'cant-start', label: { en: 'Stuck & can’t start', hi: 'शुरू नहीं हो पा रहा', hinglish: 'Shuru nahi ho raha' }, prompt: "I can't even start my work today." },
-  { id: 'loneliness', label: { en: 'Feeling lonely', hi: 'अकेलापन', hinglish: 'Akelapan' }, prompt: 'I feel like I have no one here on campus.' },
-  { id: 'anxious', label: { en: 'Scared / heart racing', hi: 'घबराहट', hinglish: 'Ghabrahat' }, prompt: "I'm scared and my heart is racing" },
-  { id: 'overthinking', label: { en: 'Thoughts won’t stop spinning', hi: 'विचार रुक नहीं रहे', hinglish: 'Mind overthinking kar raha hai' }, prompt: "My thoughts won't stop spinning and I can't stop worrying." },
-  { id: 'hurt', label: { en: 'Someone hurt / shamed me', hi: 'किसी ने बुरा बोला', hinglish: 'Kisi ne hurt kiya' }, prompt: 'People made cruel comments about me and I keep beating myself up.' },
-  { id: 'sleep', label: { en: 'Can’t sleep tonight', hi: 'नींद नहीं आ रही', hinglish: 'Neend nahi aa rahi' }, prompt: "I can't sleep, open sleep music." },
-];
-
-const TABOO_CARDS = [
-  { id: 'consent', label: { en: 'Was that consent?', hi: 'क्या वह सहमति थी?', hinglish: 'Kya woh consent tha?' }, prompt: 'I want to understand consent and boundaries.' },
-  { id: 'harassment', label: { en: 'Harassment or blackmail', hi: 'उत्पीड़न या ब्लैकमेल', hinglish: 'Harassment ya blackmail' }, prompt: 'Someone is harassing or pressuring me on campus.' },
-  { id: 'sexual-health', label: { en: 'Body & sexual health', hi: 'शरीर और यौन स्वास्थ्य', hinglish: 'Body aur sexual health' }, prompt: 'I have a question about periods, contraception, or sexual health.' },
-];
-
-const MOOD_SCENES = {
+const MOOD_ROOMS = {
   monsoon: {
     img: '/assets/scene-monsoon.jpg',
-    alt: 'A cozy living room sofa with soft blankets and hot masala chai beside a rainy window',
-    kicker: 'Monsoon Verandah · hot chai & soft blankets',
+    label: 'Monsoon Verandah',
+    cue: 'Rain on tiles · Warm chai nearby',
   },
   kdrama: {
     img: '/assets/scene-kdrama.jpg',
-    alt: 'A glowing Seoul twilight cafe corner with steaming matcha latte and corndog',
-    kicker: 'Seoul Dusk · warm matcha & twilight lights',
+    label: 'Seoul Twilight',
+    cue: 'Matcha glow · Dusk cafe lights',
   },
   vicedusk: {
     img: '/assets/scene-vicedusk.jpg',
-    alt: 'A pastel coral sunset balcony with a wicker lounge chair and ocean palms',
-    kicker: 'Vice Sunset · warm breeze & sunset balcony',
+    label: 'Vice Coastal Dusk',
+    cue: 'Warm sea breeze · Sunset balcony',
   },
   chaiwood: {
     img: '/assets/scene-chaiwood.jpg',
-    alt: 'A sunlit teakwood study nook with steaming masala chai and an open diary',
-    kicker: 'Chai & Teakwood · sunlit desk & quiet notes',
+    label: 'Botanical Conservatory',
+    cue: 'Forest skylight · Sunlit desk',
   },
   midnight: {
     img: '/assets/scene-midnight.jpg',
-    alt: 'A candlelit bedroom window nook under a starry crescent moon',
-    kicker: 'Candlelight Night · soft quilt & starry sky',
+    label: 'Candlelight Night',
+    cue: 'Velvet stars · Quiet embers',
   },
 };
+
+const QUICK_FEELINGS = [
+  { id: 'anxious', label: 'Heart racing / scared', prompt: "I'm scared and my heart is racing" },
+  { id: 'hurt', label: 'Someone hurt / shamed me', prompt: 'People made cruel comments about me and I feel awful' },
+  { id: 'overthinking', label: 'Thoughts spinning', prompt: "My thoughts won't stop spinning" },
+  { id: 'angry', label: 'About to snap', prompt: "I'm angry and about to say something I regret" },
+  { id: 'sleep', label: "Can't sleep", prompt: "I can't sleep, open sleep music" },
+  { id: 'stuck', label: "Stuck & can't start", prompt: "I can't start my work today" },
+];
+
+const LEFT_STICKERS = [
+  { id: 'plant', title: 'Untangle thoughts', action: 'journal' },
+  { id: 'mug', title: '1-min breathe', action: 'breathe' },
+  { id: 'cushion', title: 'Relax muscles', action: 'relax' },
+];
+
+const RIGHT_STICKERS = [
+  { id: 'mirror', title: 'Mirror & kindness', action: 'mirror' },
+  { id: 'radio', title: 'Sleep & voice', action: 'sleep' },
+  { id: 'door', title: 'Real therapists', action: 'help' },
+];
+
+const BOTTOM_STICKERS = [
+  { id: 'window', title: 'Sounds & room', action: 'scenery' },
+  { id: 'postcard', title: '2-min check-in', action: 'checkin' },
+];
 
 export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
+  const theme = state.theme || 'monsoon';
   const name = state.user?.nickname || 'friend';
   const examOn = Boolean(state.user?.examSeasonMode);
-  const scene = MOOD_SCENES[state.theme] || MOOD_SCENES.monsoon;
+  const room = MOOD_ROOMS[theme] || MOOD_ROOMS.monsoon;
+  const audioStatus = getSleepAudioStatus();
+
+  const buildStickerBtn = (item) => {
+    const art = getStickerArt(item.id, theme);
+    return `
+      <button type="button" class="sticker-btn" data-sticker="${item.action}" aria-label="${item.title} (${art.sub})">
+        <span class="sticker-art">${art.svg}</span>
+        <span class="sticker-title">${item.title}</span>
+        <span class="sticker-sub">${art.sub}</span>
+      </button>
+    `;
+  };
 
   section.innerHTML = `
-    <p class="editorial-kicker">${scene.kicker}</p>
-    <figure class="plate-frame">
-      <img src="${scene.img}" alt="${scene.alt}" />
-    </figure>
-    <h1>${t(lang, 'homeGreeting', name)}</h1>
-    <p class="muted" style="text-align:center">${t(lang, 'homeSub')}</p>
+    <div class="room-stage" aria-label="Interactive ${room.label} safe space">
+      <div class="room-scenery-bg" style="background-image:url('${room.img}')"></div>
+      <div class="room-scenery-scrim"></div>
 
-    ${
-      examOn && state.college?.examStart
-        ? `<div class="banner-notice banner-moss">
-            <strong>${t(lang, 'examBannerTitle')}</strong>
-            <p style="margin:0.25rem 0 0">${t(lang, 'examBannerBody')}</p>
-            <p class="muted" style="margin:0.25rem 0 0">${state.college?.name || ''}: ${state.college?.examStart || ''} – ${state.college?.examEnd || ''}</p>
-          </div>`
-        : ''
-    }
+      <div class="room-hud">
+        <span class="room-kicker-pill">${room.label} · ${room.cue}</span>
+        <button type="button" class="room-kicker-pill" id="room-sound-toggle" aria-pressed="${String(audioStatus.playing)}">
+          ${audioStatus.playing ? 'Sound: On (tap to mute)' : 'Play calm room sound'}
+        </button>
+      </div>
 
-    <div class="grid-2" aria-label="Illustrated safe space activities">
-      <button type="button" class="photo-tile" id="tile-sleep">
-        <img src="/assets/plate-sleep.jpg" alt="Neem branches under a thin crescent moon over rooftops" />
-        <div class="photo-tile-body">
-          <strong>Sleep music &amp; voice</strong>
-          <span class="muted">60 BPM + your own affirmations</span>
+      ${
+        examOn && state.college?.examStart
+          ? `<div class="banner-notice banner-moss" style="position:relative;z-index:2">
+              <strong>${t(lang, 'examBannerTitle')}</strong>
+              <span class="muted"> (${state.college?.name || ''}: ${state.college?.examStart || ''} – ${state.college?.examEnd || ''})</span>
+            </div>`
+          : ''
+      }
+
+      <div class="room-board">
+        <div class="room-wing" aria-label="Left room stickers">
+          ${LEFT_STICKERS.map(buildStickerBtn).join('')}
         </div>
-      </button>
 
-      <button type="button" class="photo-tile" id="tile-jpmr">
-        <img src="/assets/plate-jpmr.jpg" alt="Calm resting hands on a cotton shawl beside a ceramic cup" />
-        <div class="photo-tile-body">
-          <strong>Calm body &amp; racing mind</strong>
-          <span class="muted">Guided muscle relax, mirror care &amp; thought steps</span>
-        </div>
-      </button>
+        <div class="talk-dock" aria-label="Talk directly to Nriti AI">
+          <div class="between">
+            <h1>Hey ${escapeHtml(name)}, what’s up?</h1>
+            <span class="badge">AI · No BS</span>
+          </div>
+          <p class="muted" style="margin:0">Tap what fits right now or say it plain—I’ll guide you straight to what helps.</p>
 
-      <button type="button" class="photo-tile" id="tile-help">
-        <img src="/assets/plate-help.jpg" alt="A lit doorway open at night" />
-        <div class="photo-tile-body">
-          <strong>Affordable therapists</strong>
-          <span class="muted">Free NGOs &amp; ₹500+ online care</span>
-        </div>
-      </button>
+          <div class="talk-dock-pills" id="room-quick-pills">
+            ${QUICK_FEELINGS.map(
+              (f) => `<button type="button" data-qprompt="${escapeHtml(f.prompt)}" data-qtopic="${f.id}">${f.label}</button>`,
+            ).join('')}
+          </div>
 
-      <button type="button" class="photo-tile" id="tile-tests">
-        <img src="/assets/plate-journal.jpg" alt="An open vintage diary with pressed jasmine petals" />
-        <div class="photo-tile-body">
-          <strong>Quick mood &amp; self-check</strong>
-          <span class="muted">See how heavy things feel + plain guides</span>
+          <form id="home-quick-form" class="stack" style="gap:0.55rem">
+            <div class="row">
+              <input id="home-quick-input" style="flex:1 1 12rem" aria-label="Type what is going on" placeholder="Tell me what happened in a line..." />
+              ${isSpeechRecognitionSupported() ? `<button type="button" id="home-mic">${t(lang, 'micBtn')}</button>` : ''}
+            </div>
+            <button type="submit" class="primary">Talk now →</button>
+          </form>
         </div>
-      </button>
+
+        <div class="room-wing" aria-label="Right room stickers">
+          ${RIGHT_STICKERS.map(buildStickerBtn).join('')}
+        </div>
+      </div>
+
+      <div class="room-bottom-bar" aria-label="Room window and check-in stickers">
+        ${BOTTOM_STICKERS.map(buildStickerBtn).join('')}
+      </div>
     </div>
 
-    <div class="card stack">
-      <h2 style="font-size:1.2rem;margin:0">Talk it through</h2>
-      <div class="chips" id="topic-chips" aria-label="Common topics"></div>
-      <form id="home-quick-form" class="stack">
+    <div id="room-drawer" class="card-double stack" hidden></div>
+
+    <div class="card-sage stack">
+      <div class="between">
+        <strong>Step outside the screen when you’re ready</strong>
+        <span class="badge badge-ochre">No-addiction tools</span>
+      </div>
+      <div class="row">
+        <button type="button" id="btn-pocket-card">Save pocket calm card (PNG)</button>
+        <button type="button" id="btn-human-ping">Text a real friend / family (1-tap draft)</button>
+      </div>
+      <div id="human-ping-box" class="stack" hidden style="gap:0.45rem">
         <div class="row">
-          <input id="home-quick-input" style="flex:1 1 14rem" aria-label="Write what is on your mind" placeholder="${t(lang, 'talkPlaceholder')}" />
-          ${isSpeechRecognitionSupported() ? `<button type="button" id="home-mic">${t(lang, 'micBtn')}</button>` : ''}
+          ${REAL_HUMAN_PINGS.map(
+            (p, i) => `<button type="button" class="ghost" data-ping="${i}">${p.label}</button>`,
+          ).join('')}
         </div>
-        <button type="submit" class="primary">${t(lang, 'sendBtn')}</button>
-      </form>
-    </div>
-
-    <div class="card-honey stack">
-      <h2 style="font-size:1.15rem;margin:0">${t(lang, 'tabooTitle')}</h2>
-      <div class="chips" id="taboo-chips"></div>
+        <p id="ping-status" class="muted" role="status" style="margin:0"></p>
+      </div>
     </div>
   `;
-
-  section.querySelector('#tile-sleep').onclick = () => {
-    setState({ learnTab: 'sleep' });
-    onNavigate('learn');
-  };
-  section.querySelector('#tile-jpmr').onclick = () => {
-    setState({ learnTab: 'toolkit' });
-    onNavigate('learn');
-  };
-  section.querySelector('#tile-help').onclick = () => onNavigate('help');
-  section.querySelector('#tile-tests').onclick = () => {
-    setState({ learnTab: 'tests' });
-    onNavigate('learn');
-  };
 
   async function launchChatWith(text, topicId = null) {
     let sessionId = state.sessionId;
@@ -150,7 +172,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
     onNavigate('chat');
 
     try {
-      const minPause = new Promise((r) => setTimeout(r, 420));
+      const minPause = new Promise((r) => setTimeout(r, 320));
       const [res] = await Promise.all([
         api.sendMessage({
           sessionId,
@@ -166,7 +188,17 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       setState({
         isTyping: false,
         sessionId: res.sessionId,
-        messages: [...nextMsgs, { sender: 'assistant', text: res.reply, riskLevel: res.riskLevel, citedArticles: res.citedArticles, suggestedAction: res.suggestedAction || null }],
+        messages: [
+          ...nextMsgs,
+          {
+            sender: 'assistant',
+            text: res.reply,
+            riskLevel: res.riskLevel,
+            mythMood: res.mythMood || null,
+            citedArticles: res.citedArticles,
+            suggestedAction: res.suggestedAction || null,
+          },
+        ],
         offlineStep: res.offlineStep || null,
         suggestBridgeNote: Boolean(res.suggestBridgeNote),
         gentleWrapUp: Boolean(res.gentleWrapUp),
@@ -176,28 +208,97 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
     } catch (err) {
       setState({
         isTyping: false,
-        messages: [...nextMsgs, { sender: 'assistant', text: err.message || 'Could not reach the chat service. Get Help and Learn still work offline.' }],
+        messages: [
+          ...nextMsgs,
+          { sender: 'assistant', text: err.message || 'Chat unreachable offline. Use any sticker above—they work offline.' },
+        ],
       });
     }
   }
 
-  const chipBox = section.querySelector('#topic-chips');
-  for (const chip of TOPIC_CHIPS) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = chip.label[lang] || chip.label.en;
-    btn.onclick = () => launchChatWith(chip.prompt, chip.id);
-    chipBox.append(btn);
+  // Handle all 8 room stickers cleanly
+  const drawer = section.querySelector('#room-drawer');
+  section.querySelectorAll('[data-sticker]').forEach((btn) => {
+    btn.onclick = () => {
+      const act = btn.dataset.sticker;
+      if (act === 'breathe') {
+        setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh' });
+        onNavigate('learn');
+      } else if (act === 'sleep') {
+        setState({ learnTab: 'sleep' });
+        onNavigate('learn');
+      } else if (act === 'journal') {
+        setState({ learnTab: 'toolkit', therapyTool: 'abc' });
+        onNavigate('learn');
+      } else if (act === 'mirror') {
+        setState({ learnTab: 'toolkit', therapyTool: 'self_compassion' });
+        onNavigate('learn');
+      } else if (act === 'relax') {
+        setState({ learnTab: 'toolkit', therapyTool: 'jpmr' });
+        onNavigate('learn');
+      } else if (act === 'checkin') {
+        setState({ learnTab: 'tests' });
+        onNavigate('learn');
+      } else if (act === 'help') {
+        onNavigate('help');
+      } else if (act === 'scenery') {
+        openSceneryDrawer();
+      }
+    };
+  });
+
+  function openSceneryDrawer() {
+    drawer.hidden = false;
+    drawer.innerHTML = `
+      <div class="between">
+        <h3>Change room scenery &amp; ambient sound</h3>
+        <button type="button" class="ghost" id="drawer-close">Close</button>
+      </div>
+      <div class="row">
+        ${Object.entries(MOOD_ROOMS)
+          .map(
+            ([id, meta]) =>
+              `<button type="button" class="${theme === id ? 'primary' : ''}" data-pick-theme="${id}">${meta.label}</button>`,
+          )
+          .join('')}
+      </div>
+      <div class="row">
+        ${AMBIENT_MODES.map(
+          (m) => `<button type="button" class="ghost" data-pick-sound="${m.id}">${m.label}</button>`,
+        ).join('')}
+      </div>
+    `;
+    drawer.querySelector('#drawer-close').onclick = () => {
+      drawer.hidden = true;
+    };
+    drawer.querySelectorAll('[data-pick-theme]').forEach((b) => {
+      b.onclick = () => setState({ theme: b.dataset.pickTheme });
+    });
+    drawer.querySelectorAll('[data-pick-sound]').forEach((b) => {
+      b.onclick = () => {
+        startSleepMusic(b.dataset.pickSound);
+        setState({ theme });
+      };
+    });
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  const tabooBox = section.querySelector('#taboo-chips');
-  for (const card of TABOO_CARDS) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = card.label[lang] || card.label.en;
-    btn.onclick = () => launchChatWith(card.prompt, card.id);
-    tabooBox.append(btn);
-  }
+  // Room sound quick toggle
+  section.querySelector('#room-sound-toggle').onclick = () => {
+    const st = getSleepAudioStatus();
+    if (st.playing) {
+      stopSleepMusic();
+    } else {
+      const defaultSound = theme === 'monsoon' ? 'rain' : theme === 'vicedusk' ? 'ocean' : 'warm_drone';
+      startSleepMusic(defaultSound);
+    }
+    setState({ theme });
+  };
+
+  // Central Talk-to-AI quick pills & form
+  section.querySelectorAll('[data-qprompt]').forEach((b) => {
+    b.onclick = () => launchChatWith(b.dataset.qprompt, b.dataset.qtopic);
+  });
 
   section.querySelector('#home-quick-form').onsubmit = (e) => {
     e.preventDefault();
@@ -232,5 +333,31 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
     };
   }
 
+  // Anti-addiction offline pocket card & human check-in ping
+  section.querySelector('#btn-pocket-card').onclick = () => {
+    downloadLockScreenCard({ theme });
+  };
+
+  const pingBox = section.querySelector('#human-ping-box');
+  section.querySelector('#btn-human-ping').onclick = () => {
+    pingBox.hidden = !pingBox.hidden;
+  };
+  section.querySelectorAll('[data-ping]').forEach((btn) => {
+    btn.onclick = async () => {
+      const item = REAL_HUMAN_PINGS[Number(btn.dataset.ping)];
+      if (!item) return;
+      await navigator.clipboard?.writeText(item.text).catch(() => {});
+      section.querySelector('#ping-status').textContent = `Copied: "${item.text}" — paste to WhatsApp and close Nriti!`;
+    };
+  });
+
   return section;
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

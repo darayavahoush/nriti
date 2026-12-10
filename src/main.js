@@ -76,6 +76,9 @@ function render() {
 
   const main = document.createElement('main');
   main.id = 'app-main';
+  if (state.token && route === 'home') {
+    main.className = 'is-room-view';
+  }
 
   main.append(
     renderHeader({

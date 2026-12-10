@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nriti-offline-v10';
+const CACHE_NAME = 'nriti-offline-v11';
 
 const OFFLINE_ASSETS = [
   '/',
@@ -9,6 +9,11 @@ const OFFLINE_ASSETS = [
   '/assets/scene-vicedusk.jpg',
   '/assets/scene-chaiwood.jpg',
   '/assets/scene-midnight.jpg',
+  '/assets/myth-storm.jpg',
+  '/assets/myth-lotus.jpg',
+  '/assets/myth-pause.jpg',
+  '/assets/myth-banyan.jpg',
+  '/assets/myth-moon.jpg',
   '/assets/plate-home.jpg',
   '/assets/plate-breathe.jpg',
   '/assets/plate-sleep.jpg',
