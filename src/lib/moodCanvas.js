@@ -1,17 +1,13 @@
 /**
- * Atmospheric Canvas Scene Engine for Nriti's 5 mood themes.
- * Renders realistic, calm, GPU-light particles tailored to each mood:
- * - monsoon: multi-depth angled raindrops + soft splash ripples
- * - kdrama: warm glowing streetlamp bokeh orbs + gentle evening drift
- * - vicedusk: golden coastal breeze motes over sunset horizon
- * - chaiwood: warm sunlit dust motes floating gently in morning/afternoon light
- * - midnight: twinkling multi-size starfield + soft warm fireflies
+ * Atmospheric Canvas Scene Engine for Nriti's 9 mood worlds.
+ * GPU-light particles & shooting stars tailored to each mood, with reduced-motion support.
  */
 
 let rafId = null;
 let currentTheme = '';
 let particles = [];
 let ripples = [];
+let shootingStars = [];
 let canvasEl = null;
 let ctx = null;
 
@@ -22,69 +18,114 @@ function prefersReducedMotion() {
 function initParticles(theme, w, h) {
   particles = [];
   ripples = [];
+  shootingStars = [];
 
   if (theme === 'monsoon') {
-    const count = Math.min(160, Math.floor((w * h) / 7500));
+    const count = Math.min(180, Math.floor((w * h) / 6800));
     for (let i = 0; i < count; i++) {
-      const depth = 0.4 + Math.random() * 0.8;
+      const depth = 0.4 + Math.random() * 0.9;
       particles.push({
         x: Math.random() * (w + 120) - 60,
         y: Math.random() * h,
-        len: 12 + depth * 18,
-        speedY: 5.5 + depth * 6.5,
-        speedX: -1.1 - depth * 0.7,
-        alpha: 0.14 + depth * 0.22,
-        width: 0.8 + depth * 0.7,
+        len: 14 + depth * 20,
+        speedY: 6.2 + depth * 6.5,
+        speedX: -1.3 - depth * 0.8,
+        alpha: 0.22 + depth * 0.28,
+        width: 0.9 + depth * 0.8,
       });
     }
   } else if (theme === 'kdrama') {
-    for (let i = 0; i < 24; i++) {
-      particles.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 12 + Math.random() * 38,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: -0.12 - Math.random() * 0.25,
-        alpha: 0.08 + Math.random() * 0.14,
-        warm: i % 2 === 0,
-      });
-    }
-  } else if (theme === 'vicedusk') {
+    // Drifting sakura petals + soft evening bokeh
     for (let i = 0; i < 36; i++) {
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 1.5 + Math.random() * 3.5,
-        vx: 0.2 + Math.random() * 0.35,
-        vy: -0.15 + (Math.random() - 0.5) * 0.2,
+        r: i % 3 === 0 ? 14 + Math.random() * 28 : 4 + Math.random() * 5,
+        vx: (Math.random() - 0.3) * 0.45,
+        vy: i % 3 === 0 ? -0.15 - Math.random() * 0.2 : 0.35 + Math.random() * 0.55,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.25 + Math.random() * 0.35,
+        alpha: i % 3 === 0 ? 0.09 + Math.random() * 0.12 : 0.45 + Math.random() * 0.35,
+        petal: i % 3 !== 0,
       });
     }
-  } else if (theme === 'chaiwood') {
-    for (let i = 0; i < 42; i++) {
+  } else if (theme === 'vicedusk' || theme === 'gta') {
+    const count = theme === 'gta' ? 48 : 38;
+    for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 1.2 + Math.random() * 2.4,
-        vx: (Math.random() - 0.5) * 0.16,
-        vy: -0.1 - Math.random() * 0.18,
+        r: i % 4 === 0 ? 16 + Math.random() * 34 : 1.8 + Math.random() * 3.5,
+        vx: (theme === 'gta' ? 0.45 : 0.25) + Math.random() * 0.4,
+        vy: -0.18 + (Math.random() - 0.5) * 0.22,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.18 + Math.random() * 0.28,
+        alpha: i % 4 === 0 ? 0.09 + Math.random() * 0.12 : 0.35 + Math.random() * 0.45,
+        cyan: i % 2 === 0,
+      });
+    }
+  } else if (theme === 'chaiwood' || theme === 'victorian') {
+    for (let i = 0; i < 46; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.4 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: -0.08 - Math.random() * 0.2,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.22 + Math.random() * 0.34,
+      });
+    }
+  } else if (theme === 'fantasy') {
+    for (let i = 0; i < 52; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: i % 5 === 0 ? 10 + Math.random() * 18 : 1.6 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.25 - Math.random() * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        alpha: i % 5 === 0 ? 0.14 : 0.4 + Math.random() * 0.45,
+        gold: i % 2 === 0,
+      });
+    }
+  } else if (theme === 'goth') {
+    for (let i = 0; i < 44; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.35 - Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + Math.random() * 0.42,
+        crimson: i % 3 !== 0,
       });
     }
   } else if (theme === 'midnight') {
-    const starCount = Math.min(95, Math.floor((w * h) / 14000));
+    const starCount = Math.min(125, Math.floor((w * h) / 11000));
     for (let i = 0; i < starCount; i++) {
       particles.push({
         x: Math.random() * w,
-        y: Math.random() * (h * 0.85),
-        r: 0.7 + Math.random() * 1.6,
+        y: Math.random() * (h * 0.88),
+        r: 0.8 + Math.random() * 1.9,
         phase: Math.random() * Math.PI * 2,
-        twinkleSpeed: 0.015 + Math.random() * 0.025,
-        warm: i % 5 === 0,
+        twinkleSpeed: 0.02 + Math.random() * 0.03,
+        warm: i % 4 === 0,
       });
     }
+  }
+}
+
+function maybeSpawnShootingStar(w, h) {
+  if (currentTheme !== 'midnight' && currentTheme !== 'fantasy') return;
+  if (shootingStars.length < 2 && Math.random() < 0.015) {
+    shootingStars.push({
+      x: Math.random() * w * 0.85,
+      y: Math.random() * h * 0.38,
+      vx: 7 + Math.random() * 5,
+      vy: 3.5 + Math.random() * 3,
+      len: 70 + Math.random() * 65,
+      alpha: 0.95,
+    });
   }
 }
 
@@ -97,30 +138,29 @@ function drawFrame(animate = true) {
   if (currentTheme === 'monsoon') {
     ctx.lineCap = 'round';
     for (const p of particles) {
-      ctx.strokeStyle = `rgba(45, 105, 108, ${p.alpha})`;
+      ctx.strokeStyle = `rgba(176, 232, 232, ${p.alpha})`;
       ctx.lineWidth = p.width;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x + p.speedX * 1.8, p.y + p.len);
+      ctx.lineTo(p.x + p.speedX * 1.9, p.y + p.len);
       ctx.stroke();
 
       if (animate) {
         p.x += p.speedX;
         p.y += p.speedY;
         if (p.y > h) {
-          if (Math.random() < 0.22 && ripples.length < 24) {
-            ripples.push({ x: p.x, y: h - 10 - Math.random() * 36, r: 2, maxR: 12 + Math.random() * 12, alpha: 0.28 });
+          if (Math.random() < 0.25 && ripples.length < 24) {
+            ripples.push({ x: p.x, y: h - 10 - Math.random() * 36, r: 2, maxR: 13 + Math.random() * 14, alpha: 0.34 });
           }
           p.y = -p.len - Math.random() * 40;
           p.x = Math.random() * (w + 140) - 40;
         }
       }
     }
-
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
-      ctx.strokeStyle = `rgba(45, 105, 108, ${rp.alpha})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(176, 232, 232, ${rp.alpha})`;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.35, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -132,48 +172,96 @@ function drawFrame(animate = true) {
     }
   } else if (currentTheme === 'kdrama') {
     for (const p of particles) {
-      ctx.fillStyle = p.warm ? `rgba(225, 152, 74, ${p.alpha})` : `rgba(176, 126, 188, ${p.alpha})`;
+      p.phase += 0.025;
+      if (p.petal) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.phase);
+        ctx.fillStyle = `rgba(255, 168, 196, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = `rgba(255, 198, 120, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (animate) {
+        p.x += p.vx + Math.sin(p.phase) * 0.2;
+        p.y += p.vy;
+        if (p.y > h + 20) p.y = -20;
+        if (p.y < -30) p.y = h + 20;
+      }
+    }
+  } else if (currentTheme === 'vicedusk' || currentTheme === 'gta') {
+    for (const p of particles) {
+      p.phase += 0.035;
+      const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+      if (currentTheme === 'gta') {
+        ctx.fillStyle = p.cyan ? `rgba(45, 226, 230, ${a})` : `rgba(255, 56, 152, ${a})`;
+      } else {
+        ctx.fillStyle = `rgba(255, 214, 152, ${a})`;
+      }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
       if (animate) {
         p.x += p.vx;
         p.y += p.vy;
-        if (p.y < -p.r) {
-          p.y = h + p.r;
+        if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) p.y = h + 20;
+        if (p.y > h + 20) p.y = -20;
+      }
+    }
+  } else if (currentTheme === 'chaiwood' || currentTheme === 'victorian') {
+    for (const p of particles) {
+      p.phase += 0.025;
+      const a = p.alpha * (0.5 + 0.5 * Math.sin(p.phase));
+      ctx.fillStyle = currentTheme === 'victorian' ? `rgba(235, 196, 122, ${a})` : `rgba(246, 206, 134, ${a})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (animate) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -8) {
+          p.y = h + 8;
           p.x = Math.random() * w;
         }
       }
     }
-  } else if (currentTheme === 'vicedusk') {
+  } else if (currentTheme === 'fantasy') {
     for (const p of particles) {
-      p.phase += 0.03;
-      const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
-      ctx.fillStyle = `rgba(255, 214, 152, ${a})`;
+      p.phase += 0.04;
+      const a = p.alpha * (0.5 + 0.5 * Math.sin(p.phase));
+      ctx.fillStyle = p.gold ? `rgba(255, 214, 132, ${a})` : `rgba(230, 178, 255, ${a})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
       if (animate) {
-        p.x += p.vx;
+        p.x += p.vx + Math.sin(p.phase) * 0.25;
         p.y += p.vy;
-        if (p.x > w + 10) p.x = -10;
-        if (p.y < -10) p.y = h + 10;
-        if (p.y > h + 10) p.y = -10;
+        if (p.y < -20) {
+          p.y = h + 20;
+          p.x = Math.random() * w;
+        }
       }
     }
-  } else if (currentTheme === 'chaiwood') {
+  } else if (currentTheme === 'goth') {
     for (const p of particles) {
-      p.phase += 0.025;
+      p.phase += 0.03;
       const a = p.alpha * (0.5 + 0.5 * Math.sin(p.phase));
-      ctx.fillStyle = `rgba(204, 146, 58, ${a})`;
+      ctx.fillStyle = p.crimson ? `rgba(218, 62, 88, ${a})` : `rgba(220, 224, 240, ${a})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
       if (animate) {
-        p.x += p.vx;
+        p.x += p.vx + Math.sin(p.phase) * 0.2;
         p.y += p.vy;
-        if (p.y < -5) {
-          p.y = h + 5;
+        if (p.y < -10) {
+          p.y = h + 10;
           p.x = Math.random() * w;
         }
       }
@@ -181,15 +269,41 @@ function drawFrame(animate = true) {
   } else if (currentTheme === 'midnight') {
     for (const p of particles) {
       p.phase += p.twinkleSpeed;
-      const a = 0.3 + 0.65 * (0.5 + 0.5 * Math.sin(p.phase));
-      ctx.fillStyle = p.warm ? `rgba(232, 184, 98, ${a})` : `rgba(241, 233, 216, ${a})`;
+      const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(p.phase));
+      ctx.fillStyle = p.warm ? `rgba(246, 198, 108, ${a})` : `rgba(244, 240, 232, ${a})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
+  // Shooting stars in Midnight (Starry Night) & Fantasy Romance
   if (animate) {
+    maybeSpawnShootingStar(w, h);
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const s = shootingStars[i];
+      const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.45);
+      grad.addColorStop(0, `rgba(255, 248, 220, ${s.alpha})`);
+      grad.addColorStop(1, 'rgba(255, 248, 220, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x - s.len, s.y - s.len * 0.45);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 250, 230, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      s.x += s.vx;
+      s.y += s.vy;
+      s.alpha -= 0.016;
+      if (s.alpha <= 0 || s.x > w + 120 || s.y > h + 120) {
+        shootingStars.splice(i, 1);
+      }
+    }
     rafId = requestAnimationFrame(() => drawFrame(true));
   }
 }

@@ -9,6 +9,10 @@ const CARD_PALETTES = {
   vicedusk: { bg1: '#1b1847', bg2: '#b34658', accent: '#ffd166', text: '#fff8f2' },
   chaiwood: { bg1: '#133327', bg2: '#335d40', accent: '#e07a3f', text: '#fff9ed' },
   midnight: { bg1: '#070b18', bg2: '#1b264a', accent: '#f2b459', text: '#f7f1e3' },
+  fantasy: { bg1: '#1b0f32', bg2: '#7c386e', accent: '#ffd085', text: '#fdf4ff' },
+  goth: { bg1: '#09060b', bg2: '#31101d', accent: '#c93852', text: '#f0e8ea' },
+  victorian: { bg1: '#16281c', bg2: '#4a2328', accent: '#dfbe78', text: '#fbf3e0' },
+  gta: { bg1: '#120726', bg2: '#a6266b', accent: '#2de2e6', text: '#fdf6ff' },
 };
 
 export function downloadLockScreenCard({

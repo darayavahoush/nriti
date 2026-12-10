@@ -3,11 +3,15 @@ import { api } from '../lib/api.js';
 import { setState, clearAllLocalState } from '../lib/state.js';
 
 const THEME_OPTIONS = [
-  { id: 'monsoon', name: 'Monsoon Verandah', desc: 'Fluffy couch, rain & hot chai', img: '/assets/scene-monsoon.jpg', colors: ['#eef4f3', '#2d6f6a', '#c67652'] },
-  { id: 'kdrama', name: 'Seoul Dusk (K-Drama)', desc: 'Matcha & corndog twilight cafe', img: '/assets/scene-kdrama.jpg', colors: ['#f4eef7', '#6d5284', '#cf8a3c'] },
-  { id: 'vicedusk', name: 'Vice Sunset', desc: 'Pastel balcony & ocean palms', img: '/assets/scene-vicedusk.jpg', colors: ['#fdf1ea', '#236f76', '#d97852'] },
-  { id: 'chaiwood', name: 'Chai & Teakwood', desc: 'Sunlit study nook & chai', img: '/assets/scene-chaiwood.jpg', colors: ['#f5eee3', '#4b6946', '#c28329'] },
-  { id: 'midnight', name: 'Candlelight Night', desc: 'Quilt, lamp & starry moon', img: '/assets/scene-midnight.jpg', colors: ['#171a26', '#96be9c', '#e3b15b'] },
+  { id: 'monsoon', name: 'Monsoon Verandah', desc: 'Rain droplets, mist & hot chai', img: '/assets/scene-monsoon.jpg', colors: ['#0d3538', '#196b65', '#f4b860'] },
+  { id: 'midnight', name: 'Starry Night', desc: 'Shooting stars & glowing sky', img: '/assets/scene-midnight.jpg', colors: ['#070b18', '#243a72', '#f6c25b'] },
+  { id: 'fantasy', name: 'Fantasy Romance', desc: 'Twilight conservatory & fairy lanterns', img: '/assets/scene-fantasy.jpg', colors: ['#2c184c', '#7c386e', '#ffd085'] },
+  { id: 'goth', name: 'Velvet Goth', desc: 'Stone arch, full moon & candles', img: '/assets/scene-goth.jpg', colors: ['#0a070c', '#8e1b2d', '#c8c4d4'] },
+  { id: 'victorian', name: 'Victorian Parlour', desc: 'Mahogany ferns & brass lamps', img: '/assets/scene-victorian.jpg', colors: ['#16281c', '#9e2f3c', '#c68a2e'] },
+  { id: 'gta', name: 'GTA Vice Nights', desc: 'Neon palms, magenta & cyan', img: '/assets/scene-gta.jpg', colors: ['#120726', '#ff2e9f', '#2de2e6'] },
+  { id: 'kdrama', name: 'Seoul Dusk', desc: 'Sakura drift & cozy twilight cafe', img: '/assets/scene-kdrama.jpg', colors: ['#25133b', '#ff708d', '#ffc272'] },
+  { id: 'vicedusk', name: 'Sunset Coast', desc: 'Coral terrace & ocean palms', img: '/assets/scene-vicedusk.jpg', colors: ['#1b1847', '#ff7b54', '#1b7880'] },
+  { id: 'chaiwood', name: 'Botanical Conservatory', desc: 'Forest skylight & warm chai', img: '/assets/scene-chaiwood.jpg', colors: ['#133327', '#286140', '#e07a3f'] },
 ];
 
 export function renderSettingsView({ state, onNavigate }) {

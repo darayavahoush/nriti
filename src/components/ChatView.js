@@ -27,6 +27,10 @@ const MOOD_AVATARS = {
   vicedusk: '/assets/scene-vicedusk.jpg',
   chaiwood: '/assets/scene-chaiwood.jpg',
   midnight: '/assets/scene-midnight.jpg',
+  fantasy: '/assets/scene-fantasy.jpg',
+  goth: '/assets/scene-goth.jpg',
+  victorian: '/assets/scene-victorian.jpg',
+  gta: '/assets/scene-gta.jpg',
 };
 
 export function renderChatView({ state, onNavigate, onOpenHelp }) {

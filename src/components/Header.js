@@ -3,10 +3,14 @@ import { setState } from '../lib/state.js';
 
 const THEMES = [
   { id: 'monsoon', label: 'Monsoon' },
+  { id: 'midnight', label: 'Starry Night' },
+  { id: 'fantasy', label: 'Fantasy' },
+  { id: 'goth', label: 'Velvet Goth' },
+  { id: 'victorian', label: 'Victorian' },
+  { id: 'gta', label: 'GTA Vice' },
   { id: 'kdrama', label: 'Seoul Dusk' },
-  { id: 'vicedusk', label: 'Vice Sunset' },
-  { id: 'chaiwood', label: 'Chai & Wood' },
-  { id: 'midnight', label: 'Candlelight' },
+  { id: 'vicedusk', label: 'Sunset Coast' },
+  { id: 'chaiwood', label: 'Botanical' },
 ];
 
 export function renderHeader({ language, theme = 'monsoon', onOpenHelp }) {
