@@ -229,7 +229,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
   function buildActionCard(action, isLatest) {
     const card = document.createElement('div');
-    card.className = 'inline-calm-card';
+    card.className = isLatest ? 'inline-calm-card is-latest' : 'inline-calm-card';
 
     if (action.type === 'breathe') {
       if (!isLatest) {
@@ -528,48 +528,75 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     }
 
     if (action.type === 'stop') {
+      const quickChoices = [
+        'Put phone face-down 20 min',
+        'Drink water before replying',
+        'Draft it in notes & sleep on it',
+      ];
       card.innerHTML = `
         <div class="between">
-          <strong>Cool down before texting or reacting</strong>
+          <strong class="calm-card-title">Cool down before texting or reacting</strong>
           <span class="badge" id="c-stop-clock">30s pause</span>
         </div>
-        <p style="margin:0">Put your thumb off Send for 30 seconds first—let the adrenaline peak and pass.</p>
+        <p style="margin:0">Wait out the adrenaline wave before sending anything—let your thumb rest here for 30 seconds.</p>
         <div class="row">
-          <button type="button" class="primary" id="c-stop-go">Start 30-second pause</button>
+          <button type="button" class="primary calm-tap-hero" id="c-stop-go">Start 30-second pause</button>
+        </div>
+        <div>
+          <span class="muted" style="font-size:0.86rem">1-tap safer move for the next 20 mins:</span>
+          <div class="calm-choice-chips" style="margin-top:0.35rem">
+            ${quickChoices.map((ch) => `<button type="button" class="calm-choice-chip" data-stop-pick="${ch}">${ch}</button>`).join('')}
+          </div>
+        </div>
+        <input id="c-stop-urge" placeholder="What are you itching to say or do? (optional)" />
+        <input id="c-stop-choice" placeholder="Or type your own safer choice…" />
+        <div class="row">
+          <button type="button" class="primary" id="c-stop-save">Save decision &amp; tell Nriti ✓</button>
           <button type="button" class="ghost" id="c-stop-full">Open full check-in →</button>
         </div>
-        <input id="c-stop-urge" placeholder="What are you itching to say or do?" />
-        <input id="c-stop-choice" placeholder="One safer choice for tomorrow-you (e.g. wait 20 mins)" />
-        <div><button type="button" id="c-stop-save">Save decision</button></div>
         <p id="c-stop-status" class="muted" role="status" style="margin:0"></p>
       `;
       const clock = card.querySelector('#c-stop-clock');
       const goBtn = card.querySelector('#c-stop-go');
-      goBtn.onclick = () => {
+      const startStopTimer = () => {
         stopInlineTimer();
         let left = 30;
         goBtn.disabled = true;
+        goBtn.textContent = 'Pausing… keep thumb off Send';
         clock.textContent = `${left}s left`;
         inlineTimer = setInterval(() => {
           left -= 1;
           if (left <= 0) {
             stopInlineTimer();
-            clock.textContent = 'Pause complete';
+            clock.textContent = 'Pause complete ✓';
             goBtn.disabled = false;
-            goBtn.textContent = 'Pause another 30s';
+            goBtn.textContent = 'Adrenaline wave passed — pause another 30s';
           } else {
             clock.textContent = `${left}s left`;
           }
         }, 1000);
       };
+      goBtn.onclick = startStopTimer;
+      if (isLatest) {
+        startStopTimer();
+      }
+      card.querySelectorAll('[data-stop-pick]').forEach((btn) => {
+        btn.onclick = () => {
+          card.querySelectorAll('[data-stop-pick]').forEach((b) => b.classList.remove('is-picked'));
+          btn.classList.add('is-picked');
+          card.querySelector('#c-stop-choice').value = btn.dataset.stopPick;
+        };
+      });
       card.querySelector('#c-stop-save').onclick = () => {
         const u = card.querySelector('#c-stop-urge').value.trim();
         const c = card.querySelector('#c-stop-choice').value.trim();
         if (!u && !c) return;
-        const updated = [{ ts: Date.now(), technique: 'Cool-down pause (STOP)', summary: `Urge: ${u} → Choice: ${c}` }, ...(state.therapyLogs || [])];
+        const summaryChoice = c || 'Wait 20 mins before acting';
+        const summaryUrge = u || 'Strong urge in the moment';
+        const updated = [{ ts: Date.now(), technique: 'Cool-down pause (STOP)', summary: `Urge: ${summaryUrge} → Choice: ${summaryChoice}` }, ...(state.therapyLogs || [])];
         setState({ therapyLogs: updated }, { silent: true });
         card.querySelector('#c-stop-status').textContent = 'Saved pause. Checking in with Nriti…';
-        submitText(`I paused before reacting — Urge was: "${u}" | Safer choice: "${c}"`);
+        submitText(`I paused before reacting — Urge was: "${summaryUrge}" | Safer choice: "${summaryChoice}"`);
       };
       card.querySelector('#c-stop-full').onclick = () => {
         stopInlineTimer();
@@ -580,54 +607,125 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     }
 
     if (action.type === 'self_compassion' || action.type === 'rain') {
-      const steps = action.type === 'self_compassion'
+      const isSC = action.type === 'self_compassion';
+      const steps = isSC
         ? [
-            { title: 'Step 1 of 3 — Notice the sting', body: 'Put one hand lightly over your chest or stomach and say quietly: "This genuinely hurts right now."' },
-            { title: 'Step 2 of 3 — You are not broken', body: 'Cruel words or rough weeks would hurt anyone. You don’t have to earn kindness by being perfect.' },
-            { title: 'Step 3 of 3 — Talk like a friend', body: 'Write or whisper one sentence you would say to a close friend going through this exact thing.' },
+            {
+              title: 'Step 1 of 3 — Notice the sting',
+              body: 'Put one hand lightly over your chest or stomach and say quietly: "This genuinely hurts right now."',
+              cta: 'I put my hand on my chest — Done ✓',
+              pills: [],
+              showInput: false,
+            },
+            {
+              title: 'Step 2 of 3 — You are not broken',
+              body: 'Cruel words or rough weeks would hurt anyone. Tap what feels true enough right now:',
+              cta: 'Lock that in — Next step →',
+              pills: ['Anyone would feel hurt by this', 'Their harshness is not mine to carry', 'I don’t have to earn kindness'],
+              showInput: false,
+            },
+            {
+              title: 'Step 3 of 3 — Pick one friend-voice line',
+              body: 'Tap one kind line below—or write your own—and lock it in before leaving this screen.',
+              cta: 'Save kindness & finish ✓',
+              pills: [
+                'I’m allowed to take up space as I am.',
+                'One hard comment doesn’t define my whole worth.',
+                'I’d be gentle with my best friend—same for me.',
+              ],
+              showInput: true,
+            },
           ]
         : [
-            { title: 'Step 1 of 3 — Name what is here', body: 'Without judging yourself, name the heaviest emotion right now (hurt, lonely, exhausted, betrayed).' },
-            { title: 'Step 2 of 3 — Let it sit for 10 seconds', body: 'Drop your shoulders—you don’t have to fix the whole month tonight.' },
-            { title: 'Step 3 of 3 — One gentle step', body: 'Pick one tiny comforting thing for the next 10 minutes: water, warm tea, music, or lying down.' },
+            {
+              title: 'Step 1 of 3 — Name what is here',
+              body: 'Tap the heaviest feeling right now without judging yourself for having it:',
+              cta: 'Named it — Next step →',
+              pills: ['Hurt', 'Lonely', 'Exhausted', 'Overwhelmed'],
+              showInput: false,
+            },
+            {
+              title: 'Step 2 of 3 — Let it sit for 10 seconds',
+              body: 'Drop your shoulders—you don’t have to solve the whole month tonight.',
+              cta: 'Dropped my shoulders — Next step →',
+              pills: [],
+              showInput: false,
+            },
+            {
+              title: 'Step 3 of 3 — Pick one tiny comforting move',
+              body: 'Tap one gentle thing for the next 10 minutes:',
+              cta: 'Save gentle step & finish ✓',
+              pills: ['Drink a slow glass of water', 'Listen to sleep/rain sounds', 'Step off screen & rest 10 min'],
+              showInput: true,
+            },
           ];
       let stepIdx = 0;
+      let pickedTruth = '';
       card.innerHTML = `
         <div class="between">
-          <strong>${action.type === 'self_compassion' ? 'Quiet the harsh voice right now' : 'Hold heavy hurt gently'}</strong>
-          <span class="badge" id="c-sc-badge">Step 1/3</span>
+          <strong class="calm-card-title">${isSC ? 'Quiet the harsh voice right now' : 'Hold heavy hurt gently'}</strong>
+          <span class="badge" id="c-sc-badge">45s · Step 1/3</span>
         </div>
-        <div class="card" style="padding:0.85rem">
-          <strong id="c-sc-t">${steps[0].title}</strong>
-          <p id="c-sc-b" style="margin:0.25rem 0 0">${steps[0].body}</p>
+        <div class="calm-progress" id="c-sc-prog" aria-hidden="true">
+          <span class="is-active"></span><span></span><span></span>
         </div>
-        <input id="c-sc-line" placeholder="One kind sentence to yourself right now (optional)" />
+        <div class="card" style="padding:0.95rem">
+          <strong id="c-sc-t"></strong>
+          <p id="c-sc-b" style="margin:0.35rem 0 0"></p>
+        </div>
+        <div id="c-sc-pills" class="calm-choice-chips"></div>
+        <input id="c-sc-line" style="display:none" placeholder="Or type your own gentle line (optional)…" />
+        <button type="button" class="primary calm-tap-hero" id="c-sc-next"></button>
         <div class="row">
-          <button type="button" class="primary" id="c-sc-next">Next step →</button>
           <button type="button" class="ghost" id="c-sc-paper">Draw 8 circles on paper →</button>
           <button type="button" class="ghost" id="c-sc-mirror">Mirror &amp; voice care →</button>
         </div>
         <p id="c-sc-status" class="muted" role="status" style="margin:0"></p>
       `;
+
+      const paintStep = () => {
+        const s = steps[stepIdx];
+        card.querySelector('#c-sc-badge').textContent = `45s · Step ${stepIdx + 1}/3`;
+        card.querySelectorAll('#c-sc-prog span').forEach((bar, idx) => {
+          bar.classList.toggle('is-active', idx <= stepIdx);
+        });
+        card.querySelector('#c-sc-t').textContent = s.title;
+        card.querySelector('#c-sc-b').textContent = s.body;
+        card.querySelector('#c-sc-next').textContent = s.cta;
+        const lineInput = card.querySelector('#c-sc-line');
+        lineInput.style.display = s.showInput ? 'block' : 'none';
+        const pillWrap = card.querySelector('#c-sc-pills');
+        pillWrap.innerHTML = '';
+        for (const p of s.pills) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'calm-choice-chip';
+          b.textContent = p;
+          b.onclick = () => {
+            pillWrap.querySelectorAll('button').forEach((x) => x.classList.remove('is-picked'));
+            b.classList.add('is-picked');
+            pickedTruth = p;
+            if (s.showInput) lineInput.value = p;
+          };
+          pillWrap.append(b);
+        }
+      };
+      paintStep();
+
       card.querySelector('#c-sc-next').onclick = () => {
         if (stepIdx < steps.length - 1) {
           stepIdx += 1;
-          card.querySelector('#c-sc-badge').textContent = `Step ${stepIdx + 1}/3`;
-          card.querySelector('#c-sc-t').textContent = steps[stepIdx].title;
-          card.querySelector('#c-sc-b').textContent = steps[stepIdx].body;
-          if (stepIdx === steps.length - 1) {
-            card.querySelector('#c-sc-next').textContent = 'Save & finish';
-          }
+          paintStep();
         } else {
-          const line = card.querySelector('#c-sc-line').value.trim() || 'I deserve gentleness today.';
-          const updated = [{ ts: Date.now(), technique: 'Self-Kindness Pause', summary: line }, ...(state.therapyLogs || [])];
+          const line = card.querySelector('#c-sc-line').value.trim() || pickedTruth || 'I deserve gentleness today.';
+          const updated = [{ ts: Date.now(), technique: isSC ? 'Self-Kindness Pause' : 'Hold Heavy Hurt (RAIN)', summary: line }, ...(state.therapyLogs || [])];
           setState({ therapyLogs: updated }, { silent: true });
           card.querySelector('#c-sc-status').textContent = 'Saved. Checking in with Nriti…';
-          submitText(`My kind sentence to myself: "${line}"`);
+          submitText(`${isSC ? 'My kind sentence to myself' : 'My gentle step right now'}: "${line}"`);
         }
       };
       card.querySelector('#c-sc-paper').onclick = () => {
-        setState({ learnTab: 'paper', paperPromptId: action.type === 'self_compassion' ? 'whole_circles' : 'brain_dump' });
+        setState({ learnTab: 'paper', paperPromptId: isSC ? 'whole_circles' : 'brain_dump' });
         onNavigate('learn');
       };
       card.querySelector('#c-sc-mirror').onclick = () => {
@@ -638,20 +736,48 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     }
 
     if (action.type === 'worry_control') {
+      const worryQuick = ['Exams / huge syllabus', 'What people think of me', 'Tomorrow’s outcome', 'Past mistakes on repeat'];
+      const controlQuick = ['10 mins on 1 tiny sub-topic', 'Drink water & sleep on time', 'Do 1 breathing cycle now', 'Text 1 trusted friend'];
       card.innerHTML = `
         <div class="between">
-          <strong>Empty the racing thoughts out of your head</strong>
-          <span class="badge">2-minute sort</span>
+          <strong class="calm-card-title">Empty the racing thoughts out of your head</strong>
+          <span class="badge">Do this 90s sort</span>
         </div>
-        <input id="c-wc-in" placeholder="1. One tiny step actually in my control today" />
-        <input id="c-wc-out" placeholder="2. Worries I can't control tonight (park until tomorrow)" />
+        <div>
+          <span class="muted" style="font-size:0.86rem">1. Tap a worry that’s out of your control tonight:</span>
+          <div class="calm-choice-chips" style="margin-top:0.35rem">
+            ${worryQuick.map((w) => `<button type="button" class="calm-choice-chip" data-wc-out="${w}">${w}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <span class="muted" style="font-size:0.86rem">2. Tap ONE tiny thing actually in your control today:</span>
+          <div class="calm-choice-chips" style="margin-top:0.35rem">
+            ${controlQuick.map((c) => `<button type="button" class="calm-choice-chip" data-wc-in="${c}">${c}</button>`).join('')}
+          </div>
+        </div>
+        <input id="c-wc-in" placeholder="In my control today (or picked above)…" />
+        <input id="c-wc-out" placeholder="Park until tomorrow (or picked above)…" />
+        <button type="button" class="primary calm-tap-hero" id="c-wc-save">Park worries &amp; catch breath →</button>
         <div class="row">
-          <button type="button" class="primary" id="c-wc-save">Park worries &amp; save</button>
           <button type="button" class="ghost" id="c-wc-paper">Draw Control Circles on paper →</button>
           <button type="button" class="ghost" id="c-wc-full">Open full tool →</button>
         </div>
         <p id="c-wc-status" class="muted" role="status" style="margin:0"></p>
       `;
+      card.querySelectorAll('[data-wc-out]').forEach((btn) => {
+        btn.onclick = () => {
+          card.querySelectorAll('[data-wc-out]').forEach((b) => b.classList.remove('is-picked'));
+          btn.classList.add('is-picked');
+          card.querySelector('#c-wc-out').value = btn.dataset.wcOut;
+        };
+      });
+      card.querySelectorAll('[data-wc-in]').forEach((btn) => {
+        btn.onclick = () => {
+          card.querySelectorAll('[data-wc-in]').forEach((b) => b.classList.remove('is-picked'));
+          btn.classList.add('is-picked');
+          card.querySelector('#c-wc-in').value = btn.dataset.wcIn;
+        };
+      });
       card.querySelector('#c-wc-save').onclick = () => {
         const canDo = card.querySelector('#c-wc-in').value.trim();
         const park = card.querySelector('#c-wc-out').value.trim();
@@ -674,10 +800,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
     if (action.type === 'sleep_music') {
       card.innerHTML = `
-        <strong>Soothing 60 BPM sleep music &amp; voice mode</strong>
+        <strong class="calm-card-title">Soothing 60 BPM sleep music &amp; voice mode</strong>
         <p style="margin:0">Turn on offline rain, ocean, or singing-bowl soundscapes—and even loop affirmations in your own voice.</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-sleep">Take me straight to Sleep Music →</button>
+          <button type="button" class="primary calm-tap-hero" id="act-open-sleep">Take me straight to Sleep Music →</button>
         </div>
       `;
       card.querySelector('#act-open-sleep').onclick = () => {
@@ -690,9 +816,9 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     if (action.type === 'mirror' || action.type === 'inkblot' || action.type === 'tests') {
       const targetTab = action.type === 'mirror' ? 'toolkit' : 'tests';
       card.innerHTML = `
-        <strong>${action.type === 'mirror' ? 'Gentle Mirror & Daily Affirmation Activity' : action.type === 'inkblot' ? 'Quiet Inkblot Reflection' : '2-minute Check-in (how heavy things feel)'}</strong>
+        <strong class="calm-card-title">${action.type === 'mirror' ? 'Gentle Mirror & Daily Affirmation Activity' : action.type === 'inkblot' ? 'Quiet Inkblot Reflection' : '2-minute Check-in (how heavy things feel)'}</strong>
         <div class="row">
-          <button type="button" class="primary" id="act-open-target">Take me straight there →</button>
+          <button type="button" class="primary calm-tap-hero" id="act-open-target">Take me straight there →</button>
         </div>
       `;
       card.querySelector('#act-open-target').onclick = () => {
@@ -748,12 +874,12 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       const info = meta[action.type] || { title: 'Step-by-step calming guide', why: 'Follow these gentle steps right at your own pace.' };
       card.innerHTML = `
         <div class="between">
-          <strong>${info.title}</strong>
-          <span class="badge">Right here for you</span>
+          <strong class="calm-card-title">${info.title}</strong>
+          <span class="badge">Do this step now</span>
         </div>
         <p style="margin:0">${info.why}</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-studio">Take me straight there →</button>
+          <button type="button" class="primary calm-tap-hero" id="act-open-studio">Take me straight there →</button>
         </div>
       `;
       card.querySelector('#act-open-studio').onclick = () => {
@@ -766,11 +892,11 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     if (action.type === 'grounding' || action.type === 'timer') {
       const isGrounding = action.type === 'grounding';
       card.innerHTML = `
-        <strong>${isGrounding ? '5-4-3-2-1 Sensory Room Safari' : 'Break Study Freeze (Timer + Focus Game)'}</strong>
-        <p style="margin:0">${isGrounding ? 'Tap 5 things you see, 4 you feel, 3 you hear, 2 you smell, and 1 calm breath right around your room.' : 'Need a 60s dopamine spark to wake up your focus, or shrink work to one tiny 5-minute step?'}</p>
+        <strong class="calm-card-title">${isGrounding ? '5-4-3-2-1 Sensory Room Safari' : 'Break Study Freeze (Timer + Focus Games)'}</strong>
+        <p style="margin:0">${isGrounding ? 'Tap 5 things you see, 4 you feel, 3 you hear, 2 you smell, and 1 calm breath right around your room.' : 'Zero willpower? Spark your focus with 8 bite-sized dopamine games, or shrink work to one tiny 5-minute step.'}</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-toolkit">${isGrounding ? 'Start Sensory Safari →' : 'Open 5-min Study Timer →'}</button>
-          ${!isGrounding ? `<button type="button" id="act-open-games">🎮 Play 60s Focus Spark Game →</button>` : ''}
+          <button type="button" class="primary calm-tap-hero" id="act-open-toolkit">${isGrounding ? 'Start Sensory Safari →' : 'Open 5-min Study Timer →'}</button>
+          ${!isGrounding ? `<button type="button" class="calm-tap-hero" id="act-open-games">🎮 Wake up brain: 8 Focus Games →</button>` : ''}
         </div>
       `;
       card.querySelector('#act-open-toolkit').onclick = () => {

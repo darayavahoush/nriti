@@ -1,7 +1,7 @@
 /**
- * Almanac-inspired quick dopamine & attention-span warm-up mini-games for exam freeze.
+ * 8 Almanac-inspired quick dopamine & attention-span warm-up mini-games for exam freeze.
  * Designed strictly WITHOUT streaks, guilt, leaderboards, or endless scroll traps—
- * gives a crisp 60-second prefrontal wake-up, then hands cleanly back to 1 tiny study step.
+ * gives a crisp 45–60s prefrontal wake-up, then hands cleanly back to 1 tiny study step.
  */
 
 let gameAudioCtx = null;
@@ -30,27 +30,51 @@ function playChime(freq = 523.25, duration = 0.12, type = 'sine') {
 const GAMES_META = [
   {
     id: 'stroop',
-    title: 'Color Trick Snap',
-    badge: 'Focus spark · 10 rounds',
-    intro: 'Exam brain fog happens when attention scatters. Tap the INK COLOR of the word (not what it spells!) to wake up focus cleanly.',
+    title: '1. Color Trick Snap',
+    badge: 'Focus · 10 rounds',
+    intro: 'Tap the INK COLOR of the word (not what it spells!) to wake up scattered exam focus.',
+  },
+  {
+    id: 'unscramble',
+    title: '2. Word Unscramble',
+    badge: 'Letters · 5 words',
+    intro: 'Tap scrambled letter tiles in order to snap together a calm word—quick verbal puzzle spark.',
+  },
+  {
+    id: 'oddone',
+    title: '3. Odd Symbol Out',
+    badge: 'Visual scan · 6 rounds',
+    intro: 'Spot the one slightly different symbol hidden in the 4×4 grid to pull attention straight into sharpness.',
+  },
+  {
+    id: 'pairs',
+    title: '4. 6-Pair Memory Flip',
+    badge: 'Calm recall · 12 cards',
+    intro: 'Flip two tiles at a time to match all 6 cozy room pairs at your own pace.',
   },
   {
     id: 'fireflies',
-    title: 'Sequence Fireflies',
-    badge: 'Memory warm-up',
-    intro: 'Watch the 3×3 lanterns light up in order, then tap them back cleanly. Short spatial recall gives instant momentum before reading notes.',
+    title: '5. Sequence Fireflies',
+    badge: 'Working memory',
+    intro: 'Watch the 3×3 lanterns glow in order, then tap the pattern back cleanly.',
   },
   {
-    id: 'bubbles',
-    title: 'Calm Pop Canvas',
-    badge: '60s tactile reset',
-    intro: 'Too fried to think? Pop the glowing tiles at your own rhythm for gentle marimba chimes and zero pressure.',
+    id: 'comet',
+    title: '6. Orbit Timing Catch',
+    badge: 'Flow state · 8 hits',
+    intro: 'Tap Catch ✨ right as the glowing orb glides across the center target zone.',
   },
   {
     id: 'math',
-    title: '1-Digit Speed Ignition',
-    badge: 'Brain warm-up · 8 sums',
-    intro: 'Quick easy arithmetic fires up the prefrontal "start button" in 45 seconds so staring at a blank textbook stops feeling impossible.',
+    title: '7. Quick Sum Ignition',
+    badge: 'Brain start · 8 sums',
+    intro: 'Fast easy arithmetic flips your prefrontal "start switch" on so blank notes feel less scary.',
+  },
+  {
+    id: 'bubbles',
+    title: '8. Calm Pop Canvas',
+    badge: 'Tactile zen',
+    intro: 'Too fried to think? Pop the glowing tiles gently for soft marimba chimes and zero pressure.',
   },
 ];
 
@@ -61,11 +85,14 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
 
   let activeGame = 'stroop';
   let activeTimer = null;
+  let activeRaf = null;
 
   function clearTimers() {
     clearInterval(activeTimer);
     clearTimeout(activeTimer);
+    cancelAnimationFrame(activeRaf);
     activeTimer = null;
+    activeRaf = null;
   }
 
   function render() {
@@ -75,10 +102,10 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
     wrap.innerHTML = `
       <div class="card-sage stack">
         <div class="between">
-          <h3 style="margin:0">Focus &amp; Dopamine Spark Games</h3>
-          <span class="badge">No streaks · 60-sec warm-up</span>
+          <h3 style="margin:0">8 Mini Focus &amp; Dopamine Games</h3>
+          <span class="badge">Almanac-style · No streaks</span>
         </div>
-        <p class="muted" style="margin:0">Stuck in exam freeze or ADHD paralysis? Play one quick bite-sized round for a gentle dopamine lift, then jump straight into 1 page of study.</p>
+        <p class="muted" style="margin:0">Pick any 45-second game to shake off exam paralysis or doomscroll fog, then jump straight into 1 small study step.</p>
         <div class="chips" style="justify-content:flex-start" id="game-tabs">
           ${GAMES_META.map(
             (g) => `<button type="button" data-game="${g.id}" class="${g.id === activeGame ? 'primary' : ''}">${g.title}</button>`,
@@ -140,9 +167,7 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
             <div class="game-done-box stack">
               <strong>Round complete: ${score}/10 clean snaps!</strong>
               <p class="muted" style="margin:0">Average focus speed: ${avg}ms. Your attention circuits are awake now.</p>
-              <div class="row" style="justify-content:center">
-                <button type="button" class="primary" id="st-again">Play another quick sprint</button>
-              </div>
+              <button type="button" class="primary" id="st-again">Play another quick sprint</button>
             </div>
           `;
           arena.querySelector('#st-again').onclick = () => {
@@ -155,9 +180,7 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
         }
         const word = COLORS[Math.floor(Math.random() * COLORS.length)];
         let ink = COLORS[Math.floor(Math.random() * COLORS.length)];
-        if (ink.name === word.name) {
-          ink = COLORS[(COLORS.indexOf(ink) + 1) % COLORS.length];
-        }
+        if (ink.name === word.name) ink = COLORS[(COLORS.indexOf(ink) + 1) % COLORS.length];
         currentTarget = ink.name;
         startMs = performance.now();
 
@@ -167,7 +190,7 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
             <span class="badge">Score: ${score}</span>
           </div>
           <div class="stroop-word" style="color:${ink.hex}">${word.name}</div>
-          <p class="muted" style="text-align:center;margin:0">Tap the <strong>COLOR OF THE INK</strong>, not the letters:</p>
+          <p class="muted" style="text-align:center;margin:0">Tap the <strong>COLOR OF THE INK</strong>, not the word:</p>
           <div class="game-btn-grid">
             ${COLORS.map(
               (c) => `<button type="button" class="game-color-btn" data-cname="${c.name}" style="border-color:${c.hex};color:${c.hex}">${c.name}</button>`,
@@ -188,9 +211,227 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
           };
         });
       };
-
       arena.innerHTML = `<button type="button" class="primary" id="st-start">Got it — Start 10-round Snap!</button>`;
       arena.querySelector('#st-start').onclick = () => drawStroop();
+      return;
+    }
+
+    if (id === 'unscramble') {
+      const WORDS = ['CALM', 'BRAVE', 'QUIET', 'SPARK', 'FOCUS', 'BREATHE', 'STEADY', 'CHAI'];
+      let wIdx = 0;
+      const playWord = () => {
+        if (wIdx >= 5) {
+          playChime(659.25, 0.25);
+          arena.innerHTML = `
+            <div class="game-done-box stack">
+              <strong>5 words unscrambled!</strong>
+              <p class="muted" style="margin:0">Nice verbal spark—ready to read 1 heading from your notes?</p>
+              <button type="button" class="primary" id="un-again">Play 5 fresh words</button>
+            </div>
+          `;
+          arena.querySelector('#un-again').onclick = () => {
+            wIdx = 0;
+            playWord();
+          };
+          return;
+        }
+        const target = WORDS[Math.floor(Math.random() * WORDS.length)];
+        const tiles = target
+          .split('')
+          .map((ch, idx) => ({ ch, idx, used: false }))
+          .sort(() => Math.random() - 0.5);
+        let built = '';
+
+        const paint = () => {
+          arena.innerHTML = `
+            <div class="between">
+              <span class="muted">Word ${wIdx + 1} / 5</span>
+              <button type="button" class="ghost" style="min-height:38px" id="un-clear">Reset letters</button>
+            </div>
+            <div class="stroop-word" style="letter-spacing:0.25em;font-size:1.9rem">${built || '_ '.repeat(target.length).trim()}</div>
+            <div class="chips">
+              ${tiles
+                .map(
+                  (t, pos) =>
+                    `<button type="button" data-tile="${pos}" ${t.used ? 'disabled' : ''} style="min-width:54px;font-size:1.15rem;font-weight:800">${t.ch}</button>`,
+                )
+                .join('')}
+            </div>
+          `;
+          arena.querySelector('#un-clear').onclick = () => {
+            built = '';
+            tiles.forEach((t) => (t.used = false));
+            paint();
+          };
+          arena.querySelectorAll('[data-tile]').forEach((b) => {
+            b.onclick = () => {
+              const pos = Number(b.dataset.tile);
+              const t = tiles[pos];
+              if (!t || t.used) return;
+              t.used = true;
+              built += t.ch;
+              playChime(440 + built.length * 45, 0.08);
+              if (built.length === target.length) {
+                if (built === target) {
+                  playChime(659.25, 0.16);
+                  wIdx += 1;
+                  activeTimer = setTimeout(playWord, 420);
+                } else {
+                  playChime(210, 0.16, 'triangle');
+                  built = '';
+                  tiles.forEach((x) => (x.used = false));
+                }
+              }
+              paint();
+            };
+          });
+        };
+        paint();
+      };
+      arena.innerHTML = `<button type="button" class="primary" id="un-go">Got it — Start Word Unscramble!</button>`;
+      arena.querySelector('#un-go').onclick = () => playWord();
+      return;
+    }
+
+    if (id === 'oddone') {
+      const PAIRS = [
+        ['✦', '✧'],
+        ['◐', '◑'],
+        ['✿', '❀'],
+        ['◈', '◇'],
+        ['▲', '△'],
+        ['☼', '☀'],
+      ];
+      let round = 0;
+      const paintOdd = () => {
+        if (round >= 6) {
+          playChime(659.25, 0.25);
+          arena.innerHTML = `
+            <div class="game-done-box stack">
+              <strong>6/6 visual scans nailed!</strong>
+              <p class="muted" style="margin:0">Eyes &amp; attention locked in cleanly.</p>
+              <button type="button" class="primary" id="od-again">Play another 6 rounds</button>
+            </div>
+          `;
+          arena.querySelector('#od-again').onclick = () => {
+            round = 0;
+            paintOdd();
+          };
+          return;
+        }
+        const [common, odd] = PAIRS[round % PAIRS.length];
+        const oddIdx = Math.floor(Math.random() * 16);
+        arena.innerHTML = `
+          <div class="between">
+            <span class="muted">Spot the odd one · ${round + 1}/6</span>
+            <span class="badge">${round} found</span>
+          </div>
+          <div class="bubble-pop-grid">
+            ${Array.from({ length: 16 })
+              .map(
+                (_, i) =>
+                  `<button type="button" class="firefly-cell" data-od="${i}" style="min-height:60px">${i === oddIdx ? odd : common}</button>`,
+              )
+              .join('')}
+          </div>
+        `;
+        arena.querySelectorAll('[data-od]').forEach((b) => {
+          b.onclick = () => {
+            if (Number(b.dataset.od) === oddIdx) {
+              playChime(587.33 + round * 30, 0.12);
+              round += 1;
+              paintOdd();
+            } else {
+              playChime(210, 0.12, 'triangle');
+              b.style.opacity = '0.45';
+            }
+          };
+        });
+      };
+      arena.innerHTML = `<button type="button" class="primary" id="od-go">Got it — Spot the Odd Symbol!</button>`;
+      arena.querySelector('#od-go').onclick = () => paintOdd();
+      return;
+    }
+
+    if (id === 'pairs') {
+      const ICONS = ['🌙', '☕', '🪴', '✨', '🐚', '🔥'];
+      let deck = [...ICONS, ...ICONS]
+        .map((icon, idx) => ({ icon, idx, flipped: false, matched: false }))
+        .sort(() => Math.random() - 0.5);
+      let open = [];
+      let moves = 0;
+      let lock = false;
+
+      const paintPairs = () => {
+        const done = deck.every((c) => c.matched);
+        if (done) {
+          playChime(659.25, 0.25);
+          arena.innerHTML = `
+            <div class="game-done-box stack">
+              <strong>All 6 pairs matched in ${moves} flips!</strong>
+              <button type="button" class="primary" id="pr-again">Shuffle new board</button>
+            </div>
+          `;
+          arena.querySelector('#pr-again').onclick = () => {
+            deck = [...ICONS, ...ICONS]
+              .map((icon, idx) => ({ icon, idx, flipped: false, matched: false }))
+              .sort(() => Math.random() - 0.5);
+            open = [];
+            moves = 0;
+            lock = false;
+            paintPairs();
+          };
+          return;
+        }
+        arena.innerHTML = `
+          <div class="between">
+            <span class="muted">Tap two cards to pair</span>
+            <span class="badge">${moves} flips</span>
+          </div>
+          <div class="bubble-pop-grid">
+            ${deck
+              .map(
+                (c, i) =>
+                  `<button type="button" class="firefly-cell ${c.matched ? 'is-lit' : ''}" data-card="${i}" style="min-height:66px;font-size:1.45rem">${c.flipped || c.matched ? c.icon : '?'}</button>`,
+              )
+              .join('')}
+          </div>
+        `;
+        arena.querySelectorAll('[data-card]').forEach((btn) => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.card);
+            const card = deck[i];
+            if (lock || !card || card.flipped || card.matched) return;
+            card.flipped = true;
+            open.push(card);
+            playChime(440 + open.length * 60, 0.08);
+            paintPairs();
+
+            if (open.length === 2) {
+              moves += 1;
+              const [a, b] = open;
+              if (a.icon === b.icon) {
+                a.matched = true;
+                b.matched = true;
+                open = [];
+                playChime(659.25, 0.14);
+                paintPairs();
+              } else {
+                lock = true;
+                activeTimer = setTimeout(() => {
+                  a.flipped = false;
+                  b.flipped = false;
+                  open = [];
+                  lock = false;
+                  paintPairs();
+                }, 620);
+              }
+            }
+          };
+        });
+      };
+      arena.innerHTML = `<button type="button" class="primary" id="pr-go">Got it — Reveal Cards!</button>`;
+      arena.querySelector('#pr-go').onclick = () => paintPairs();
       return;
     }
 
@@ -266,6 +507,61 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
       return;
     }
 
+    if (id === 'comet') {
+      let hits = 0;
+      let pos = 50;
+      let dir = 1;
+      const runComet = () => {
+        arena.innerHTML = `
+          <div class="between">
+            <span class="muted">Tap Catch while the orb is inside gold zone</span>
+            <span class="badge" id="cm-score">${hits} / 8 catches</span>
+          </div>
+          <div class="comet-track">
+            <div class="comet-zone"></div>
+            <div class="comet-orb" id="cm-orb">✨</div>
+          </div>
+          <button type="button" class="primary" id="cm-tap">Catch ✨</button>
+        `;
+        const orb = arena.querySelector('#cm-orb');
+        const step = () => {
+          pos += dir * 1.65;
+          if (pos >= 94) { pos = 94; dir = -1; }
+          if (pos <= 6) { pos = 6; dir = 1; }
+          orb.style.left = `${pos}%`;
+          activeRaf = requestAnimationFrame(step);
+        };
+        step();
+
+        arena.querySelector('#cm-tap').onclick = () => {
+          if (pos >= 36 && pos <= 64) {
+            hits += 1;
+            playChime(523.25 + hits * 35, 0.14);
+            arena.querySelector('#cm-score').textContent = `${hits} / 8 catches`;
+            if (hits >= 8) {
+              cancelAnimationFrame(activeRaf);
+              arena.innerHTML = `
+                <div class="game-done-box stack">
+                  <strong>8 / 8 calm catches!</strong>
+                  <p class="muted" style="margin:0">Mindful hand-eye sync steady—ready to tackle 1 small page?</p>
+                  <button type="button" class="primary" id="cm-again">Play again</button>
+                </div>
+              `;
+              arena.querySelector('#cm-again').onclick = () => {
+                hits = 0;
+                runComet();
+              };
+            }
+          } else {
+            playChime(240, 0.1, 'triangle');
+          }
+        };
+      };
+      arena.innerHTML = `<button type="button" class="primary" id="cm-go">Got it — Start Orbit Catch!</button>`;
+      arena.querySelector('#cm-go').onclick = () => runComet();
+      return;
+    }
+
     if (id === 'bubbles') {
       const SCALE = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 880];
       let pops = 0;
@@ -298,7 +594,7 @@ export function renderBrainGamesView({ onOpenStudyTimer }) {
       return;
     }
 
-    // 1-Digit Micro-Math Ignition
+    // 1-Digit Speed Ignition
     let qIdx = 0;
     let right = 0;
     const nextSum = () => {
