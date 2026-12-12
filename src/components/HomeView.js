@@ -143,10 +143,11 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
         <strong>Step outside the screen</strong>
         <span class="badge badge-ochre">No-addiction</span>
       </div>
-      <div class="row">
-        <button type="button" id="btn-pocket-card">Save calm wallpaper (PNG)</button>
-        <button type="button" id="btn-human-ping">Text a friend (1-tap copy)</button>
-      </div>
+        <div class="row">
+          <button type="button" id="btn-focus-games">🎮 60-sec Brain Spark Games (Exam freeze)</button>
+          <button type="button" id="btn-pocket-card">Save calm wallpaper (PNG)</button>
+          <button type="button" id="btn-human-ping">Text a friend (1-tap copy)</button>
+        </div>
       <div id="human-ping-box" class="stack" hidden style="gap:0.45rem">
         <div class="row">
           ${REAL_HUMAN_PINGS.map(
@@ -160,19 +161,19 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
 
   function runStickerAction(act) {
     if (act === 'breathe') {
-      setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh' });
+      setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
       onNavigate('learn');
     } else if (act === 'sleep') {
-      setState({ learnTab: 'sleep' });
+      setState({ learnTab: 'sleep', focusTarget: 'sleep-card' });
       onNavigate('learn');
     } else if (act === 'journal') {
-      setState({ learnTab: 'paper', paperPromptId: 'whole_circles' });
+      setState({ learnTab: 'paper', paperPromptId: 'whole_circles', focusTarget: 'whole-circles-stage' });
       onNavigate('learn');
     } else if (act === 'mirror') {
-      setState({ learnTab: 'toolkit', therapyTool: 'self_compassion' });
+      setState({ learnTab: 'toolkit', focusTarget: 'mirror-card' });
       onNavigate('learn');
     } else if (act === 'relax') {
-      setState({ learnTab: 'toolkit', therapyTool: 'jpmr' });
+      setState({ learnTab: 'toolkit', therapyTool: 'jpmr', focusTarget: 'th-detail' });
       onNavigate('learn');
     } else if (act === 'checkin') {
       setState({ learnTab: 'tests' });
@@ -381,6 +382,11 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       });
     };
   }
+
+  section.querySelector('#btn-focus-games').onclick = () => {
+    setState({ learnTab: 'games', focusTarget: 'games-stage' });
+    onNavigate('learn');
+  };
 
   section.querySelector('#btn-pocket-card').onclick = () => {
     downloadLockScreenCard({ theme });

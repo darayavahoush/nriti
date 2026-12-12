@@ -74,10 +74,13 @@ export function renderTherapyStudio({ state, onLogSaved }) {
           <small class="muted">${current.source}</small>
         </div>
         <h3 style="margin:0">${current.title}</h3>
-        <p style="margin:0"><strong>When it helps:</strong> ${current.whenToUse}</p>
-        <p class="muted" style="margin:0">${current.summary}</p>
-        <div class="banner-notice" style="font-size:0.9rem">
-          <strong>Safety note:</strong> ${current.caution}
+        <div class="banner-notice banner-moss" style="font-size:0.95rem">
+          <strong>Before we start (how this helps):</strong>
+          <p style="margin:0.25rem 0 0">${escapeHtml(current.intro || current.summary)}</p>
+        </div>
+        <p style="margin:0"><strong>Best when:</strong> ${escapeHtml(current.whenToUse)}</p>
+        <div class="banner-notice" style="font-size:0.86rem">
+          <strong>Safety note:</strong> ${escapeHtml(current.caution)}
         </div>
         <div id="th-interactive" class="stack"></div>
       </div>
@@ -162,6 +165,139 @@ export function renderTherapyStudio({ state, onLogSaved }) {
       container.querySelector('#cs-stop').onclick = () => {
         clearTimeout(timerId);
         orb.textContent = 'Paused';
+        orb.style.transform = '';
+      };
+      return;
+    }
+
+    if (id === 'butterfly_tap') {
+      let taps = 0;
+      let side = 'left';
+      let tapCtx = null;
+      const playWoodTick = (pitch) => {
+        try {
+          const Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return;
+          if (!tapCtx) tapCtx = new Ctor();
+          if (tapCtx.state === 'suspended') tapCtx.resume().catch(() => {});
+          const o = tapCtx.createOscillator();
+          const g = tapCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(pitch, tapCtx.currentTime);
+          g.gain.setValueAtTime(0.06, tapCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, tapCtx.currentTime + 0.09);
+          o.connect(g);
+          g.connect(tapCtx.destination);
+          o.start();
+          o.stop(tapCtx.currentTime + 0.09);
+        } catch {}
+      };
+      container.innerHTML = `
+        <p class="muted" style="text-align:center;margin:0">Cross arms over chest, or tap the alternating wings below in a slow steady rhythm.</p>
+        <div class="grid-2">
+          <button type="button" class="butterfly-wing is-next" id="bf-left" style="min-height:92px">🦋 Left Tap</button>
+          <button type="button" class="butterfly-wing" id="bf-right" style="min-height:92px">🦋 Right Tap</button>
+        </div>
+        <div class="between">
+          <span class="badge" id="bf-count">0 alternating taps</span>
+          <button type="button" class="ghost" id="bf-auto">Auto-guide rhythm (60 BPM)</button>
+        </div>
+      `;
+      const leftBtn = container.querySelector('#bf-left');
+      const rightBtn = container.querySelector('#bf-right');
+      const hitWing = (which) => {
+        taps += 1;
+        container.querySelector('#bf-count').textContent = `${taps} alternating taps`;
+        playWoodTick(which === 'left' ? 392 : 440);
+        side = which === 'left' ? 'right' : 'left';
+        leftBtn.classList.toggle('is-next', side === 'left');
+        rightBtn.classList.toggle('is-next', side === 'right');
+        if (taps === 24) {
+          saveTherapyLog('Butterfly Wing Bilateral Tap', 'Completed 24 alternating somatic taps.');
+        }
+      };
+      leftBtn.onclick = () => hitWing('left');
+      rightBtn.onclick = () => hitWing('right');
+      container.querySelector('#bf-auto').onclick = () => {
+        stopTimers();
+        let autoSteps = 0;
+        timerId = setInterval(() => {
+          hitWing(side);
+          autoSteps += 1;
+          if (autoSteps >= 24) stopTimers();
+        }, 900);
+      };
+      return;
+    }
+
+    if (id === 'grounding') {
+      const SENSES = [
+        { count: 5, sense: 'SEE', cue: 'Look around & spot 5 real shapes or colors' },
+        { count: 4, sense: 'FEEL', cue: 'Touch 4 textures: fabric, chair, cool desk, feet on floor' },
+        { count: 3, sense: 'HEAR', cue: 'Notice 3 distant or close sounds right now' },
+        { count: 2, sense: 'SMELL', cue: 'Catch 2 faint scents (air, chai, rain, laundry)' },
+        { count: 1, sense: 'BREATH', cue: 'Take 1 slow exhale—you are right here, right now' },
+      ];
+      let checked = 0;
+      container.innerHTML = `
+        <div class="stack" id="gr-list">
+          ${SENSES.map(
+            (s, i) => `
+            <button type="button" class="grounding-step" data-gr="${i}">
+              <span class="badge badge-ochre">${s.count} · ${s.sense}</span>
+              <span>${s.cue}</span>
+            </button>`,
+          ).join('')}
+        </div>
+        <p id="gr-status" class="muted" role="status" style="margin:0">Tap each sense badge once you notice it in your room.</p>
+      `;
+      container.querySelectorAll('[data-gr]').forEach((btn) => {
+        btn.onclick = () => {
+          if (btn.classList.contains('is-done')) return;
+          btn.classList.add('is-done');
+          checked += 1;
+          if (checked >= SENSES.length) {
+            container.querySelector('#gr-status').textContent = 'All 5 senses anchored! Saved to your practice log.';
+            saveTherapyLog('5-4-3-2-1 Sensory Safari', 'Grounded cleanly across all 5 senses.');
+          } else {
+            container.querySelector('#gr-status').textContent = `${checked} / 5 anchored — take your time.`;
+          }
+        };
+      });
+      return;
+    }
+
+    if (id === 'somatic_shake') {
+      container.innerHTML = `
+        <div class="inline-orb" id="sh-orb" aria-live="polite" style="width:9.5rem;height:9.5rem">Ready</div>
+        <div class="row" style="justify-content:center">
+          <button type="button" class="primary" id="sh-go">Start 30s Shake-Out</button>
+          <button type="button" class="ghost" id="sh-stop">Stop</button>
+        </div>
+        <p class="muted" style="text-align:center;margin:0">Shake out wrists &amp; shoulders gently for 30s → freeze → notice warmth.</p>
+      `;
+      const orb = container.querySelector('#sh-orb');
+      container.querySelector('#sh-go').onclick = () => {
+        stopTimers();
+        let secs = 30;
+        orb.textContent = `Shake lightly · ${secs}s`;
+        orb.style.transform = 'scale(1.08)';
+        timerId = setInterval(() => {
+          secs -= 1;
+          if (secs <= 0) {
+            stopTimers();
+            orb.textContent = 'Freeze & exhale slow';
+            orb.style.transform = 'scale(0.92)';
+            saveTherapyLog('Somatic Adrenaline Shake-Out', 'Completed 30-second physical shake & settle.');
+          } else {
+            orb.textContent = `Shake lightly · ${secs}s`;
+            orb.style.transform = secs % 2 === 0 ? 'translateX(-4px) scale(1.06)' : 'translateX(4px) scale(1.06)';
+          }
+        }, 1000);
+      };
+      container.querySelector('#sh-stop').onclick = () => {
+        stopTimers();
+        orb.textContent = 'Settled';
         orb.style.transform = '';
       };
       return;
@@ -312,9 +448,17 @@ export function renderTherapyStudio({ state, onLogSaved }) {
         <div class="field"><label for="ab-a">A — What happened? (Facts only)</label><input id="ab-a" placeholder="e.g. Scored lower than expected on midterm" /></div>
         <div class="field"><label for="ab-b">B — Automatic belief / thought</label><input id="ab-b" placeholder="e.g. I am incompetent and will fail everything" /></div>
         <div class="field">
-          <label for="ab-dist">Spot any thinking trap (CBT Distortion)</label>
+          <label for="ab-dist">1-Tap Brain-Trap Spotter (optional)</label>
+          <div class="chips" style="justify-content:flex-start" id="ab-trap-chips">
+            ${COGNITIVE_DISTORTIONS.slice(0, 6)
+              .map(
+                (d) =>
+                  `<button type="button" data-trap="${escapeHtml(d.name)}" style="min-height:40px;font-size:0.82rem">${escapeHtml(d.name)}</button>`,
+              )
+              .join('')}
+          </div>
           <select id="ab-dist">
-            <option value="">Optional — pick a thinking trap…</option>
+            <option value="">Or pick from all thinking traps…</option>
             ${COGNITIVE_DISTORTIONS.map((d) => `<option value="${d.name}">${d.name} (${d.example})</option>`).join('')}
           </select>
         </div>
@@ -323,6 +467,14 @@ export function renderTherapyStudio({ state, onLogSaved }) {
         <div class="field"><label for="ab-e">E — Next calm step</label><input id="ab-e" placeholder="e.g. Review 1 chapter for 15 min tomorrow" /></div>
         <button type="button" class="primary" id="ab-save">Save ABCDE Worksheet</button>
       `;
+      container.querySelectorAll('[data-trap]').forEach((btn) => {
+        btn.onclick = () => {
+          container.querySelector('#ab-dist').value = btn.dataset.trap;
+          container.querySelectorAll('[data-trap]').forEach((b) => {
+            b.className = b.dataset.trap === btn.dataset.trap ? 'primary' : '';
+          });
+        };
+      });
       container.querySelector('#ab-save').onclick = () => {
         const a = container.querySelector('#ab-a').value.trim();
         const b = container.querySelector('#ab-b').value.trim();
@@ -359,20 +511,36 @@ export function renderTherapyStudio({ state, onLogSaved }) {
     if (id === 'defusion') {
       container.innerHTML = `
         <div class="field"><label for="df-in">Sticky painful thought</label><input id="df-in" placeholder="e.g. I am falling behind everyone" /></div>
-        <button type="button" class="primary" id="df-run">Defuse this thought</button>
+        <div class="row">
+          <button type="button" class="primary" id="df-run">Put in a floating bubble</button>
+          <button type="button" class="ghost" id="df-pop" hidden>Tap to pop / watch it drift ✧</button>
+        </div>
+        <div id="df-bubble" class="defusion-bubble" hidden></div>
         <div id="df-out" class="card-sage stack" hidden></div>
       `;
+      const bubble = container.querySelector('#df-bubble');
+      const popBtn = container.querySelector('#df-pop');
       container.querySelector('#df-run').onclick = () => {
         const thought = container.querySelector('#df-in').value.trim() || 'I am not good enough';
+        bubble.hidden = false;
+        bubble.classList.remove('is-popped');
+        bubble.textContent = `“${thought}”`;
+        popBtn.hidden = false;
         const out = container.querySelector('#df-out');
         out.hidden = false;
         out.innerHTML = `
-          <p style="margin:0"><strong>1. Name it as a thought, not a fact:</strong><br/>“I notice I am having the thought that <em>${escapeHtml(thought)}</em>.”</p>
-          <p style="margin:0"><strong>2. Thank the mind:</strong><br/>“Thanks, mind—that’s a loud protective story today, not an order I have to obey.”</p>
-          <p style="margin:0"><strong>3. Floating leaf:</strong><br/>Picture placing “${escapeHtml(thought)}” on a leaf in a slow stream and watching it drift past without chasing it.</p>
+          <p style="margin:0"><strong>1. Name it as a thought, not a fact:</strong><br/>“I notice my brain is replaying the story <em>${escapeHtml(thought)}</em>.”</p>
+          <p style="margin:0"><strong>2. Now tap the bubble (or button) above</strong> to watch it shrink away.</p>
         `;
-        saveTherapyLog('ACT Defusion', `Defused: "${thought}"`);
       };
+      const doPop = () => {
+        const thought = container.querySelector('#df-in').value.trim() || 'I am not good enough';
+        bubble.classList.add('is-popped');
+        bubble.textContent = '✧ Thanks, brain — just passing through.';
+        saveTherapyLog('ACT Bubble Defusion', `Popped sticky thought: "${thought}"`);
+      };
+      bubble.onclick = doPop;
+      popBtn.onclick = doPop;
       return;
     }
 

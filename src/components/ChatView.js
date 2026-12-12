@@ -48,46 +48,52 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   };
 
   section.innerHTML = `
-    <div class="chat-header-strip">
-      <div class="chat-avatar-wrap">
-        <img class="chat-avatar" src="${avatarImg}" alt="" />
-        <div>
-          <h2 style="text-align:left;margin:0">${t(lang, 'talkTitle')}</h2>
-          <span class="muted"><span class="status-dot" aria-hidden="true"></span>Nriti · AI listener (not a therapist)</span>
+    <div class="chat-stage">
+      <div class="room-scenery-bg" style="background-image:url('${avatarImg}')"></div>
+      <div class="room-scenery-scrim"></div>
+      <div class="chat-stage-inner stack">
+        <div class="chat-header-strip">
+          <div class="chat-avatar-wrap">
+            <img class="chat-avatar" src="${avatarImg}" alt="" />
+            <div>
+              <h2 style="text-align:left;margin:0">${t(lang, 'talkTitle')}</h2>
+              <span class="muted"><span class="status-dot" aria-hidden="true"></span>Nriti · AI listener (not a therapist)</span>
+            </div>
+          </div>
+          ${
+            msgs.length > 0
+              ? `<button type="button" class="ghost" id="btn-delete-chat" style="min-height:48px;font-size:0.86rem">${t(lang, 'deleteChatBtn')}</button>`
+              : ''
+          }
         </div>
-      </div>
-      ${
-        msgs.length > 0
-          ? `<button type="button" class="ghost" id="btn-delete-chat" style="min-height:48px;font-size:0.86rem">${t(lang, 'deleteChatBtn')}</button>`
-          : ''
-      }
-    </div>
 
-    ${state.gentleWrapUp ? `<div class="banner-notice">${t(lang, 'wrapUpBanner')}</div>` : ''}
-    ${state.dailyNudge ? `<div class="banner-notice banner-moss">${t(lang, 'dailyNudgeBanner')}</div>` : ''}
+        ${state.gentleWrapUp ? `<div class="banner-notice">${t(lang, 'wrapUpBanner')}</div>` : ''}
+        ${state.dailyNudge ? `<div class="banner-notice banner-moss">${t(lang, 'dailyNudgeBanner')}</div>` : ''}
 
-    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
 
-    ${
-      msgs.length === 0 && !isTyping
-        ? `<div class="chips" id="chat-starters" aria-label="Quick conversation starters"></div>`
-        : ''
-    }
-
-    <form id="chat-form" class="composer-card stack">
-      <div class="row">
-        <input id="chat-input" style="flex:1 1 14rem" aria-label="Your message" placeholder="${t(lang, 'talkPlaceholder')}" autocomplete="off" ${isTyping ? 'disabled' : ''} />
-        ${isSpeechRecognitionSupported() ? `<button type="button" id="chat-mic" ${isTyping ? 'disabled' : ''}>${t(lang, 'micBtn')}</button>` : ''}
-      </div>
-      <div class="row">
-        <button type="submit" class="primary" style="flex:1" ${isTyping ? 'disabled aria-busy="true"' : ''}>${isTyping ? 'Writing…' : t(lang, 'sendBtn')}</button>
         ${
-          msgs.some((m) => m.sender === 'assistant')
-            ? `<button type="button" class="ghost" id="chat-speak-last">${t(lang, 'readReplyBtn')}</button>`
+          msgs.length === 0 && !isTyping
+            ? `<div class="chips" id="chat-starters" aria-label="Quick conversation starters"></div>`
             : ''
         }
+
+        <form id="chat-form" class="composer-card stack">
+          <div class="row">
+            <input id="chat-input" style="flex:1 1 14rem" aria-label="Your message" placeholder="${t(lang, 'talkPlaceholder')}" autocomplete="off" ${isTyping ? 'disabled' : ''} />
+            ${isSpeechRecognitionSupported() ? `<button type="button" id="chat-mic" ${isTyping ? 'disabled' : ''}>${t(lang, 'micBtn')}</button>` : ''}
+          </div>
+          <div class="row">
+            <button type="submit" class="primary" style="flex:1" ${isTyping ? 'disabled aria-busy="true"' : ''}>${isTyping ? 'Writing…' : t(lang, 'sendBtn')}</button>
+            ${
+              msgs.some((m) => m.sender === 'assistant')
+                ? `<button type="button" class="ghost" id="chat-speak-last">${t(lang, 'readReplyBtn')}</button>`
+                : ''
+            }
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
 
     ${
       state.suggestBridgeNote
@@ -237,7 +243,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
           </div>
         `;
         card.querySelector('#go-learn-old').onclick = () => {
-          setState({ learnTab: 'toolkit' });
+          setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
           onNavigate('learn');
         };
         card.querySelector('#go-help-old').onclick = () => onNavigate('help');
@@ -298,7 +304,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
       card.querySelector('#inline-go-learn').onclick = () => {
         stopInlineTimer();
-        setState({ learnTab: 'toolkit' });
+        setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       card.querySelector('#inline-go-help').onclick = () => {
@@ -317,7 +323,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
           </div>
         `;
         card.querySelector('#cs-old-open').onclick = () => {
-          setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh' });
+          setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
           onNavigate('learn');
         };
         return card;
@@ -384,7 +390,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       };
       card.querySelector('#c-cs-full').onclick = () => {
         stopInlineTimer();
-        setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh' });
+        setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       return card;
@@ -481,7 +487,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       };
       card.querySelector('#c-jpmr-full').onclick = () => {
         stopInlineTimer();
-        setState({ learnTab: 'toolkit', therapyTool: 'jpmr' });
+        setState({ learnTab: 'toolkit', therapyTool: 'jpmr', focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       return card;
@@ -515,7 +521,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         onNavigate('learn');
       };
       card.querySelector('#c-abc-open').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: 'abc' });
+        setState({ learnTab: 'toolkit', therapyTool: 'abc', focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       return card;
@@ -567,7 +573,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       };
       card.querySelector('#c-stop-full').onclick = () => {
         stopInlineTimer();
-        setState({ learnTab: 'toolkit', therapyTool: 'stop' });
+        setState({ learnTab: 'toolkit', therapyTool: 'stop', focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       return card;
@@ -625,7 +631,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         onNavigate('learn');
       };
       card.querySelector('#c-sc-mirror').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: action.type });
+        setState({ learnTab: 'toolkit', focusTarget: 'mirror-card' });
         onNavigate('learn');
       };
       return card;
@@ -660,7 +666,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         onNavigate('learn');
       };
       card.querySelector('#c-wc-full').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: 'worry_control' });
+        setState({ learnTab: 'toolkit', therapyTool: 'worry_control', focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       return card;
@@ -675,7 +681,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         </div>
       `;
       card.querySelector('#act-open-sleep').onclick = () => {
-        setState({ learnTab: 'sleep' });
+        setState({ learnTab: 'sleep', focusTarget: 'sleep-card' });
         onNavigate('learn');
       };
       return card;
@@ -690,7 +696,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         </div>
       `;
       card.querySelector('#act-open-target').onclick = () => {
-        setState({ learnTab: targetTab });
+        setState({
+          learnTab: targetTab,
+          focusTarget: action.type === 'mirror' ? 'mirror-card' : null,
+        });
         onNavigate('learn');
       };
       return card;
@@ -702,6 +711,8 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       'radical_acceptance',
       'defusion',
       'values_compass',
+      'butterfly_tap',
+      'somatic_shake',
     ]);
     if (STUDIO_TYPES.has(action.type)) {
       const meta = {
@@ -719,11 +730,19 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         },
         defusion: {
           title: 'Unstick a thought stuck on repeat',
-          why: 'Add "I notice my brain is replaying the story that…" in front of the harsh thought so you don’t have to wrestle with it.',
+          why: 'Put that nagging thought inside a floating bubble and watch it pop or drift past instead of wrestling it.',
         },
         values_compass: {
           title: 'Pick one tiny steady direction',
           why: 'Forget fixing the whole year—choose just one small area today (rest, one small task, or calling someone).',
+        },
+        butterfly_tap: {
+          title: 'Butterfly Wing Bilateral Tap',
+          why: 'Cross arms on your chest and tap left-right slowly to help shaky panic and shock settle steadily.',
+        },
+        somatic_shake: {
+          title: '30-Sec Adrenaline Shake-Out',
+          why: 'Gently shaking out your hands and shoulders discharges exam freeze and trapped restlessness.',
         },
       };
       const info = meta[action.type] || { title: 'Step-by-step calming guide', why: 'Follow these gentle steps right at your own pace.' };
@@ -734,28 +753,40 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         </div>
         <p style="margin:0">${info.why}</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-studio">Open full guided steps →</button>
+          <button type="button" class="primary" id="act-open-studio">Take me straight there →</button>
         </div>
       `;
       card.querySelector('#act-open-studio').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: action.type });
+        setState({ learnTab: 'toolkit', therapyTool: action.type, focusTarget: 'th-detail' });
         onNavigate('learn');
       };
       return card;
     }
 
     if (action.type === 'grounding' || action.type === 'timer') {
+      const isGrounding = action.type === 'grounding';
       card.innerHTML = `
-        <strong>${action.type === 'grounding' ? '5-4-3-2-1 Grounding' : 'Start small (5-minute timer)'}</strong>
-        <p style="margin:0">${action.type === 'grounding' ? 'Notice 5 things you see, 4 you touch, 3 you hear, 2 you smell, 1 you taste.' : 'Break overwhelm into one tiny 5-minute step.'}</p>
+        <strong>${isGrounding ? '5-4-3-2-1 Sensory Room Safari' : 'Break Study Freeze (Timer + Focus Game)'}</strong>
+        <p style="margin:0">${isGrounding ? 'Tap 5 things you see, 4 you feel, 3 you hear, 2 you smell, and 1 calm breath right around your room.' : 'Need a 60s dopamine spark to wake up your focus, or shrink work to one tiny 5-minute step?'}</p>
         <div class="row">
-          <button type="button" class="primary" id="act-open-toolkit">Open Calm &amp; Body Toolkit →</button>
+          <button type="button" class="primary" id="act-open-toolkit">${isGrounding ? 'Start Sensory Safari →' : 'Open 5-min Study Timer →'}</button>
+          ${!isGrounding ? `<button type="button" id="act-open-games">🎮 Play 60s Focus Spark Game →</button>` : ''}
         </div>
       `;
       card.querySelector('#act-open-toolkit').onclick = () => {
-        setState({ learnTab: 'toolkit' });
+        setState({
+          learnTab: 'toolkit',
+          ...(isGrounding ? { therapyTool: 'grounding', focusTarget: 'th-detail' } : { focusTarget: 'task-breaker-card' }),
+        });
         onNavigate('learn');
       };
+      const gamesBtn = card.querySelector('#act-open-games');
+      if (gamesBtn) {
+        gamesBtn.onclick = () => {
+          setState({ learnTab: 'games', focusTarget: 'games-stage' });
+          onNavigate('learn');
+        };
+      }
       return card;
     }
 

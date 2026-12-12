@@ -10,6 +10,7 @@ import {
 } from '../lib/sleepAudio.js';
 import { renderTherapyStudio } from './TherapyStudio.js';
 import { renderPaperDeskView } from './PaperDeskView.js';
+import { renderBrainGamesView } from './BrainGamesView.js';
 import { REVIEWED_ARTICLES } from '../../server/data/articles.js';
 
 const PHQ9_QUESTIONS = [
@@ -146,6 +147,7 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
     <h2 style="margin:0">${t(lang, 'learnTitle')}</h2>
     <div class="tabs" role="tablist" aria-label="Learn sections">
       <button type="button" role="tab" data-tab="toolkit" aria-selected="false">Calm &amp; Body</button>
+      <button type="button" role="tab" data-tab="games" aria-selected="false">Focus Games</button>
       <button type="button" role="tab" data-tab="paper" aria-selected="false">Pen &amp; Paper</button>
       <button type="button" role="tab" data-tab="sleep" aria-selected="false">Sleep Music</button>
       <button type="button" role="tab" data-tab="tests" aria-selected="false">Checks &amp; Inkblots</button>
@@ -182,9 +184,11 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
     const extraWrap = document.createElement('div');
     extraWrap.className = 'stack';
     extraWrap.innerHTML = `
-      <div class="card-honey stack">
+      <div class="card-honey stack" id="mirror-card">
         <h3>Mirror &amp; Daily Affirmation Practice</h3>
-        <p class="muted" style="margin:0">Look at yourself softly—without scanning for flaws. Optional live mirror stays strictly on your screen (never recorded or uploaded).</p>
+        <div class="banner-notice banner-moss" style="font-size:0.9rem">
+          <strong>Before we start:</strong> Look at yourself softly for 30 seconds without criticizing flaws, then say one steady sentence out loud.
+        </div>
         <div class="mirror-box" id="mirror-box">
           <img id="mirror-img" src="/assets/plate-mirror.jpg" alt="Warm wooden vintage mirror on a sunlit desk" />
           <video id="mirror-video" autoplay playsinline muted hidden></video>
@@ -198,9 +202,12 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
         </div>
       </div>
 
-      <div class="card stack">
+      <div class="card stack" id="task-breaker-card">
         <img class="plate-wide" src="/assets/plate-exams.jpg" alt="Open notebook beside a window and sapling" />
         <h3>5-minute Task Breaker &amp; Focus Timer</h3>
+        <div class="banner-notice banner-moss" style="font-size:0.9rem">
+          <strong>Before we start:</strong> When a syllabus feels huge, shrinking it to 5 tiny minutes tricks your frozen brain into moving.
+        </div>
         <div class="field">
           <label for="t-task-in">What feels too big to start?</label>
           <input id="t-task-in" placeholder="e.g. Unit 3 notes, lab report" />
@@ -321,9 +328,12 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
     const affirmations = state.affirmations || [];
 
     panel.innerHTML = `
-      <div class="card stack">
+      <div class="card stack" id="sleep-card">
         <img class="plate-wide" src="/assets/plate-sleep.jpg" alt="Neem branches under a thin crescent moon over rooftops" />
         <h3>60 BPM Sleep Music &amp; Personal Affirmations</h3>
+        <div class="banner-notice banner-moss" style="font-size:0.9rem">
+          <strong>Before we start:</strong> Slow 60-BPM sounds match a resting heartbeat so your thoughts stop racing—pick a backdrop, press Play, and set your phone face-down.
+        </div>
         <p class="muted" style="margin:0">
           Built around sedative music research (60 BPM pulse, low-pass warm harmonics, and soft pink/brown noise to quiet late-night rumination—citing Cochrane reviews by Jespersen et al., Trahan et al., and Dickson &amp; Schubert).
         </p>
@@ -797,6 +807,22 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
     );
   }
 
+  function renderBrainGames() {
+    clearMediaAndTimers();
+    panel.innerHTML = '';
+    panel.append(
+      renderBrainGamesView({
+        onOpenStudyTimer: () => {
+          setState({ learnTab: 'toolkit', focusTarget: 'task-breaker-card' }, { silent: true });
+          switchTab('toolkit');
+          requestAnimationFrame(() => {
+            document.getElementById('task-breaker-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        },
+      }),
+    );
+  }
+
   function switchTab(tabId) {
     activeTab = tabId;
     setState({ learnTab: tabId }, { silent: true });
@@ -804,6 +830,7 @@ export function renderLearnView({ state, onNavigate, onOpenHelp }) {
       btn.setAttribute('aria-selected', String(btn.dataset.tab === tabId));
     });
     if (tabId === 'toolkit') renderToolkit();
+    else if (tabId === 'games') renderBrainGames();
     else if (tabId === 'paper') renderPaperDesk();
     else if (tabId === 'sleep') renderSleepMusic();
     else if (tabId === 'tests') renderTests();

@@ -13,6 +13,7 @@ const defaultState = {
   learnTab: 'toolkit',
   therapyTool: 'cyclic_sigh',
   paperPromptId: 'whole_circles',
+  focusTarget: null,
   sessionId: null,
   messages: [],
   isTyping: false,

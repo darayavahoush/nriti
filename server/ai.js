@@ -113,6 +113,12 @@ export function detectSuggestedAction(text, history = []) {
   if (/\b(abc\s*(model|technique|therapy|de)?|thought\s+record|cbt|reframe|cognitive\s+distortion)\b/.test(lower)) {
     return { type: 'abc', autoStart: false, route: 'learn', tab: 'toolkit' };
   }
+  if (/\b(butterfly\s+(hug|tap)|bilateral)\b/.test(lower)) {
+    return { type: 'butterfly_tap', autoStart: true, route: 'learn', tab: 'toolkit' };
+  }
+  if (/\b(shake\s*out|somatic\s+shake|adrenaline\s+shake)\b/.test(lower)) {
+    return { type: 'somatic_shake', autoStart: true, route: 'learn', tab: 'toolkit' };
+  }
   if (/\b(ground|grounding|5-4-3-2-1)\b/.test(lower)) {
     return { type: 'grounding', autoStart: true, route: 'learn', tab: 'toolkit' };
   }
@@ -520,6 +526,9 @@ function buildTherapistDialogue({
       rain: "AI here. Take the 3 gentle steps below at your own pace.",
       worry_control: "AI here. Sort what you can do today from the noise below.",
       values_compass: "AI here. Pick just one tiny steady step below.",
+      butterfly_tap: "AI here. Follow the gentle left-right butterfly tap in Calm & Body below.",
+      somatic_shake: "AI here. Shake the extra adrenaline out in Calm & Body below.",
+      grounding: "AI here. Anchor into 5 real things in your room with the Safari guide below.",
     };
     if (toolReplies[suggestedAction.type]) {
       return toolReplies[suggestedAction.type];

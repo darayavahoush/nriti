@@ -17,7 +17,9 @@ const root = document.getElementById('app');
 
 function navigate(route) {
   setState({ currentRoute: route });
-  window.scrollTo(0, 0);
+  if (!getState().focusTarget) {
+    window.scrollTo(0, 0);
+  }
 }
 
 function render() {
@@ -80,6 +82,8 @@ function render() {
   main.id = 'app-main';
   if (state.token && route === 'home') {
     main.className = 'is-room-view';
+  } else if (state.token && route === 'chat') {
+    main.className = 'is-chat-immersive';
   }
 
   main.append(
@@ -119,6 +123,18 @@ function render() {
         onNavigate: navigate,
       }),
     );
+  }
+
+  if (state.focusTarget) {
+    const targetId = state.focusTarget;
+    setState({ focusTarget: null }, { silent: true });
+    requestAnimationFrame(() => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        targetEl.classList.add('spotlight-pulse');
+      }
+    });
   }
 
   if (route === 'chat') {
