@@ -4,7 +4,7 @@ import { setState } from '../lib/state.js';
 import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib/voice.js';
 import { downloadLockScreenCard } from '../lib/lockCard.js';
 import { getSleepAudioStatus, startMoodAmbient, stopSleepMusic } from '../lib/sleepAudio.js';
-import { playMoodChatSound } from '../lib/soundFx.js';
+import { playMoodChatSound, playTherapyBell } from '../lib/soundFx.js';
 import { decorateWithOrnaments } from '../lib/themeOrnaments.js';
 
 const STARTERS = [
@@ -819,11 +819,13 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       card.querySelector('#c-sc-next').onclick = () => {
         if (stepIdx < steps.length - 1) {
           stepIdx += 1;
+          playTherapyBell('step', soundFxEnabled);
           paintStep();
         } else {
           const line = card.querySelector('#c-sc-line').value.trim() || pickedTruth || 'I deserve gentleness today.';
           const updated = [{ ts: Date.now(), technique: isSC ? 'Self-Kindness Pause' : 'Hold Heavy Hurt (RAIN)', summary: line }, ...(state.therapyLogs || [])];
           setState({ therapyLogs: updated }, { silent: true });
+          playTherapyBell('complete', soundFxEnabled);
           card.querySelector('#c-sc-status').textContent = 'Saved. Checking in with Nriti…';
           submitText(`${isSC ? 'My kind sentence to myself' : 'My gentle step right now'}: "${line}"`);
         }
@@ -941,13 +943,166 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       return card;
     }
 
+    if (action.type === 'defusion') {
+      const bubbles = [
+        custom.prefillB || 'I’m falling behind everyone',
+        ...(Array.isArray(custom.chipsPrimary) ? custom.chipsPrimary : ['What if this ruins everything?']),
+      ].filter(Boolean).slice(0, 2);
+      card.innerHTML = `
+        <div class="between">
+          <strong class="calm-card-title">${esc(custom.headline || 'Float & release sticky thoughts')}</strong>
+          <span class="badge">Tap bubbles</span>
+        </div>
+        <div class="stream-pond" style="min-height:8.5rem">
+          ${bubbles.map((b) => `<button type="button" class="stream-bubble">${esc(b)}</button>`).join('')}
+        </div>
+        <div class="row">
+          <button type="button" class="ghost" id="c-df-full">Float custom thought →</button>
+        </div>
+      `;
+      card.querySelectorAll('.stream-bubble').forEach((b) => {
+        b.onclick = () => {
+          if (b.classList.contains('is-released')) return;
+          const orig = b.textContent;
+          b.classList.add('is-released');
+          b.textContent = '✧ Passing cloud — just a thought';
+          playTherapyBell('release', soundFxEnabled);
+          setState({ therapyLogs: [{ ts: Date.now(), technique: 'ACT Thought Stream', summary: orig }, ...(state.therapyLogs || [])] }, { silent: true });
+        };
+      });
+      card.querySelector('#c-df-full').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: 'defusion', focusTarget: 'th-detail', activeCustomAction: { type: 'defusion', ...custom } });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'butterfly_tap') {
+      let taps = 0;
+      let side = 'left';
+      card.innerHTML = `
+        <div class="between">
+          <strong class="calm-card-title">${esc(custom.headline || 'Butterfly Wing Bilateral Tap')}</strong>
+          <span class="badge" id="c-bf-cnt">0 / 16 taps</span>
+        </div>
+        <p style="margin:0">${esc(custom.step1 || 'Tap alternating wings slowly left-right while exhaling gently.')}</p>
+        <div class="grid-2">
+          <button type="button" class="butterfly-wing is-next" id="c-bf-l" style="min-height:84px">🦋 Left</button>
+          <button type="button" class="butterfly-wing" id="c-bf-r" style="min-height:84px">🦋 Right</button>
+        </div>
+        <button type="button" class="ghost" id="c-bf-full">Open full guided rhythm →</button>
+      `;
+      const hit = (w) => {
+        taps += 1;
+        card.querySelector('#c-bf-cnt').textContent = `${taps} / 16 taps`;
+        playTherapyBell(w === 'left' ? 'wingLeft' : 'wingRight', soundFxEnabled);
+        side = w === 'left' ? 'right' : 'left';
+        card.querySelector('#c-bf-l').classList.toggle('is-next', side === 'left');
+        card.querySelector('#c-bf-r').classList.toggle('is-next', side === 'right');
+        if (taps === 16) {
+          playTherapyBell('complete', soundFxEnabled);
+          setState({ therapyLogs: [{ ts: Date.now(), technique: 'Butterfly Wing Tap', summary: 'Completed 16 bilateral taps inline.' }, ...(state.therapyLogs || [])] }, { silent: true });
+        }
+      };
+      card.querySelector('#c-bf-l').onclick = () => hit('left');
+      card.querySelector('#c-bf-r').onclick = () => hit('right');
+      card.querySelector('#c-bf-full').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: 'butterfly_tap', focusTarget: 'th-detail', activeCustomAction: { type: 'butterfly_tap', ...custom } });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'radical_acceptance') {
+      let pct = 0;
+      let holdInt = null;
+      const choices = Array.isArray(custom.chipsSecondary) && custom.chipsSecondary.length ? custom.chipsSecondary : ['Mute the chat for tonight', 'Sleep & protect my peace', 'Journal on paper tomorrow'];
+      card.innerHTML = `
+        <div class="between">
+          <strong class="calm-card-title">${esc(custom.headline || 'Set down fighting what already happened')}</strong>
+          <span class="badge">Hold 3s</span>
+        </div>
+        <p style="margin:0">${esc(custom.step1 || 'You don’t have to like what happened—press & hold to acknowledge tonight’s reality and reclaim your energy.')}</p>
+        <button type="button" class="stone-hold-btn" id="c-ra-stone">
+          <span class="stone-fill" id="c-ra-fill"></span>
+          <span id="c-ra-txt">Hold 3s to set the weight down…</span>
+        </button>
+        <div class="calm-choice-chips">${choices.map((ch) => `<button type="button" class="calm-choice-chip" data-ra-pick="${esc(ch)}">${esc(ch)}</button>`).join('')}</div>
+        <button type="button" class="ghost" id="c-ra-full">Open full check-in →</button>
+      `;
+      const stone = card.querySelector('#c-ra-stone');
+      const fill = card.querySelector('#c-ra-fill');
+      const txt = card.querySelector('#c-ra-txt');
+      const resetStone = () => {
+        clearInterval(holdInt);
+        if (pct < 100) {
+          pct = 0;
+          fill.style.width = '0%';
+        }
+      };
+      stone.addEventListener('pointerdown', () => {
+        if (pct >= 100) return;
+        clearInterval(holdInt);
+        holdInt = setInterval(() => {
+          pct = Math.min(100, pct + 5);
+          fill.style.width = `${pct}%`;
+          if (pct >= 100) {
+            clearInterval(holdInt);
+            txt.textContent = 'Set down cleanly ✓ — pick 1 peaceful move below';
+            playTherapyBell('release', soundFxEnabled);
+          }
+        }, 120);
+      });
+      stone.addEventListener('pointerup', resetStone);
+      stone.addEventListener('pointerleave', resetStone);
+      card.querySelectorAll('[data-ra-pick]').forEach((b) => {
+        b.onclick = () => {
+          playTherapyBell('complete', soundFxEnabled);
+          setState({ therapyLogs: [{ ts: Date.now(), technique: 'Radical Acceptance', summary: b.dataset.raPick }, ...(state.therapyLogs || [])] }, { silent: true });
+          submitText(`I set down fighting it — next peaceful boundary: "${b.dataset.raPick}"`);
+        };
+      });
+      card.querySelector('#c-ra-full').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: 'radical_acceptance', focusTarget: 'th-detail', activeCustomAction: { type: 'radical_acceptance', ...custom } });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
+    if (action.type === 'grounding') {
+      const SENSES = ['5 See', '4 Feel', '3 Hear', '2 Smell', '1 Breath'];
+      card.innerHTML = `
+        <div class="between">
+          <strong class="calm-card-title">${esc(custom.headline || '5-4-3-2-1 Room Sensory Anchor')}</strong>
+          <span class="badge" id="c-gr-cnt">0 / 5</span>
+        </div>
+        <p style="margin:0">${esc(custom.step1 || 'Tap each badge as your eyes, hands, ears, and breath notice your real room right now:')}</p>
+        <div class="calm-choice-chips">
+          ${SENSES.map((s, i) => `<button type="button" class="calm-choice-chip" data-cgr="${i}">${s}</button>`).join('')}
+        </div>
+        <button type="button" class="ghost" id="act-open-grounding">Open full step-by-step Safari →</button>
+      `;
+      let hits = 0;
+      card.querySelectorAll('[data-cgr]').forEach((b) => {
+        b.onclick = () => {
+          if (b.classList.contains('is-picked')) return;
+          b.classList.add('is-picked');
+          hits += 1;
+          card.querySelector('#c-gr-cnt').textContent = `${hits} / 5`;
+          playTherapyBell(hits === 5 ? 'complete' : 'step', soundFxEnabled);
+        };
+      });
+      card.querySelector('#act-open-grounding').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: 'grounding', focusTarget: 'th-detail', activeCustomAction: { type: 'grounding', ...custom } });
+        onNavigate('learn');
+      };
+      return card;
+    }
+
     const STUDIO_TYPES = new Set([
       'tipp',
       'opposite_action',
-      'radical_acceptance',
-      'defusion',
       'values_compass',
-      'butterfly_tap',
       'somatic_shake',
     ]);
     if (STUDIO_TYPES.has(action.type)) {

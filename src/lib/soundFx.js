@@ -203,3 +203,34 @@ export function playGameFx(kind = 'hit', combo = 1, enabled = true) {
     // Ignore
   }
 }
+
+/**
+ * Warm soothing somatic & therapy exercise bells ('inhale', 'exhale', 'step', 'wingLeft', 'wingRight', 'release', 'complete').
+ */
+export function playTherapyBell(kind = 'step', enabled = true) {
+  if (!enabled) return;
+  try {
+    const c = ctx();
+    if (!c) return;
+    if (kind === 'inhale') {
+      tone(c, 261.63, 329.63, 0.55, 'sine', 0.04);
+    } else if (kind === 'exhale') {
+      tone(c, 329.63, 220.0, 0.75, 'sine', 0.042);
+    } else if (kind === 'wingLeft') {
+      tone(c, 349.23, 349.23, 0.16, 'triangle', 0.055);
+    } else if (kind === 'wingRight') {
+      tone(c, 440.0, 440.0, 0.16, 'triangle', 0.055);
+    } else if (kind === 'release') {
+      tone(c, 392.0, 293.66, 0.45, 'sine', 0.05);
+      tone(c, 587.33, 523.25, 0.48, 'sine', 0.035, 0.08);
+    } else if (kind === 'complete') {
+      [392.0, 493.88, 587.33, 783.99].forEach((f, idx) => {
+        tone(c, f, f, 0.42, 'sine', 0.045, idx * 0.11);
+      });
+    } else {
+      tone(c, 523.25, 659.25, 0.18, 'sine', 0.045);
+    }
+  } catch {
+    // Ignore
+  }
+}

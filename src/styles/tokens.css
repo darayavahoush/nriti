@@ -2758,3 +2758,244 @@ main.is-chat-immersive .msg.me {
   0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
   100% { opacity: 0; transform: translate(-50%, -36px) scale(1.22); }
 }
+
+/* ============================================================================
+ * ENGROSSING THERAPY STUDIO & SOMATIC SANCTUARY
+ * ============================================================================ */
+
+.breath-canopy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 15.5rem;
+  border-radius: 24px;
+  background: radial-gradient(circle at center, rgba(46, 128, 122, 0.22) 0%, rgba(12, 22, 34, 0.78) 100%);
+  border: 2px solid var(--moss);
+  overflow: hidden;
+  padding: 1rem;
+  color: #f4fbf9;
+}
+
+.breath-halo {
+  position: relative;
+  width: 11.2rem;
+  height: 11.2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(136, 232, 214, 0.45);
+  box-shadow: 0 0 42px rgba(98, 224, 198, 0.28), inset 0 0 28px rgba(244, 184, 96, 0.22);
+  transition: transform 2.4s ease-in-out, box-shadow 2s ease;
+}
+
+.breath-core {
+  width: 8.6rem;
+  height: 8.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.94), rgba(206, 244, 238, 0.9));
+  color: #0e2829;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0.65rem;
+  font-family: var(--font-display, 'Fraunces', serif);
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+/* Sensory Safari Sub-Pips */
+.sense-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  background: var(--leaf);
+  border: 1.5px solid var(--hairline-strong);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sense-card.is-complete {
+  background: var(--sage-card);
+  border-color: var(--moss);
+}
+
+.sense-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.sense-pip {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  font-weight: 800;
+  background: var(--paper);
+  border: 2px solid var(--moss);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.16s ease;
+}
+
+.sense-pip.is-lit {
+  background: var(--ochre);
+  border-color: var(--ochre);
+  color: #fff;
+  transform: scale(1.08);
+  box-shadow: 0 0 14px var(--ochre-soft);
+}
+
+/* Interactive Thought Stream Pond (Defusion) */
+.stream-pond {
+  position: relative;
+  min-height: 11.5rem;
+  padding: 1.1rem;
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgba(16, 26, 52, 0.9) 0%, rgba(28, 48, 72, 0.88) 100%);
+  border: 2px solid var(--moss);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+
+.stream-bubble {
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  color: #f6f8ff;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  font-family: var(--font-display, 'Fraunces', serif);
+  font-style: italic;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  animation: floatBubble 3.4s ease-in-out infinite;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.stream-bubble.is-released {
+  transform: scale(0.7) translateY(-18px);
+  opacity: 0.32;
+  text-decoration: line-through;
+  border-style: dashed;
+}
+
+/* Worry Parking Split Vault */
+.worry-orbit-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.worry-bucket {
+  padding: 0.95rem;
+  border-radius: 18px;
+  border: 2px dashed var(--hairline-strong);
+  background: var(--paper);
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.worry-bucket.is-active-control {
+  border-style: solid;
+  border-color: var(--moss);
+  background: var(--sage-card);
+}
+
+.worry-parked-chip {
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  background: var(--leaf);
+  border: 1px solid var(--hairline-strong);
+  animation: cardSpringIn 0.25s ease;
+}
+
+/* Radical Acceptance 3-Second Hold Stone */
+.stone-hold-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 64px;
+  border-radius: 18px;
+  font-size: 1.04rem;
+  font-weight: 700;
+  border: 2px solid var(--ochre);
+  background: var(--honey-card);
+  color: var(--ink);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.stone-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--moss-soft), var(--ochre-soft));
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+.stone-hold-btn > span:not(.stone-fill) {
+  position: relative;
+  z-index: 2;
+}
+
+/* JPMR 5-Group Illuminated Silhouette */
+.jpmr-bodymap {
+  display: flex;
+  justify-content: center;
+  padding: 0.45rem 0;
+}
+
+.jpmr-bodymap svg {
+  width: 118px;
+  height: 170px;
+}
+
+.jpmr-part {
+  fill: var(--hairline-strong);
+  transition: fill 0.35s ease, filter 0.35s ease;
+}
+
+.jpmr-part.is-tense {
+  fill: var(--madder);
+  filter: drop-shadow(0 0 8px var(--madder));
+}
+
+.jpmr-part.is-release {
+  fill: var(--moss);
+  filter: drop-shadow(0 0 10px var(--moss));
+}
+
+/* Values Compass Dial */
+.compass-wrap {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem 0;
+}
+
+.compass-svg {
+  width: 124px;
+  height: 124px;
+}
+
+.compass-needle {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.shift-checkin-box {
+  padding: 0.85rem;
+  border-radius: 16px;
+  background: var(--honey-card);
+  border: 1.5px solid var(--ochre);
+  display: grid;
+  gap: 0.5rem;
+  animation: cardSpringIn 0.28s ease;
+}
