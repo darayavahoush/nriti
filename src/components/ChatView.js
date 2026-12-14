@@ -587,9 +587,18 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       card.innerHTML = `
         <strong class="calm-card-title">${esc(custom.headline || 'Untangle that thought (3 quick boxes)')}</strong>
         ${custom.step1 ? `<p style="margin:0">${esc(custom.step1)}</p>` : ''}
-        <input id="c-abc-a" placeholder="1. What actually happened?" value="${esc(custom.prefillA || '')}" />
-        <input id="c-abc-b" placeholder="2. What harsh thought popped up?" value="${esc(custom.prefillB || '')}" />
-        <input id="c-abc-d" placeholder="3. One fairer, kinder thought right now" value="${esc((custom.chipsSecondary && custom.chipsSecondary[0]) || '')}" />
+        <div class="nriti-input-group">
+          <label for="c-abc-a" class="nriti-input-label"><span>1. What actually happened?</span><span class="edit-cue">✏️ Type here</span></label>
+          <input id="c-abc-a" placeholder="Type here… (e.g. ${esc(custom.prefillA || 'Got overwhelmed before studying')})" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="c-abc-b" class="nriti-input-label"><span>2. Harsh thought popping up?</span><span class="edit-cue">✏️ Type here</span></label>
+          <input id="c-abc-b" placeholder="Type here… (e.g. ${esc(custom.prefillB || 'I cannot handle any of this')})" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="c-abc-d" class="nriti-input-label"><span>3. One fairer, kinder thought right now</span><span class="edit-cue">✏️ Type here</span></label>
+          <input id="c-abc-d" placeholder="Type here… (e.g. ${esc((custom.chipsSecondary && custom.chipsSecondary[0]) || 'One hard hour does not erase my effort')})" />
+        </div>
         <div class="row">
           <button type="button" class="primary" id="c-abc-save">Save reflection</button>
           <button type="button" class="ghost" id="c-abc-paper">Do on pen &amp; paper →</button>
@@ -644,8 +653,14 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
             ${quickChoices.map((ch) => `<button type="button" class="calm-choice-chip" data-stop-pick="${esc(ch)}">${esc(ch)}</button>`).join('')}
           </div>
         </div>
-        <input id="c-stop-urge" placeholder="What are you itching to say or do? (optional)" value="${esc(custom.prefillA || '')}" />
-        <input id="c-stop-choice" placeholder="Or type your own safer choice…" />
+        <div class="nriti-input-group">
+          <label for="c-stop-urge" class="nriti-input-label"><span>What are you itching to say or do? (optional)</span><span class="edit-cue">✏️ Type here</span></label>
+          <input id="c-stop-urge" placeholder="Type here… (e.g. ${esc(custom.prefillA || 'Send an angry reply right now')})" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="c-stop-choice" class="nriti-input-label"><span>Your safer move for the next 20 mins</span><span class="edit-cue">✏️ Tap pill above or type</span></label>
+          <input id="c-stop-choice" placeholder="Type your own safer choice…" />
+        </div>
         <div class="row">
           <button type="button" class="primary" id="c-stop-save">Save decision &amp; tell Nriti ✓</button>
           <button type="button" class="ghost" id="c-stop-full">Open full check-in →</button>
@@ -680,7 +695,11 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         btn.onclick = () => {
           card.querySelectorAll('[data-stop-pick]').forEach((b) => b.classList.remove('is-picked'));
           btn.classList.add('is-picked');
-          card.querySelector('#c-stop-choice').value = btn.dataset.stopPick;
+          const choiceInp = card.querySelector('#c-stop-choice');
+          choiceInp.value = btn.dataset.stopPick;
+          choiceInp.classList.remove('nriti-input-just-picked');
+          void choiceInp.offsetWidth;
+          choiceInp.classList.add('nriti-input-just-picked');
         };
       });
       card.querySelector('#c-stop-save').onclick = () => {
@@ -778,7 +797,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
           <p id="c-sc-b" style="margin:0.35rem 0 0"></p>
         </div>
         <div id="c-sc-pills" class="calm-choice-chips"></div>
-        <input id="c-sc-line" style="display:none" placeholder="Or type your own gentle line (optional)…" />
+        <div id="c-sc-line-wrap" class="nriti-input-group" style="display:none">
+          <label for="c-sc-line" class="nriti-input-label"><span>Or write your own gentle line</span><span class="edit-cue">✏️ Type freely</span></label>
+          <input id="c-sc-line" placeholder="Type your own kind words here…" />
+        </div>
         <button type="button" class="primary calm-tap-hero" id="c-sc-next"></button>
         <div class="row">
           <button type="button" class="ghost" id="c-sc-paper">Draw 8 circles on paper →</button>
@@ -797,7 +819,8 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         card.querySelector('#c-sc-b').textContent = s.body;
         card.querySelector('#c-sc-next').textContent = s.cta;
         const lineInput = card.querySelector('#c-sc-line');
-        lineInput.style.display = s.showInput ? 'block' : 'none';
+        const lineWrap = card.querySelector('#c-sc-line-wrap');
+        if (lineWrap) lineWrap.style.display = s.showInput ? 'grid' : 'none';
         const pillWrap = card.querySelector('#c-sc-pills');
         pillWrap.innerHTML = '';
         for (const p of s.pills) {
@@ -867,8 +890,14 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
             ${controlQuick.map((c) => `<button type="button" class="calm-choice-chip" data-wc-in="${esc(c)}">${esc(c)}</button>`).join('')}
           </div>
         </div>
-        <input id="c-wc-in" placeholder="In my control today (or picked above)…" value="${esc(custom.prefillNext || '')}" />
-        <input id="c-wc-out" placeholder="Park until tomorrow (or picked above)…" value="${esc(custom.prefillA || '')}" />
+        <div class="nriti-input-group">
+          <label for="c-wc-in" class="nriti-input-label"><span>Your own step in your control today</span><span class="edit-cue">✏️ Tap pill above or type</span></label>
+          <input id="c-wc-in" placeholder="Type your own… (e.g. ${esc(custom.prefillNext || '10 mins on one small task')})" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="c-wc-out" class="nriti-input-label"><span>Worry you’re parking until tomorrow</span><span class="edit-cue">✏️ Tap pill above or type</span></label>
+          <input id="c-wc-out" placeholder="Type your own… (e.g. ${esc(custom.prefillA || 'What might happen next week')})" />
+        </div>
         <button type="button" class="primary calm-tap-hero" id="c-wc-save">Park worries &amp; catch breath →</button>
         <div class="row">
           <button type="button" class="ghost" id="c-wc-paper">Draw Control Circles on paper →</button>
@@ -880,14 +909,22 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         btn.onclick = () => {
           card.querySelectorAll('[data-wc-out]').forEach((b) => b.classList.remove('is-picked'));
           btn.classList.add('is-picked');
-          card.querySelector('#c-wc-out').value = btn.dataset.wcOut;
+          const outInp = card.querySelector('#c-wc-out');
+          outInp.value = btn.dataset.wcOut;
+          outInp.classList.remove('nriti-input-just-picked');
+          void outInp.offsetWidth;
+          outInp.classList.add('nriti-input-just-picked');
         };
       });
       card.querySelectorAll('[data-wc-in]').forEach((btn) => {
         btn.onclick = () => {
           card.querySelectorAll('[data-wc-in]').forEach((b) => b.classList.remove('is-picked'));
           btn.classList.add('is-picked');
-          card.querySelector('#c-wc-in').value = btn.dataset.wcIn;
+          const inInp = card.querySelector('#c-wc-in');
+          inInp.value = btn.dataset.wcIn;
+          inInp.classList.remove('nriti-input-just-picked');
+          void inInp.offsetWidth;
+          inInp.classList.add('nriti-input-just-picked');
         };
       });
       card.querySelector('#c-wc-save').onclick = () => {

@@ -178,19 +178,25 @@ function drawFrame(animate = true) {
   if (currentTheme === 'monsoon') {
     ctx.lineCap = 'round';
     for (const p of particles) {
-      ctx.strokeStyle = `rgba(176, 232, 232, ${p.alpha})`;
+      const tx = p.x + p.speedX * 1.9;
+      const ty = p.y + p.len;
+      const grad = ctx.createLinearGradient(p.x, p.y, tx, ty);
+      grad.addColorStop(0, 'rgba(198, 244, 244, 0)');
+      grad.addColorStop(0.55, `rgba(198, 244, 244, ${(p.alpha * 0.48).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(225, 252, 252, ${p.alpha.toFixed(3)})`);
+      ctx.strokeStyle = grad;
       ctx.lineWidth = p.width;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x + p.speedX * 1.9, p.y + p.len);
+      ctx.lineTo(tx, ty);
       ctx.stroke();
 
       if (animate) {
         p.x += p.speedX;
         p.y += p.speedY;
         if (p.y > h) {
-          if (Math.random() < 0.25 && ripples.length < 24) {
-            ripples.push({ x: p.x, y: h - 10 - Math.random() * 36, r: 2, maxR: 13 + Math.random() * 14, alpha: 0.34 });
+          if (Math.random() < 0.2 && ripples.length < 20) {
+            ripples.push({ x: p.x, y: h - 14 - Math.random() * 44, r: 2, maxR: 15 + Math.random() * 14, alpha: 0.28 });
           }
           p.y = -p.len - Math.random() * 40;
           p.x = Math.random() * (w + 140) - 40;
@@ -199,14 +205,20 @@ function drawFrame(animate = true) {
     }
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
-      ctx.strokeStyle = `rgba(176, 232, 232, ${rp.alpha})`;
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = `rgba(210, 246, 246, ${rp.alpha})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.35, 0, 0, Math.PI * 2);
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.34, 0, 0, Math.PI * 2);
       ctx.stroke();
+      if (rp.r > 6) {
+        ctx.strokeStyle = `rgba(210, 246, 246, ${(rp.alpha * 0.45).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r * 0.56, rp.r * 0.19, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       if (animate) {
-        rp.r += 0.45;
-        rp.alpha -= 0.008;
+        rp.r += 0.42;
+        rp.alpha -= 0.007;
         if (rp.alpha <= 0 || rp.r > rp.maxR) ripples.splice(i, 1);
       }
     }
@@ -335,9 +347,13 @@ function drawFrame(animate = true) {
     for (const p of particles) {
       p.phase += 0.04;
       const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
-      ctx.fillStyle = `rgba(255, 162, 68, ${a})`;
+      const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.8);
+      rg.addColorStop(0, `rgba(255, 206, 120, ${a})`);
+      rg.addColorStop(0.5, `rgba(255, 130, 50, ${(a * 0.5).toFixed(3)})`);
+      rg.addColorStop(1, 'rgba(255, 90, 20, 0)');
+      ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * 2.8, 0, Math.PI * 2);
       ctx.fill();
       if (animate) {
         p.x += p.vx + Math.sin(p.phase) * 0.3;
@@ -352,9 +368,13 @@ function drawFrame(animate = true) {
     for (const p of particles) {
       p.phase += 0.025;
       const a = p.alpha * (0.6 + 0.4 * Math.sin(p.phase));
-      ctx.fillStyle = `rgba(255, 250, 226, ${a})`;
+      const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.4);
+      rg.addColorStop(0, `rgba(255, 253, 232, ${a})`);
+      rg.addColorStop(0.6, `rgba(232, 248, 200, ${(a * 0.35).toFixed(3)})`);
+      rg.addColorStop(1, 'rgba(255, 250, 226, 0)');
+      ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
       ctx.fill();
       if (animate) {
         p.x += p.vx;
@@ -368,10 +388,15 @@ function drawFrame(animate = true) {
     ctx.lineCap = 'round';
     ctx.lineWidth = 1.4;
     for (const p of particles) {
-      ctx.strokeStyle = p.cyan ? `rgba(48, 228, 240, ${p.alpha})` : `rgba(255, 162, 76, ${p.alpha})`;
+      const tx = p.x + p.speedX * 1.6;
+      const ty = p.y + p.len;
+      const grad = ctx.createLinearGradient(p.x, p.y, tx, ty);
+      grad.addColorStop(0, p.cyan ? 'rgba(48, 228, 240, 0)' : 'rgba(255, 162, 76, 0)');
+      grad.addColorStop(1, p.cyan ? `rgba(48, 228, 240, ${p.alpha})` : `rgba(255, 162, 76, ${p.alpha})`);
+      ctx.strokeStyle = grad;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x + p.speedX * 1.6, p.y + p.len);
+      ctx.lineTo(tx, ty);
       ctx.stroke();
       if (animate) {
         p.x += p.speedX;

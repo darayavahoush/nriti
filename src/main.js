@@ -48,9 +48,9 @@ function render() {
     sceneEl.innerHTML = `
       <div class="scene-artwork"></div>
       <div class="scene-layer scene-clouds">
-        <svg class="cloud-svg cloud-1" viewBox="0 0 360 120" fill="currentColor"><path d="M40 95h270a32 32 0 0 0 6-63 48 48 0 0 0-92-12 56 56 0 0 0-104 14 38 38 0 0 0-80 61Z"/></svg>
-        <svg class="cloud-svg cloud-2" viewBox="0 0 360 120" fill="currentColor"><path d="M30 96h290a28 28 0 0 0 4-55 44 44 0 0 0-82-15 52 52 0 0 0-98 10 34 34 0 0 0-114 60Z"/></svg>
-        <svg class="cloud-svg cloud-3" viewBox="0 0 360 120" fill="currentColor"><path d="M50 96h250a30 30 0 0 0 2-58 46 46 0 0 0-86-14 50 50 0 0 0-92 16 32 32 0 0 0-74 56Z"/></svg>
+        <span class="mist-cloud mist-1"></span>
+        <span class="mist-cloud mist-2"></span>
+        <span class="mist-cloud mist-3"></span>
       </div>
       <div class="scene-layer scene-kdrama-sky">
         <div class="kdrama-glow"></div>
@@ -150,6 +150,6 @@ render();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }

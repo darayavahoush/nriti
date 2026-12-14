@@ -471,8 +471,8 @@ export function renderTherapyStudio({ state, onLogSaved }) {
           <div class="breath-core" id="st-orb" style="width:9.5rem;height:9.5rem">Thumb off Send · 30s</div>
         </div>
         <button type="button" class="primary calm-tap-hero" id="st-timer-go">Start 30s Cool-Down Radar</button>
-        <div class="field"><label for="st-s">S — What urge just hit?</label><input id="st-s" placeholder="e.g. Send an angry text / walk out" value="${escapeHtml(custom.pickedPrompt || custom.prefillA || '')}" /></div>
-        <div class="field"><label for="st-p">P — Proceed mindfully: One safer move for tomorrow-you</label><input id="st-p" placeholder="e.g. Wait 20 min & drink water first" value="${escapeHtml(custom.prefillNext || '')}" /></div>
+        <div class="nriti-input-group"><label for="st-s" class="nriti-input-label"><span>S — What urge just hit?</span><span class="edit-cue">✏️ Type here</span></label><input id="st-s" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillA || 'Send an angry text / walk out')})" value="${escapeHtml(custom.pickedPrompt || '')}" /></div>
+        <div class="nriti-input-group"><label for="st-p" class="nriti-input-label"><span>P — Proceed mindfully: One safer move for tomorrow-you</span><span class="edit-cue">✏️ Type here</span></label><input id="st-p" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillNext || 'Wait 20 min & drink water first')})" /></div>
         <button type="button" class="primary" id="stop-save">Save STOP pause</button>
       `;
       container.querySelector('#st-timer-go').onclick = () => {
@@ -504,7 +504,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
     if (id === 'opposite_action') {
       container.innerHTML = `
-        <div class="field"><label for="oa-emo">1. Emotion &amp; urge</label><input id="oa-emo" placeholder="e.g. Shame urging me to hide in my room" value="${escapeHtml(custom.prefillB || '')}" /></div>
+        <div class="nriti-input-group"><label for="oa-emo" class="nriti-input-label"><span>1. Emotion &amp; urge</span><span class="edit-cue">✏️ Type here</span></label><input id="oa-emo" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillB || 'Shame urging me to hide in my room')})" /></div>
         <div class="field">
           <label for="oa-fit">2. Does this emotion fit actual physical danger or mistreatment?</label>
           <select id="oa-fit">
@@ -512,7 +512,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
             <option value="yes">Yes — there is real danger, abuse, or boundary violation</option>
           </select>
         </div>
-        <div class="field"><label for="oa-act">3. If safe: One physical opposite action right now</label><input id="oa-act" placeholder="e.g. Sit up, step out for tea, text one friend" value="${escapeHtml(custom.pickedPrompt || custom.prefillNext || '')}" /></div>
+        <div class="nriti-input-group"><label for="oa-act" class="nriti-input-label"><span>3. If safe: One physical opposite action right now</span><span class="edit-cue">✏️ Type here</span></label><input id="oa-act" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillNext || 'Sit up, step out for tea, text one friend')})" value="${escapeHtml(custom.pickedPrompt || '')}" /></div>
         <button type="button" class="primary calm-tap-hero" id="oa-save">Commit to Opposite Action ✓</button>
         <p id="oa-warn" class="error-text" hidden style="margin:0">Do NOT use Opposite Action here—if there is real danger or abuse, open Get Help immediately.</p>
       `;
@@ -538,12 +538,12 @@ export function renderTherapyStudio({ state, onLogSaved }) {
       let holdPct = 0;
       let holdInt = null;
       container.innerHTML = `
-        <div class="field"><label for="ra-fight">1. Reality you’re tired of wrestling today</label><input id="ra-fight" placeholder="e.g. What happened can't be undone tonight" value="${escapeHtml(custom.pickedPrompt || custom.prefillA || '')}" /></div>
+        <div class="nriti-input-group"><label for="ra-fight" class="nriti-input-label"><span>1. Reality you’re tired of wrestling today</span><span class="edit-cue">✏️ Type here</span></label><input id="ra-fight" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillA || "What happened can't be undone tonight")})" value="${escapeHtml(custom.pickedPrompt || '')}" /></div>
         <button type="button" class="stone-hold-btn" id="ra-stone">
           <span class="stone-fill" id="ra-fill"></span>
           <span id="ra-stone-txt">Hold for 3s to set down fighting yesterday…</span>
         </button>
-        <div class="field"><label for="ra-next">2. Now that it's on the ground—what protects your peace next?</label><input id="ra-next" placeholder="e.g. Rest tonight, mute their thread, or plan tomorrow" value="${escapeHtml(custom.prefillNext || '')}" /></div>
+        <div class="nriti-input-group"><label for="ra-next" class="nriti-input-label"><span>2. Now that it's on the ground—what protects your peace next?</span><span class="edit-cue">✏️ Type here</span></label><input id="ra-next" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillNext || 'Rest tonight, mute their thread, or plan tomorrow')})" /></div>
         <button type="button" class="primary" id="ra-save">Save Acceptance &amp; Boundary ✓</button>
       `;
       const stoneBtn = container.querySelector('#ra-stone');
@@ -586,8 +586,8 @@ export function renderTherapyStudio({ state, onLogSaved }) {
     if (id === 'abc') {
       container.innerHTML = `
         <img class="plate-wide" src="/assets/plate-journal.jpg" alt="Open vintage diary with fountain pen" />
-        <div class="field"><label for="ab-a">A — Facts only (what happened?)</label><input id="ab-a" placeholder="e.g. Scored lower than expected on midterm" value="${escapeHtml(custom.prefillA || '')}" /></div>
-        <div class="field"><label for="ab-b">B — Harsh thought / story</label><input id="ab-b" placeholder="e.g. I am incompetent and will fail everything" value="${escapeHtml(custom.pickedPrompt || custom.prefillB || '')}" /></div>
+        <div class="nriti-input-group"><label for="ab-a" class="nriti-input-label"><span>A — Facts only (what happened?)</span><span class="edit-cue">✏️ Type here</span></label><input id="ab-a" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillA || 'Scored lower than expected on midterm')})" /></div>
+        <div class="nriti-input-group"><label for="ab-b" class="nriti-input-label"><span>B — Harsh thought / story</span><span class="edit-cue">✏️ Type here</span></label><input id="ab-b" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillB || 'I am incompetent and will fail everything')})" value="${escapeHtml(custom.pickedPrompt || '')}" /></div>
         <div class="field">
           <label for="ab-dist">1-Tap Brain-Trap Spotter</label>
           <div class="chips" style="justify-content:flex-start" id="ab-trap-chips">
@@ -603,8 +603,8 @@ export function renderTherapyStudio({ state, onLogSaved }) {
             ${COGNITIVE_DISTORTIONS.map((d) => `<option value="${d.name}">${d.name} (${d.example})</option>`).join('')}
           </select>
         </div>
-        <div class="field"><label for="ab-d">D — Fairer verdict (friend's voice)</label><input id="ab-d" placeholder="e.g. One exam shows what needs work, not my whole worth" value="${escapeHtml((custom.chipsSecondary && custom.chipsSecondary[0]) || '')}" /></div>
-        <div class="field"><label for="ab-e">E — Tiny next step</label><input id="ab-e" placeholder="e.g. Review 1 heading for 10 min after tea" value="${escapeHtml(custom.prefillNext || '')}" /></div>
+        <div class="nriti-input-group"><label for="ab-d" class="nriti-input-label"><span>D — Fairer verdict (friend's voice)</span><span class="edit-cue">✏️ Type here</span></label><input id="ab-d" placeholder="Type here… (e.g. ${escapeHtml((custom.chipsSecondary && custom.chipsSecondary[0]) || 'One exam shows what needs work, not my whole worth')})" /></div>
+        <div class="nriti-input-group"><label for="ab-e" class="nriti-input-label"><span>E — Tiny next step</span><span class="edit-cue">✏️ Type here</span></label><input id="ab-e" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillNext || 'Review 1 heading for 10 min after tea')})" /></div>
         <button type="button" class="primary calm-tap-hero" id="ab-save">Save Thought Trial ✓</button>
       `;
       container.querySelectorAll('[data-trap]').forEach((btn) => {
@@ -643,14 +643,20 @@ export function renderTherapyStudio({ state, onLogSaved }) {
           <div class="worry-bucket is-active-control">
             <strong>In My Control Today</strong>
             <div class="calm-choice-chips">${quickIn.map((x) => `<button type="button" class="calm-choice-chip" data-wi="${escapeHtml(x)}">+ ${escapeHtml(x)}</button>`).join('')}</div>
-            <input id="wc-in" placeholder="Type tiny step in your hands…" value="${escapeHtml(custom.prefillNext || '')}" />
+            <div class="nriti-input-group">
+              <label for="wc-in" class="nriti-input-label"><span>Add your own step</span><span class="edit-cue">✏️ Type here</span></label>
+              <input id="wc-in" placeholder="Type tiny step… (e.g. ${escapeHtml(custom.prefillNext || '10 mins on one topic')})" />
+            </div>
             <button type="button" class="primary" id="wc-add-in">Keep in today’s circle</button>
             <div id="wc-in-list" class="stack"></div>
           </div>
           <div class="worry-bucket">
             <strong>5 PM Tomorrow Vault (Out of Control)</strong>
             <div class="calm-choice-chips">${quickOut.map((x) => `<button type="button" class="calm-choice-chip" data-wo="${escapeHtml(x)}">+ ${escapeHtml(x)}</button>`).join('')}</div>
-            <input id="wc-out" placeholder="Type heavy worry to park…" value="${escapeHtml(custom.prefillA || '')}" />
+            <div class="nriti-input-group">
+              <label for="wc-out" class="nriti-input-label"><span>Add your own worry to park</span><span class="edit-cue">✏️ Type here</span></label>
+              <input id="wc-out" placeholder="Type heavy worry… (e.g. ${escapeHtml(custom.prefillA || 'What others think')})" />
+            </div>
             <button type="button" id="wc-add-out">Park in tomorrow vault</button>
             <div id="wc-out-list" class="stack"></div>
           </div>
@@ -707,9 +713,12 @@ export function renderTherapyStudio({ state, onLogSaved }) {
         ...(Array.isArray(custom.chipsPrimary) ? custom.chipsPrimary : ['What if I fail everything?']),
       ].filter(Boolean).slice(0, 3);
       container.innerHTML = `
-        <div class="row">
-          <input id="df-in" style="flex:1" placeholder="Drop any sticky thought into the twilight stream…" value="${escapeHtml(custom.pickedPrompt || custom.prefillB || '')}" />
-          <button type="button" class="primary" id="df-add">Float thought</button>
+        <div class="nriti-input-group">
+          <label for="df-in" class="nriti-input-label"><span>Add a thought to float away</span><span class="edit-cue">✏️ Type here</span></label>
+          <div class="row">
+            <input id="df-in" style="flex:1" placeholder="Type a sticky thought… (e.g. ${escapeHtml(custom.prefillB || 'I am falling behind everyone')})" value="${escapeHtml(custom.pickedPrompt || '')}" />
+            <button type="button" class="primary" id="df-add">Float thought</button>
+          </div>
         </div>
         <div class="stream-pond" id="df-pond">
           ${initial.map((th) => `<button type="button" class="stream-bubble">${escapeHtml(th)}</button>`).join('')}
@@ -774,7 +783,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
         <div class="calm-choice-chips" style="justify-content:center">
           ${DIRS.map((d, idx) => `<button type="button" class="calm-choice-chip${idx === 0 ? ' is-picked' : ''}" data-vc-dir="${idx}">${d.label}</button>`).join('')}
         </div>
-        <div class="field"><label for="vc-act">One tiny 10-minute move pointing that direction today</label><input id="vc-act" placeholder="e.g. Drink warm water / read 2 pages / text one friend" value="${escapeHtml(custom.pickedPrompt || custom.prefillNext || '')}" /></div>
+        <div class="nriti-input-group"><label for="vc-act" class="nriti-input-label"><span>One tiny 10-minute move pointing that direction today</span><span class="edit-cue">✏️ Type here</span></label><input id="vc-act" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillNext || 'Drink warm water / read 2 pages / text one friend')})" value="${escapeHtml(custom.pickedPrompt || '')}" /></div>
         <button type="button" class="primary calm-tap-hero" id="vc-save">Set Compass &amp; Commit ✓</button>
       `;
       container.querySelectorAll('[data-vc-dir]').forEach((btn) => {
@@ -798,9 +807,9 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
     if (id === 'rain') {
       container.innerHTML = `
-        <div class="field"><label for="rn-r">R — Recognize what feeling is here</label><input id="rn-r" placeholder="e.g. Tight chest, heavy loneliness" value="${escapeHtml(custom.prefillA || '')}" /></div>
-        <div class="field"><label for="rn-i">I — Investigate gently: What does this part need right now?</label><input id="rn-i" placeholder="e.g. Patience, warmth, not being blamed" value="${escapeHtml(custom.prefillB || '')}" /></div>
-        <div class="field"><label for="rn-n">N — Nurture: One kind gesture or line</label><input id="rn-n" placeholder="e.g. Warm water and 10 minutes off screen" value="${escapeHtml(custom.prefillNext || '')}" /></div>
+        <div class="nriti-input-group"><label for="rn-r" class="nriti-input-label"><span>R — Recognize what feeling is here</span><span class="edit-cue">✏️ Type here</span></label><input id="rn-r" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillA || 'Tight chest, heavy loneliness')})" /></div>
+        <div class="nriti-input-group"><label for="rn-i" class="nriti-input-label"><span>I — Investigate gently: What does this part need right now?</span><span class="edit-cue">✏️ Type here</span></label><input id="rn-i" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillB || 'Patience, warmth, not being blamed')})" /></div>
+        <div class="nriti-input-group"><label for="rn-n" class="nriti-input-label"><span>N — Nurture: One kind gesture or line</span><span class="edit-cue">✏️ Type here</span></label><input id="rn-n" placeholder="Type here… (e.g. ${escapeHtml(custom.prefillNext || 'Warm water and 10 minutes off screen')})" /></div>
         <button type="button" class="primary calm-tap-hero" id="rn-save">Save RAIN Care ✓</button>
       `;
       container.querySelector('#rn-save').onclick = () => {
@@ -827,7 +836,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
         <p style="margin:0"><strong>1. Name it:</strong> “This hurts right now${custom.prefillA ? ` (${escapeHtml(custom.prefillA)})` : ''}.”</p>
         <p style="margin:0"><strong>2. You aren’t alone:</strong> “${escapeHtml((custom.chipsPrimary && custom.chipsPrimary[0]) || 'Struggling does not mean I am broken—anyone under this weight hurts.')}”</p>
       </div>
-      <div class="field"><label for="sc-note">3. Write or keep one kind line for yourself</label><input id="sc-note" placeholder="e.g. I am doing my best with what I have today" value="${escapeHtml(friendNote)}" /></div>
+      <div class="nriti-input-group"><label for="sc-note" class="nriti-input-label"><span>3. Write or keep one kind line for yourself</span><span class="edit-cue">✏️ Type here</span></label><input id="sc-note" placeholder="Type here… (e.g. ${escapeHtml(friendNote || 'I am doing my best with what I have today')})" /></div>
       <button type="button" class="primary" id="sc-save">Lock In Self-Kindness ✓</button>
     `;
     container.querySelector('#sc-pulse').onclick = () => {

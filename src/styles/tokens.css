@@ -6,7 +6,8 @@
   --bg-gradient: linear-gradient(168deg, #0b3337 0%, #165156 50%, #0d3a3a 100%);
   --paper-glow: rgba(94, 214, 198, 0.22);
   --paper-glow-moss: rgba(244, 184, 96, 0.18);
-  --leaf: rgba(236, 250, 248, 0.86);
+  --leaf: rgba(242, 251, 250, 0.96);
+  --input-bg: rgba(255, 255, 255, 0.98);
   --sage-card: rgba(208, 236, 232, 0.92);
   --honey-card: rgba(252, 236, 214, 0.94);
   --blush-card: rgba(248, 224, 226, 0.94);
@@ -36,7 +37,7 @@
   --bg-gradient: linear-gradient(168deg, #25133b 0%, #4d2661 48%, #7f3d62 100%);
   --paper-glow: rgba(255, 118, 152, 0.24);
   --paper-glow-moss: rgba(255, 186, 104, 0.2);
-  --leaf: rgba(255, 244, 248, 0.85);
+  --leaf: rgba(255, 246, 250, 0.96);
   --sage-card: rgba(235, 218, 246, 0.92);
   --honey-card: rgba(255, 232, 212, 0.94);
   --blush-card: rgba(253, 218, 232, 0.94);
@@ -492,38 +493,44 @@ body {
   z-index: 1;
 }
 
-/* 1. Monsoon: multi-layer SVG clouds (paired with canvas raindrops & ripples) */
+/* 1. Monsoon: soft layered volumetric drifting mist (paired with tapered canvas raindrops & ripples) */
 :root[data-theme='monsoon'] .scene-clouds {
   display: block;
 }
 
-.cloud-svg {
+.mist-cloud {
   position: absolute;
-  color: rgba(255, 255, 255, 0.72);
-  filter: blur(1.5px) drop-shadow(0 8px 18px rgba(45, 111, 106, 0.12));
+  border-radius: 50%;
+  filter: blur(36px);
+  pointer-events: none;
+  opacity: 0.72;
 }
 
-.cloud-1 {
-  width: 340px;
-  top: 2%;
-  left: -4%;
-  animation: cloudDriftRight 42s ease-in-out infinite alternate;
+.mist-1 {
+  width: 520px;
+  height: 170px;
+  top: -36px;
+  left: -6%;
+  background: radial-gradient(ellipse at center, rgba(245, 252, 252, 0.72) 0%, rgba(190, 232, 232, 0.34) 48%, transparent 74%);
+  animation: cloudDriftRight 34s ease-in-out infinite alternate;
 }
 
-.cloud-2 {
-  width: 410px;
-  top: 9%;
-  right: -8%;
-  color: rgba(226, 240, 242, 0.68);
-  animation: cloudDriftLeft 52s ease-in-out infinite alternate;
+.mist-2 {
+  width: 600px;
+  height: 190px;
+  top: 4%;
+  right: -10%;
+  background: radial-gradient(ellipse at center, rgba(230, 248, 248, 0.65) 0%, rgba(168, 218, 220, 0.28) 52%, transparent 76%);
+  animation: cloudDriftLeft 44s ease-in-out infinite alternate;
 }
 
-.cloud-3 {
-  width: 280px;
-  top: 22%;
-  left: 28%;
-  color: rgba(255, 255, 255, 0.45);
-  animation: cloudDriftRight 38s ease-in-out infinite alternate;
+.mist-3 {
+  width: 480px;
+  height: 150px;
+  top: 16%;
+  left: 24%;
+  background: radial-gradient(ellipse at center, rgba(244, 252, 252, 0.42) 0%, transparent 72%);
+  animation: cloudDriftRight 29s ease-in-out infinite alternate;
 }
 
 /* 2. Seoul Dusk (K-Drama): warm horizon glow + evening rooftop silhouette (paired with canvas bokeh) */
@@ -643,7 +650,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud-svg,
+  .mist-cloud,
+  .room-scenery-bg,
   .scene-steam span {
     animation: none !important;
   }
@@ -788,6 +796,15 @@ p {
   font-size: 0.92rem;
 }
 
+:root[data-theme='midnight'],
+:root[data-theme='fantasy'],
+:root[data-theme='goth'],
+:root[data-theme='gta'],
+:root[data-theme='rdr'],
+:root[data-theme='cyberpunk'] {
+  --input-bg: rgba(8, 12, 24, 0.74);
+}
+
 button,
 input,
 select,
@@ -795,18 +812,79 @@ textarea {
   font: inherit;
   color: inherit;
   min-height: 48px;
-  border: 1px solid var(--hairline-strong);
+  border: 1.5px solid var(--hairline-strong);
   background: var(--leaf);
   border-radius: 14px;
   padding: 0.55rem 1rem;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select,
+textarea {
+  width: 100%;
+  background: var(--input-bg, rgba(255, 255, 255, 0.98));
+  border: 2px solid var(--moss);
+  box-shadow: inset 0 2px 6px rgba(10, 22, 32, 0.08);
+  caret-color: var(--ochre);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.86;
+}
+
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--ochre);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--ochre);
-  box-shadow: 0 0 0 3px var(--ochre-soft);
+  box-shadow: inset 0 1px 3px rgba(10, 22, 32, 0.06), 0 0 0 3.5px var(--ochre-soft);
+  outline: none;
+}
+
+.nriti-input-group {
+  display: grid;
+  gap: 0.32rem;
+}
+
+.nriti-input-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.edit-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: var(--ochre-soft);
+  color: var(--ink);
+  border: 1px solid var(--ochre);
+}
+
+.nriti-input-just-picked {
+  animation: inputPulsePick 0.45s ease;
+}
+
+@keyframes inputPulsePick {
+  0% { box-shadow: 0 0 0 4px var(--ochre); }
+  100% { box-shadow: inset 0 2px 6px rgba(10, 22, 32, 0.08); }
 }
 
 textarea {
@@ -1260,6 +1338,11 @@ a.ext-btn:hover {
 .inline-calm-card {
   display: grid;
   gap: 0.85rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  isolation: isolate;
+  overflow: hidden;
   background: var(--sage-card);
   border: 1.5px solid var(--moss);
   border-radius: 22px;
@@ -1272,8 +1355,8 @@ a.ext-btn:hover {
   border: 2.5px solid var(--ochre);
   border-radius: 24px;
   padding: 1.35rem;
-  box-shadow: 0 14px 36px var(--ochre-soft), 0 0 0 3px var(--ochre-soft), var(--shadow);
-  animation: msgRiseIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 36px var(--ochre-soft), 0 0 0 3px var(--ochre-soft), var(--shadow);
+  animation: msgRiseIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .inline-calm-card.is-archived {
@@ -1639,11 +1722,18 @@ details.card summary {
 
 .room-scenery-bg {
   position: absolute;
-  inset: 0;
+  inset: -14px;
   background-size: cover;
   background-position: center;
   z-index: 0;
-  transform: scale(1.02);
+  transform: scale(1.03);
+  animation: roomBreathe 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes roomBreathe {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1%, -0.8%, 0); }
 }
 
 .room-scenery-scrim {
@@ -1981,12 +2071,12 @@ main.is-chat-immersive .msg,
 main.is-chat-immersive .composer-card,
 main.is-chat-immersive .inline-calm-card {
   background: var(--leaf);
-  backdrop-filter: blur(14px);
+  isolation: isolate;
 }
 
 main.is-chat-immersive .inline-calm-card.is-latest {
   border-color: var(--ochre);
-  box-shadow: 0 16px 38px var(--ochre-soft), 0 0 0 3px var(--ochre-soft), var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 16px 38px var(--ochre-soft), 0 0 0 3px var(--ochre-soft), var(--shadow);
 }
 
 main.is-chat-immersive .msg.me {
@@ -2343,6 +2433,7 @@ main.is-chat-immersive .msg.me {
 
 .has-ornaments {
   position: relative;
+  overflow: hidden;
 }
 
 .has-ornaments > *:not(.theme-ornament) {
@@ -2352,37 +2443,30 @@ main.is-chat-immersive .msg.me {
 
 .theme-ornament {
   position: absolute;
-  width: 110px;
-  height: 72px;
+  width: 96px;
+  height: 60px;
   pointer-events: none;
   z-index: 1;
   color: var(--moss);
-  opacity: 0.88;
+  opacity: 0.16;
 }
 
 @keyframes msgRiseIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 .msg.has-ornaments .theme-ornament {
-  width: 64px;
-  height: 42px;
-  opacity: 0.85;
-}
-
-.theme-ornament.orn-tl {
-  top: -11px;
-  left: -9px;
-  transform-origin: 8px 46px;
-  animation: tendrilSway 7s ease-in-out infinite;
+  width: 58px;
+  height: 36px;
+  opacity: 0.14;
 }
 
 .theme-ornament.orn-br {
-  bottom: -11px;
-  right: -9px;
+  bottom: 4px;
+  right: 8px;
   transform-origin: center center;
-  animation: tendrilSwayFlip 7.5s ease-in-out infinite;
+  animation: tendrilSwayFlip 9s ease-in-out infinite;
 }
 
 .theme-ornament .orn-leaf {
@@ -2469,7 +2553,6 @@ main.is-chat-immersive .msg.me {
 :root[data-theme='kdrama'] .inline-calm-card.is-latest,
 :root[data-theme='kdrama'] .composer-card {
   border-radius: 26px;
-  backdrop-filter: blur(18px) saturate(1.25);
   border-color: rgba(255, 168, 200, 0.55);
 }
 
@@ -2483,8 +2566,7 @@ main.is-chat-immersive .msg.me {
 :root[data-theme='monsoon'] .msg,
 :root[data-theme='monsoon'] .inline-calm-card.is-latest,
 :root[data-theme='monsoon'] .composer-card {
-  backdrop-filter: blur(16px);
-  border-color: rgba(25, 107, 101, 0.45);
+  border-color: rgba(25, 107, 101, 0.5);
 }
 
 :root[data-theme='midnight'] .msg,

@@ -151,7 +151,7 @@ const ORNAMENT_SVGS = {
  */
 export function buildOrnamentMarkup(theme = 'monsoon') {
   const svg = (ORNAMENT_SVGS[theme] || ORNAMENT_SVGS.monsoon).replace(/>\s+</g, '><').trim();
-  return `<span class="theme-ornament orn-tl" aria-hidden="true">${svg}</span><span class="theme-ornament orn-br" aria-hidden="true">${svg}</span>`;
+  return `<span class="theme-ornament orn-br" aria-hidden="true">${svg}</span>`;
 }
 
 /**
