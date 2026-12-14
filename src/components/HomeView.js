@@ -29,7 +29,7 @@ const QUICK_FEELINGS = [
   { id: 'overthinking', label: 'Overthinking', prompt: "My thoughts won't stop spinning" },
   { id: 'angry', label: 'About to snap', prompt: "I'm angry and about to say something I regret" },
   { id: 'sleep', label: "Can't sleep", prompt: "I can't sleep, open sleep music" },
-  { id: 'stuck', label: 'STUCK', prompt: "I can't start my work today" },
+  { id: 'stuck', label: 'Stuck & heavy', prompt: "I can't start my work today" },
 ];
 
 const LEFT_STICKERS = [
@@ -83,7 +83,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       <div class="room-scenery-scrim"></div>
 
       <div class="room-hud">
-        <span class="room-kicker-pill">${room.label} · Hold any sticker to peek</span>
+        <span class="room-kicker-pill">${room.label} · Tap or hold any sticker</span>
         <button type="button" class="room-kicker-pill" id="room-sound-toggle" aria-pressed="${String(audioStatus.isPlaying)}">
           ${audioStatus.isPlaying ? 'Sound: On (switch/off)' : `Play ${room.label} sound`}
         </button>
@@ -100,9 +100,12 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       <div id="sticker-popover" class="sticker-popover" hidden role="status">
         <div>
           <strong id="pop-title"></strong>
-          <span class="muted" id="pop-sub" style="display:block;font-size:0.82rem"></span>
+          <span class="muted" id="pop-sub" style="display:block;font-size:0.86rem"></span>
         </div>
-        <button type="button" class="primary" id="pop-open" style="min-height:42px;padding:0.3rem 0.9rem">Open →</button>
+        <div class="row" style="gap:0.4rem">
+          <button type="button" class="primary" id="pop-open" style="min-height:48px;padding:0.4rem 1rem">Open →</button>
+          <button type="button" class="ghost" id="pop-close" aria-label="Close sticker preview" style="min-height:48px;min-width:48px;padding:0.4rem 0.7rem">✕</button>
+        </div>
       </div>
 
       <div class="room-board">
@@ -207,6 +210,12 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   popOpen.onclick = () => {
     if (popAction) runStickerAction(popAction);
   };
+  const popClose = section.querySelector('#pop-close');
+  if (popClose) {
+    popClose.onclick = () => {
+      popover.hidden = true;
+    };
+  }
 
   // Pure sticker interaction: quick tap runs directly; hover/focus/long-press (~420ms) peeks the aesthetic tooltip!
   section.querySelectorAll('[data-sticker]').forEach((btn) => {

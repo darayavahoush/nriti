@@ -594,7 +594,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
             ${COGNITIVE_DISTORTIONS.slice(0, 6)
               .map(
                 (d) =>
-                  `<button type="button" data-trap="${escapeHtml(d.name)}" style="min-height:40px;font-size:0.82rem">${escapeHtml(d.name)}</button>`,
+                  `<button type="button" data-trap="${escapeHtml(d.name)}" style="min-height:48px;font-size:0.88rem">${escapeHtml(d.name)}</button>`,
               )
               .join('')}
           </div>
