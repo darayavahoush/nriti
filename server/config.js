@@ -45,6 +45,12 @@ export const config = {
     key: process.env.AZURE_SPEECH_KEY || '',
     region: process.env.AZURE_SPEECH_REGION || 'centralindia',
   },
+  cosmos: {
+    endpoint: (process.env.AZURE_COSMOS_ENDPOINT || '').replace(/\/+$/, ''),
+    key: process.env.AZURE_COSMOS_KEY || '',
+    database: process.env.AZURE_COSMOS_DB || 'nriti-db',
+    container: process.env.AZURE_COSMOS_FEEDBACK_CONTAINER || 'feedback',
+  },
   adminCode: process.env.NRITI_ADMIN_CODE || 'PILOT-DEAN-2026',
   chatRetentionDays: 90,
   minGroupThreshold: 10, // F9: Groups under 10 users are hidden from colleges

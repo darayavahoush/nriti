@@ -1,4 +1,5 @@
 import express from 'express';
+import { isCosmosFeedbackConfigured, saveFeedbackToCosmos } from '../cosmosFeedback.js';
 
 export function createFeedbackRouter(store) {
   const router = express.Router();
@@ -6,7 +7,7 @@ export function createFeedbackRouter(store) {
   /**
    * Collects convenient pilot feedback from any screen without logging private chat text.
    */
-  router.post('/', (req, res) => {
+  router.post('/', async (req, res) => {
     const { rating, category, message, route, theme, language } = req.body || {};
     const cleanMsg = String(message || '').trim();
     const cleanRating = String(rating || 'note').trim();
@@ -23,13 +24,24 @@ export function createFeedbackRouter(store) {
       language: language || 'en',
     });
 
+    let persisted = 'local-store';
+    if (isCosmosFeedbackConfigured()) {
+      try {
+        await saveFeedbackToCosmos(entry);
+        persisted = 'azure-cosmos';
+      } catch (err) {
+        console.error('[NRITI_FEEDBACK_COSMOS_ERR]', err.message);
+      }
+    }
+
     // Structured runtime log so feedback appears cleanly in Vercel logs & local console
-    console.info('[NRITI_FEEDBACK]', JSON.stringify(entry));
+    console.info('[NRITI_FEEDBACK]', JSON.stringify({ ...entry, persisted }));
 
     res.status(201).json({
       ok: true,
       id: entry.id,
       createdAt: entry.createdAt,
+      persisted,
     });
   });
 

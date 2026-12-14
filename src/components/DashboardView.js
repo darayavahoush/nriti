@@ -22,14 +22,69 @@ export function renderDashboardView({ state, onNavigate }) {
         <label for="d-admin-code">Admin access code (demo: PILOT-DEAN-2026)</label>
         <input id="d-admin-code" type="password" placeholder="Admin code" value="PILOT-DEAN-2026" />
       </div>
-      <button type="submit" class="primary">View grouped report</button>
+      <div class="row">
+        <button type="submit" class="primary" style="flex:1">View grouped report</button>
+        <button type="button" id="d-load-fb" style="flex:1">Load Pilot Feedback Inbox</button>
+      </div>
     </form>
     <div id="d-out" class="stack"></div>
+    <div id="d-fb-out" class="stack"></div>
     <button type="button" id="d-back">Back</button>
   `;
 
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   section.querySelector('#d-back').onclick = () => {
     onNavigate(state.token ? 'settings' : 'welcome');
+  };
+
+  section.querySelector('#d-load-fb').onclick = async () => {
+    const adminCode = section.querySelector('#d-admin-code').value.trim();
+    const fbOut = section.querySelector('#d-fb-out');
+    fbOut.innerHTML = '<p class="muted">Loading pilot feedback from database…</p>';
+    try {
+      const data = await api.getAdminFeedback(adminCode);
+      const list = Array.isArray(data.feedback) ? data.feedback : [];
+      const sourceLabel = data.storage === 'azure-cosmos' ? 'Azure Cosmos DB (persistent)' : 'Local runtime store';
+      if (list.length === 0) {
+        fbOut.innerHTML = `
+          <div class="card stack">
+            <div class="between"><strong>Pilot Feedback Inbox (0)</strong><span class="badge">${escHtml(sourceLabel)}</span></div>
+            <p class="muted" style="margin:0">No pilot feedback submitted yet.</p>
+          </div>
+        `;
+        return;
+      }
+      fbOut.innerHTML = `
+        <div class="card-double stack">
+          <div class="between">
+            <h3 style="margin:0">Pilot Feedback Inbox (${list.length})</h3>
+            <span class="badge">${escHtml(sourceLabel)}</span>
+          </div>
+          ${list
+            .map(
+              (f) => `
+            <div class="card stack" style="gap:0.35rem;padding:0.85rem">
+              <div class="between">
+                <strong>${escHtml(f.rating)} · ${escHtml(f.category)}</strong>
+                <span class="muted" style="font-size:0.82rem">${escHtml(new Date(f.createdAt).toLocaleString())}</span>
+              </div>
+              ${f.message ? `<p style="margin:0">${escHtml(f.message)}</p>` : '<p class="muted" style="margin:0">(Tag only, no note)</p>'}
+              <span class="muted" style="font-size:0.8rem">Screen: ${escHtml(f.route)} · Mood: ${escHtml(f.theme)} · Lang: ${escHtml(f.language)}</span>
+            </div>`,
+            )
+            .join('')}
+        </div>
+      `;
+    } catch (err) {
+      fbOut.innerHTML = `<p class="error-text" role="alert">${escHtml(err.message)}</p>`;
+    }
   };
 
   section.querySelector('#d-form').onsubmit = async (e) => {

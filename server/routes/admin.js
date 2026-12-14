@@ -1,6 +1,7 @@
 import express from 'express';
 import { config } from '../config.js';
 import { findCollege, COLLEGES } from '../data/colleges.js';
+import { isCosmosFeedbackConfigured, listFeedbackFromCosmos } from '../cosmosFeedback.js';
 
 export function createAdminRouter(store) {
   const router = express.Router();
@@ -32,13 +33,24 @@ export function createAdminRouter(store) {
     });
   });
 
-  router.get('/feedback', (req, res) => {
+  router.get('/feedback', async (req, res) => {
     const code = req.headers['x-admin-code'] || req.query.adminCode || '';
     if (code !== config.adminCode) {
       return res.status(403).json({ error: 'Valid pilot admin code required.' });
     }
-    const items = store.getFeedbackList();
-    res.json({ count: items.length, feedback: items });
+
+    let storage = 'local-store';
+    let items = store.getFeedbackList();
+    if (isCosmosFeedbackConfigured()) {
+      try {
+        items = await listFeedbackFromCosmos(200);
+        storage = 'azure-cosmos';
+      } catch (err) {
+        console.error('[NRITI_FEEDBACK_COSMOS_READ_ERR]', err.message);
+      }
+    }
+
+    res.json({ count: items.length, storage, feedback: items });
   });
 
   return router;

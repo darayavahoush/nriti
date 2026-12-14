@@ -104,4 +104,8 @@ export const api = {
     request(`/api/admin/stats?collegeCode=${encodeURIComponent(collegeCode)}`, {
       headers: { 'x-admin-code': adminCode },
     }),
+  getAdminFeedback: (adminCode) =>
+    request('/api/admin/feedback', {
+      headers: { 'x-admin-code': adminCode },
+    }),
 };
