@@ -264,7 +264,10 @@ export const REFERRALS = [
     cost: 'free',
     priceLabel: 'Free / nominal OPD',
     languages: ['English', 'Hindi', 'Marathi'],
-    contact: 'OPD Wing 4, Near Pune Station',
+    contact: 'OPD Wing 4, Near Pune Station · 020-26128000',
+    phone: '02026128000',
+    lat: 18.526,
+    lon: 73.871,
     url: '',
     hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
     notes: 'Government hospital psychiatric evaluation and prescribed medicines at nominal rates.',
@@ -277,7 +280,9 @@ export const REFERRALS = [
     cost: 'free',
     priceLabel: 'Nominal ₹10 OPD',
     languages: ['English', 'Hindi'],
-    contact: 'Saket Nagar OPD Block',
+    contact: 'Saket Nagar OPD Block, Bhopal',
+    lat: 23.208,
+    lon: 77.459,
     url: '',
     hours: 'Mon–Sat, 8:30 AM – 1:00 PM',
     notes: 'Public medical assessment and psychiatric care.',
@@ -291,6 +296,9 @@ export const REFERRALS = [
     priceLabel: 'Free / nominal govt fee',
     languages: ['English', 'Hindi', 'Kannada', 'Telugu', 'Tamil'],
     contact: 'Hosur Road, Lakkasandra, Bengaluru 560029',
+    phone: '08026995000',
+    lat: 12.943,
+    lon: 77.596,
     url: 'https://nimhans.ac.in/',
     hours: 'Mon–Sat, 9:00 AM – 12:30 PM',
     notes: 'National institute public clinical psychology and psychiatric evaluation.',
@@ -305,6 +313,8 @@ export const REFERRALS = [
     languages: ['English', 'Hindi'],
     contact: 'Dilshad Garden, Delhi 110095 · 011-22583355',
     phone: '01122583355',
+    lat: 28.682,
+    lon: 77.319,
     url: 'https://ihbas.delhi.gov.in/',
     hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
     notes: 'Government neuropsychiatry & clinical psychology hospital OPD in East Delhi.',
@@ -319,6 +329,8 @@ export const REFERRALS = [
     languages: ['English', 'Hindi', 'Marathi'],
     contact: 'Acharya Donde Marg, Parel, Mumbai 400012 · 022-24107000',
     phone: '02224107000',
+    lat: 19.002,
+    lon: 72.842,
     url: 'https://www.kem.edu/',
     hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
     notes: 'Public tertiary hospital psychiatry and student mental health evaluation in Central Mumbai.',
@@ -333,6 +345,8 @@ export const REFERRALS = [
     languages: ['English', 'Tamil'],
     contact: 'Medavakkam Tank Road, Kilpauk, Chennai 600010 · 044-26421085',
     phone: '04426421085',
+    lat: 13.081,
+    lon: 80.237,
     url: '',
     hours: 'Mon–Sat, 8:30 AM – 12:30 PM',
     notes: 'State public psychiatry & counselling outpatient clinic in Chennai.',
@@ -347,6 +361,8 @@ export const REFERRALS = [
     languages: ['English', 'Hindi', 'Telugu'],
     contact: 'SR Nagar, Erragadda, Hyderabad 500038 · 040-23813251',
     phone: '04023813251',
+    lat: 17.454,
+    lon: 78.436,
     url: '',
     hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
     notes: 'Public psychiatric & psychology outpatient assessment in Hyderabad.',
@@ -361,6 +377,8 @@ export const REFERRALS = [
     languages: ['English', 'Hindi', 'Punjabi'],
     contact: 'Sector 12, Chandigarh 160012 · 0172-2747585',
     phone: '01722747585',
+    lat: 30.765,
+    lon: 76.775,
     url: 'https://pgimer.edu.in/',
     hours: 'Mon–Sat, 8:30 AM – 1:00 PM',
     notes: 'National public teaching hospital psychiatry & clinical psychology department.',
@@ -375,9 +393,43 @@ export const REFERRALS = [
     languages: ['English', 'Hindi', 'Bengali'],
     contact: 'Call +91 91639 44044 (10 AM – 10 PM) · Topsia / Park Circus, Kolkata',
     phone: '+919163944044',
+    lat: 22.541,
+    lon: 88.374,
     url: '',
     hours: '10:00 AM – 10:00 PM',
     notes: 'Free confidential Kolkata emotional listening line & local hospital psychiatry referrals.',
+  },
+  {
+    id: 'ref-ahmedabad-saath',
+    name: 'Saath Suicide Prevention & Counselling (Ahmedabad)',
+    type: 'helpline',
+    city: 'Ahmedabad',
+    cost: 'free',
+    priceLabel: 'Free helpline',
+    languages: ['English', 'Hindi', 'Gujarati'],
+    contact: 'Call +91 79-26305544 or +91 79-26300222 · Navrangpura, Ahmedabad 380009',
+    phone: '07926305544',
+    lat: 23.037,
+    lon: 72.561,
+    url: '',
+    hours: 'Daily, 1:00 PM – 7:00 PM',
+    notes: 'Free emotional support & suicide prevention helpline serving Ahmedabad & Gujarat students.',
+  },
+  {
+    id: 'ref-kochi-maithri',
+    name: 'Maithri Befriending & Counselling Centre (Kochi)',
+    type: 'helpline',
+    city: 'Kochi',
+    cost: 'free',
+    priceLabel: 'Free support',
+    languages: ['English', 'Malayalam', 'Hindi'],
+    contact: 'Call +91 484-2540530 · Kalamassery, Kochi 682022',
+    phone: '04842540530',
+    lat: 10.056,
+    lon: 76.322,
+    url: '',
+    hours: 'Daily, 10:00 AM – 7:00 PM',
+    notes: 'Confidential non-judgemental emotional listening & crisis befriending in Kerala.',
   },
   {
     id: 'ref-icc-committee',
@@ -394,29 +446,98 @@ export const REFERRALS = [
   },
 ];
 
-export function filterReferrals({ type = '', city = '', cost = '', language = '', area = '' } = {}) {
-  const cleanArea = String(area || '').trim().toLowerCase();
-  const cleanCity = String(city || '').trim().toLowerCase();
-  const matchQ = cleanArea || cleanCity;
+const PIN_CITY_MAP = [
+  [/^403\d{3}$/, 'goa'],
+  [/^11\d{4}$/, 'delhi'],
+  [/^40\d{4}$/, 'mumbai'],
+  [/^41\d{4}$/, 'pune'],
+  [/^56\d{4}$/, 'bengaluru'],
+  [/^50\d{4}$/, 'hyderabad'],
+  [/^60\d{4}$/, 'chennai'],
+  [/^70\d{4}$/, 'kolkata'],
+  [/^16\d{4}$/, 'chandigarh'],
+  [/^46\d{4}$/, 'bhopal'],
+  [/^38\d{4}$/, 'ahmedabad'],
+  [/^68\d{4}$/, 'kochi'],
+];
+
+const AREA_ALIASES = [
+  { rx: /\b(koramangala|indiranagar|jayanagar|whitefield|malleshwaram|hsr|btm|electronic city|bangalore)\b/i, city: 'bengaluru' },
+  { rx: /\b(bandra|andheri|dadar|parel|powai|colaba|borivali|thane|navi mumbai)\b/i, city: 'mumbai' },
+  { rx: /\b(hauz khas|saket|dwarka|rohini|noida|gurgaon|gurugram|faridabad|lajpat|connaught|new delhi)\b/i, city: 'delhi' },
+  { rx: /\b(kothrud|baner|viman nagar|shivajinagar|aundh|wakad|hinjewadi|katraj)\b/i, city: 'pune' },
+  { rx: /\b(banjara hills|jubilee hills|madhapur|gachibowli|begumpet|secunderabad)\b/i, city: 'hyderabad' },
+  { rx: /\b(adyar|velachery|anna nagar|kilpauk|t nagar|mylapore)\b/i, city: 'chennai' },
+  { rx: /\b(salt lake|park street|ballygunge|topsia|jadavpur)\b/i, city: 'kolkata' },
+];
+
+function resolveAreaQuery(raw) {
+  const q = String(raw || '').trim().toLowerCase();
+  if (!q) return '';
+  const pinMatch = q.match(/\b(\d{6})\b/);
+  if (pinMatch) {
+    const mapped = PIN_CITY_MAP.find(([rx]) => rx.test(pinMatch[1]));
+    if (mapped) return mapped[1];
+  }
+  const alias = AREA_ALIASES.find((a) => a.rx.test(q));
+  if (alias) return alias.city;
+  return q;
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function filterReferrals({ type = '', city = '', cost = '', language = '', area = '', lat = null, lon = null } = {}) {
+  const resolved = resolveAreaQuery(area) || resolveAreaQuery(city);
+  const rawQ = String(area || city || '').trim().toLowerCase();
+  const hasCoords = Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) && lat !== '' && lon !== '' && lat !== null && lon !== null;
+  const userLat = Number(lat);
+  const userLon = Number(lon);
 
   const filtered = REFERRALS.filter((r) => {
     if (type && r.type !== type) return false;
     if (cost && r.cost !== cost) return false;
     if (language && !r.languages.some((l) => l.toLowerCase() === language.toLowerCase())) return false;
-    if (matchQ) {
+    if (resolved) {
       const hay = `${r.city} ${r.name} ${r.contact} ${r.notes}`.toLowerCase();
-      const tokens = matchQ.split(/[\s,]+/).filter((t) => t.length >= 2);
-      const localMatch = hay.includes(matchQ) || tokens.some((tok) => hay.includes(tok));
+      const tokens = `${resolved} ${rawQ}`.split(/[\s,]+/).filter((t) => t.length >= 2);
+      const localMatch = hay.includes(resolved) || tokens.some((tok) => hay.includes(tok));
       const isOnlineNationwide = r.city.toLowerCase().includes('all india') || r.city.toLowerCase().startsWith('online');
       if (!localMatch && !isOnlineNationwide) return false;
     }
     return true;
+  }).map((r) => {
+    if (hasCoords && Number.isFinite(r.lat) && Number.isFinite(r.lon)) {
+      return { ...r, distanceKm: Number(haversineKm(userLat, userLon, r.lat, r.lon).toFixed(1)) };
+    }
+    return { ...r };
   });
 
-  if (!matchQ) return filtered;
+  if (hasCoords) {
+    return [...filtered].sort((a, b) => {
+      const aDist = Number.isFinite(a.distanceKm) ? a.distanceKm : 99999;
+      const bDist = Number.isFinite(b.distanceKm) ? b.distanceKm : 99999;
+      if (aDist !== bDist) return aDist - bDist;
+      const aLocal = resolved && `${a.city} ${a.contact}`.toLowerCase().includes(resolved) ? 0 : 1;
+      const bLocal = resolved && `${b.city} ${b.contact}`.toLowerCase().includes(resolved) ? 0 : 1;
+      return aLocal - bLocal;
+    });
+  }
+
+  if (!resolved) return filtered;
   return [...filtered].sort((a, b) => {
-    const aDirect = `${a.city} ${a.contact}`.toLowerCase().includes(matchQ) ? 0 : 1;
-    const bDirect = `${b.city} ${b.contact}`.toLowerCase().includes(matchQ) ? 0 : 1;
-    return aDirect - bDirect;
+    const aHay = `${a.city} ${a.contact} ${a.notes}`.toLowerCase();
+    const bHay = `${b.city} ${b.contact} ${b.notes}`.toLowerCase();
+    const aScore = rawQ && aHay.includes(rawQ) ? 0 : `${a.city} ${a.contact}`.toLowerCase().includes(resolved) ? 1 : 2;
+    const bScore = rawQ && bHay.includes(rawQ) ? 0 : `${b.city} ${b.contact}`.toLowerCase().includes(resolved) ? 1 : 2;
+    return aScore - bScore;
   });
 }

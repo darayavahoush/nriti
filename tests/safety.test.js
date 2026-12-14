@@ -474,6 +474,11 @@ test('Help directory includes Mumbai/Delhi phone helplines & bridge-note preserv
     const areaData = await areaRes.json();
     assert.match(areaData.referrals[0]?.name || '', /KEM Hospital/i);
 
+    const pinRes = await fetch(`${srv.baseUrl}/api/help?area=560034&lat=12.935&lon=77.624`);
+    const pinData = await pinRes.json();
+    assert.match(pinData.referrals[0]?.name || '', /NIMHANS/i);
+    assert.ok(Number.isFinite(pinData.referrals[0]?.distanceKm));
+
     const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

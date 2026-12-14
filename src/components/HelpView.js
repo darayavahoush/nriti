@@ -1,7 +1,7 @@
 import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
-import { buildClinicalSummaryText, downloadTherapistPdf } from '../lib/therapistPdf.js';
+import { buildClinicalSummaryText, downloadTherapistPdf, downloadSessionIcs } from '../lib/therapistPdf.js';
 
 function formatWhatsappDigits(raw) {
   const digits = String(raw || '').replace(/\D/g, '');
@@ -89,7 +89,7 @@ export function renderHelpView({ state }) {
   section.className = 'stack';
   const lang = state.language || 'en';
 
-  const savedTh = state.myTherapist || { name: '', phone: '', email: '', clinic: '' };
+  const savedTh = state.myTherapist || { name: '', phone: '', email: '', clinic: '', goals: '', nextSession: '' };
   const hasSavedTh = Boolean(savedTh.name || savedTh.phone || savedTh.email);
 
   section.innerHTML = `
@@ -166,18 +166,33 @@ export function renderHelpView({ state }) {
           <label for="mt-email" class="nriti-input-label"><span>Therapist email</span><span class="edit-cue">✏️ Type</span></label>
           <input id="mt-email" type="email" placeholder="e.g. therapist@clinic.in" value="${escapeAttr(savedTh.email)}" />
         </div>
+        <div class="nriti-input-group">
+          <label for="mt-goals" class="nriti-input-label"><span>What do you want to cover next session?</span><span class="edit-cue">✏️ Optional</span></label>
+          <input id="mt-goals" placeholder="e.g. exam panic, family pressure, sleep schedule" value="${escapeAttr(savedTh.goals || '')}" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="mt-next" class="nriti-input-label"><span>Next session date/time (optional reminder)</span><span class="edit-cue">📅 Local only</span></label>
+          <input id="mt-next" type="datetime-local" value="${escapeAttr(savedTh.nextSession || '')}" />
+        </div>
       </div>
       <div class="chips" style="justify-content:flex-start">
-        <label class="check-label"><input type="checkbox" id="mt-inc-scores" checked /><span>Include screening scores</span></label>
-        <label class="check-label"><input type="checkbox" id="mt-inc-ex" checked /><span>Include exercises practiced</span></label>
-        <label class="check-label"><input type="checkbox" id="mt-inc-chat" checked /><span>Include recent Talk themes</span></label>
+        <label class="check-label"><input type="checkbox" id="mt-inc-scores" checked /><span>Screening scores</span></label>
+        <label class="check-label"><input type="checkbox" id="mt-inc-ex" checked /><span>CBT / DBT / Paper tools</span></label>
+        <label class="check-label"><input type="checkbox" id="mt-inc-journal" checked /><span>Journal &amp; inkblots</span></label>
+        <label class="check-label"><input type="checkbox" id="mt-inc-chat" checked /><span>Recent Talk themes</span></label>
       </div>
       <div class="row">
         <button type="button" class="primary" id="mt-pdf">Download Session PDF (.pdf)</button>
-        <button type="button" id="mt-wa" ${hasSavedTh && savedTh.phone ? '' : ''}>WhatsApp Therapist ↗</button>
+        <button type="button" id="mt-wa">WhatsApp Therapist ↗</button>
         <button type="button" id="mt-mail">Email Therapist ↗</button>
         <a class="ext-btn" id="mt-call" href="${savedTh.phone ? `tel:${escapeAttr(savedTh.phone)}` : '#my-therapist-card'}" ${savedTh.phone ? '' : 'hidden'}>Call Therapist</a>
+        <button type="button" class="ghost" id="mt-preview-toggle">Preview &amp; edit brief</button>
         <button type="button" class="ghost" id="mt-copy">Copy summary</button>
+        <button type="button" class="ghost" id="mt-ics">📅 Save session reminder (.ics)</button>
+      </div>
+      <div id="mt-preview-box" class="nriti-input-group" hidden>
+        <label for="mt-preview-text" class="nriti-input-label"><span>Edit anything before sending or saving PDF</span><span class="edit-cue">✏️ Editable</span></label>
+        <textarea id="mt-preview-text" rows="8"></textarea>
       </div>
       <p id="mt-status" class="muted" role="status" style="margin:0"></p>
     </div>
@@ -192,6 +207,20 @@ export function renderHelpView({ state }) {
         </div>
       </div>
       <div id="live-area-actions" class="row" hidden></div>
+      <details class="banner-notice banner-moss" style="font-size:0.9rem">
+        <summary style="cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center">Not sure what to text or say when reaching out? (1-tap scripts)</summary>
+        <div class="stack" style="gap:0.5rem;padding-top:0.45rem">
+          <div class="between" style="gap:0.5rem">
+            <span>“Hi, I’m a college student on a tight budget. Do you have any sliding-scale or supervised trainee slots (around ₹100–₹300) available this week?”</span>
+            <button type="button" class="ghost" data-copy-script="sliding">Copy</button>
+          </div>
+          <div class="between" style="gap:0.5rem">
+            <span>“Hello, I’d like to book an initial 1-on-1 consultation this week (online or near my area). Could you share your earliest slot and student fee?”</span>
+            <button type="button" class="ghost" data-copy-script="intake">Copy</button>
+          </div>
+          <p id="script-copy-status" class="muted" role="status" style="margin:0"></p>
+        </div>
+      </details>
       <div class="row">
         <select id="f-type" aria-label="Filter by type" style="flex:1 1 8rem">
           <option value="">All types</option>
@@ -213,6 +242,8 @@ export function renderHelpView({ state }) {
           <option value="Chandigarh">Chandigarh</option>
           <option value="Pune">Pune</option>
           <option value="Bhopal">Bhopal</option>
+          <option value="Ahmedabad">Ahmedabad</option>
+          <option value="Kochi">Kochi</option>
           <option value="Goa">Goa</option>
         </select>
         <select id="f-cost" aria-label="Filter by cost" style="flex:1 1 7rem">
@@ -249,6 +280,8 @@ export function renderHelpView({ state }) {
       clinic: section.querySelector('#mt-clinic').value.trim(),
       phone: section.querySelector('#mt-phone').value.trim(),
       email: section.querySelector('#mt-email').value.trim(),
+      goals: section.querySelector('#mt-goals').value.trim(),
+      nextSession: section.querySelector('#mt-next').value.trim(),
     };
     setState({ myTherapist: nextTh }, { silent: true });
     const callEl = section.querySelector('#mt-call');
@@ -261,18 +294,51 @@ export function renderHelpView({ state }) {
     return nextTh;
   };
 
-  ['#mt-name', '#mt-clinic', '#mt-phone', '#mt-email'].forEach((id) => {
+  ['#mt-name', '#mt-clinic', '#mt-phone', '#mt-email', '#mt-goals', '#mt-next'].forEach((id) => {
     section.querySelector(id).addEventListener('input', saveTherapistFields);
   });
 
-  const getPrepSummary = () => {
+  let previewDirty = false;
+  const previewBox = section.querySelector('#mt-preview-box');
+  const previewText = section.querySelector('#mt-preview-text');
+  previewText.addEventListener('input', () => {
+    previewDirty = true;
+  });
+
+  const buildFreshSummary = () => {
     const th = saveTherapistFields();
     return buildClinicalSummaryText({
       state: { ...state, myTherapist: th },
       includeScores: section.querySelector('#mt-inc-scores').checked,
       includeExercises: section.querySelector('#mt-inc-ex').checked,
+      includeJournal: section.querySelector('#mt-inc-journal').checked,
       includeChat: section.querySelector('#mt-inc-chat').checked,
+      customGoals: th.goals,
     });
+  };
+
+  const getPrepSummary = () => {
+    if (!previewBox.hidden && previewDirty && previewText.value.trim()) {
+      return previewText.value;
+    }
+    const fresh = buildFreshSummary();
+    if (!previewBox.hidden) previewText.value = fresh;
+    return fresh;
+  };
+
+  ['#mt-inc-scores', '#mt-inc-ex', '#mt-inc-journal', '#mt-inc-chat'].forEach((id) => {
+    section.querySelector(id).addEventListener('change', () => {
+      previewDirty = false;
+      if (!previewBox.hidden) previewText.value = buildFreshSummary();
+    });
+  });
+
+  section.querySelector('#mt-preview-toggle').onclick = () => {
+    previewBox.hidden = !previewBox.hidden;
+    if (!previewBox.hidden) {
+      previewText.value = buildFreshSummary();
+      previewDirty = false;
+    }
   };
 
   const mtStatus = section.querySelector('#mt-status');
@@ -282,6 +348,27 @@ export function renderHelpView({ state }) {
     const ok = downloadTherapistPdf({ state: { ...state, myTherapist: th }, summaryText: getPrepSummary() });
     mtStatus.textContent = ok ? 'Session prep PDF downloaded cleanly to your device.' : 'Could not render PDF on this browser—use Copy summary instead.';
   };
+
+  section.querySelector('#mt-ics').onclick = () => {
+    const th = saveTherapistFields();
+    const ok = downloadSessionIcs({
+      therapistName: th.name || 'Therapist',
+      clinic: th.clinic || '',
+      dateTimeStr: th.nextSession || '',
+    });
+    mtStatus.textContent = ok ? 'Saved .ics calendar reminder for your session.' : 'Pick a valid session date & time first.';
+  };
+
+  section.querySelectorAll('[data-copy-script]').forEach((btn) => {
+    btn.onclick = async () => {
+      const txt =
+        btn.dataset.copyScript === 'sliding'
+          ? 'Hi, I’m a college student on a tight budget. Do you have any sliding-scale or supervised trainee slots (around ₹100–₹300) available this week?'
+          : 'Hello, I’d like to book an initial 1-on-1 consultation this week (online or near my area). Could you share your earliest slot and student fee?';
+      await navigator.clipboard?.writeText(txt).catch(() => {});
+      section.querySelector('#script-copy-status').textContent = 'Outreach message copied—paste into WhatsApp, SMS, or email.';
+    };
+  });
 
   section.querySelector('#mt-wa').onclick = () => {
     const th = saveTherapistFields();
@@ -393,6 +480,8 @@ export function renderHelpView({ state }) {
         type,
         city,
         area,
+        lat: detectedCoords?.lat || '',
+        lon: detectedCoords?.lon || '',
         cost,
         language,
         collegeCode: state.user?.collegeCode || '',
@@ -427,7 +516,10 @@ export function renderHelpView({ state }) {
         card.innerHTML = `
           <div class="between">
             <strong>${r.name}</strong>
-            <span class="badge badge-ochre">${r.priceLabel || r.cost}</span>
+            <div class="row" style="gap:0.35rem">
+              ${Number.isFinite(r.distanceKm) ? `<span class="badge">~${r.distanceKm} km away</span>` : ''}
+              <span class="badge badge-ochre">${r.priceLabel || r.cost}</span>
+            </div>
           </div>
           <span class="muted">${r.type} · ${r.city} · ${r.languages.join(', ')}</span>
           <span>${r.contact} (${r.hours})</span>
@@ -444,6 +536,16 @@ export function renderHelpView({ state }) {
           callLink.textContent = `Call ${r.phone}`;
           callLink.onclick = () => api.trackReferralOpened();
           btnRow.append(callLink);
+
+          const copyNum = document.createElement('button');
+          copyNum.type = 'button';
+          copyNum.className = 'ghost';
+          copyNum.textContent = 'Copy no.';
+          copyNum.onclick = async () => {
+            await navigator.clipboard?.writeText(r.phone).catch(() => {});
+            copyNum.textContent = 'Copied ✓';
+          };
+          btnRow.append(copyNum);
         }
         if (r.whatsapp) {
           const waLink = document.createElement('a');

@@ -10,7 +10,7 @@ export function createHelpRouter(store) {
    * F7 + Campus Help Map: Works both signed in and anonymously (help is always free & accessible).
    */
   router.get('/', (req, res) => {
-    const { type = '', city = '', cost = '', language = '', area = '', collegeCode = '' } = req.query;
+    const { type = '', city = '', cost = '', language = '', area = '', lat = '', lon = '', collegeCode = '' } = req.query;
 
     let resolvedCode = String(collegeCode || '').trim().toUpperCase();
     const auth = req.headers.authorization || '';
@@ -20,7 +20,7 @@ export function createHelpRouter(store) {
     }
 
     const college = resolvedCode ? findCollege(resolvedCode) : null;
-    const referrals = filterReferrals({ type, city, cost, language, area });
+    const referrals = filterReferrals({ type, city, cost, language, area, lat, lon });
     const cities = Array.from(new Set(REFERRALS.map((r) => r.city))).sort();
 
     res.json({

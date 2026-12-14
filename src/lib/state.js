@@ -46,7 +46,7 @@ const defaultState = {
   cachedHelp: null,
   cachedArticles: [],
   pendingFeedback: [],
-  myTherapist: { name: '', phone: '', email: '', clinic: '' },
+  myTherapist: { name: '', phone: '', email: '', clinic: '', goals: '', nextSession: '' },
 };
 
 function loadInitial() {
@@ -99,7 +99,7 @@ export function setState(patch, { silent = false } = {}) {
         cachedHelp: state.cachedHelp,
         cachedArticles: state.cachedArticles,
         pendingFeedback: state.pendingFeedback || [],
-        myTherapist: state.myTherapist || { name: '', phone: '', email: '', clinic: '' },
+        myTherapist: state.myTherapist || { name: '', phone: '', email: '', clinic: '', goals: '', nextSession: '' },
       }),
     );
   } catch {
