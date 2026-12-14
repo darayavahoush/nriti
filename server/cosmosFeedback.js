@@ -51,7 +51,7 @@ export async function saveFeedbackToCosmos(entry) {
 }
 
 /**
- * Queries the latest pilot feedback entries directly from Azure Cosmos DB.
+ * Lists the latest pilot feedback entries directly from Azure Cosmos DB via Document Feed.
  */
 export async function listFeedbackFromCosmos(limit = 200) {
   const { endpoint, key, database, container } = config.cosmos || {};
@@ -59,31 +59,51 @@ export async function listFeedbackFromCosmos(limit = 200) {
 
   const resourceId = `dbs/${database}/colls/${container}`;
   const url = `${endpoint}/${resourceId}/docs`;
-  const date = new Date().toUTCString();
-  const auth = buildCosmosAuthHeader({ verb: 'POST', resourceType: 'docs', resourceId, date, key });
   const safeLimit = Math.max(1, Math.min(500, Number(limit) || 200));
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
+  const docs = [];
+  let continuation = null;
+
+  do {
+    const date = new Date().toUTCString();
+    const auth = buildCosmosAuthHeader({ verb: 'GET', resourceType: 'docs', resourceId, date, key });
+    const headers = {
       Authorization: auth,
       'x-ms-date': date,
       'x-ms-version': COSMOS_API_VERSION,
-      'x-ms-documentdb-isquery': 'True',
-      'x-ms-documentdb-query-enablecrosspartition': 'True',
-      'Content-Type': 'application/query+json',
-    },
-    body: JSON.stringify({
-      query: `SELECT TOP ${safeLimit} c.id, c.rating, c.category, c.message, c.route, c.theme, c.language, c.createdAt FROM c ORDER BY c.createdAt DESC`,
-    }),
-    signal: AbortSignal.timeout(6000),
-  });
+      'x-ms-max-item-count': String(safeLimit),
+    };
+    if (continuation) headers['x-ms-continuation'] = continuation;
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    throw new Error(`Cosmos query failed (${res.status}): ${body.slice(0, 200)}`);
-  }
+    const res = await fetch(url, {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(6000),
+    });
 
-  const data = await res.json();
-  return Array.isArray(data?.Documents) ? data.Documents : [];
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Cosmos read failed (${res.status}): ${body.slice(0, 200)}`);
+    }
+
+    const data = await res.json();
+    if (Array.isArray(data?.Documents)) {
+      for (const d of data.Documents) {
+        docs.push({
+          id: d.id,
+          rating: d.rating,
+          category: d.category,
+          message: d.message,
+          route: d.route,
+          theme: d.theme,
+          language: d.language,
+          createdAt: d.createdAt,
+        });
+      }
+    }
+    continuation = res.headers.get('x-ms-continuation');
+  } while (continuation && docs.length < safeLimit * 2);
+
+  docs.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+  return docs.slice(0, safeLimit);
 }
