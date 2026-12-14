@@ -9,6 +9,7 @@ const defaultState = {
   fontStyle: 'editorial', // 'editorial' | 'clean' | 'storybook'
   fontScale: 'regular', // 'regular' | 'large'
   paperGrain: true,
+  soundFx: true,
   currentRoute: 'welcome',
   learnTab: 'toolkit',
   therapyTool: 'cyclic_sigh',
@@ -81,6 +82,7 @@ export function setState(patch, { silent = false } = {}) {
         fontStyle: state.fontStyle,
         fontScale: state.fontScale,
         paperGrain: state.paperGrain,
+        soundFx: state.soundFx,
         moodLogs: state.moodLogs,
         journalEntries: state.journalEntries,
         abcEntries: state.abcEntries,

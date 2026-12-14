@@ -45,6 +45,82 @@ function isExplicitToolRequest(text) {
  * Used immediately when the user explicitly requests a tool, OR after Nriti has explored
  * the situation with them first (userTurns >= 2).
  */
+function getCompletedActionsFromHistory(history = []) {
+  const done = new Set();
+  for (const m of history) {
+    if (m?.sender !== 'user' || typeof m.text !== 'string') continue;
+    const l = m.text.toLowerCase();
+    if (/^i paused before reacting/.test(l)) done.add('stop');
+    if (/^i sorted my thoughts/.test(l)) done.add('worry_control');
+    if (/^i wrote my thought check/.test(l)) done.add('abc');
+    if (/^my kind sentence to myself/.test(l)) done.add('self_compassion');
+    if (/^my gentle step right now/.test(l)) done.add('rain');
+    if (/^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(l)) done.add('paper');
+  }
+  return done;
+}
+
+function buildConclusionActivities(situation) {
+  const catalog = {
+    relationship: [
+      { id: 'radical_acceptance', tab: 'toolkit', tool: 'radical_acceptance', focusTarget: 'th-detail', label: 'Letting go without liking it (Radical Acceptance)', why: 'Stop burning energy arguing with what already happened so you can protect your peace.' },
+      { id: 'paper_closure', tab: 'paper', paperPromptId: 'brain_dump', focusTarget: 'paper-prompt-card', label: 'Uncensored Tear-Up Paper Brain Dump', why: 'Write the unsent truth on paper, close the chapter physically, and put the phone down.' },
+      { id: 'values_compass', tab: 'toolkit', tool: 'values_compass', focusTarget: 'th-detail', label: 'Rebuild Your Next 24 Hours (Values Compass)', why: 'Pick one tiny friend, hobby, or rest habit that feeds the life you actually want.' },
+    ],
+    body_shaming: [
+      { id: 'whole_circles', tab: 'paper', paperPromptId: 'whole_circles', focusTarget: 'whole-circles-stage', label: 'Draw Your 8 Whole-Self Circles', why: 'Shrink cruel comments into 1 tiny circle surrounded by 7 true strengths of yours.' },
+      { id: 'mirror', tab: 'toolkit', focusTarget: 'mirror-card', label: 'Mirror & Own-Voice Kindness Check', why: 'Look gently at yourself for 30 seconds and swap their voice for a grounded one.' },
+      { id: 'help', route: 'help', label: 'Talk to an affordable therapist (₹500+)', why: 'Take this weight off campus gossip to someone safely on your side.' },
+    ],
+    worthlessness: [
+      { id: 'whole_circles', tab: 'paper', paperPromptId: 'whole_circles', focusTarget: 'whole-circles-stage', label: 'Whole-Picture Circles Exercise', why: 'See visually that one mistake is never the whole circle of who you are.' },
+      { id: 'abc', tab: 'toolkit', tool: 'abc', focusTarget: 'th-detail', label: 'Put the Harsh Thought on Trial (ABC)', why: 'Challenge the "I am not enough" story with actual facts on paper.' },
+      { id: 'sleep_music', tab: 'sleep', focusTarget: 'sleep-card', label: 'Rest Mode (60 BPM Sound + Own Voice)', why: 'Drop mental fatigue with steady 60 BPM soundscapes.' },
+    ],
+    overthinking: [
+      { id: 'worry_control', tab: 'paper', paperPromptId: 'control_circles', focusTarget: 'paper-prompt-card', label: 'Circle of Control Brain Dump (Paper)', why: 'Separate tonight’s noise from one small controllable step.' },
+      { id: 'defusion', tab: 'toolkit', tool: 'defusion', focusTarget: 'th-detail', label: 'Pop Sticky Thoughts (Cognitive Defusion)', why: 'Put the looping "what-if" inside a floating bubble and watch it drift.' },
+      { id: 'games', tab: 'games', focusTarget: 'games-stage', label: 'Play a 45s Focus Reset Game', why: 'Interrupt mental spinning with quick tactile visual engagement.' },
+    ],
+    academics: [
+      { id: 'games', tab: 'games', focusTarget: 'games-stage', label: '45s Dopamine Warm-Up (8 Focus Games)', why: 'Break exam freeze first before trying to stare at textbooks.' },
+      { id: 'timer', tab: 'toolkit', focusTarget: 'task-breaker-card', label: 'Embarrassingly Small 5-Min Study Timer', why: 'Open literally one heading or two questions for 5 minutes only.' },
+      { id: 'jpmr', tab: 'toolkit', tool: 'jpmr', focusTarget: 'th-detail', label: 'Drop Exam Shoulder Tension (JPMR)', why: 'Release clenched jaw and tight shoulders so your brain slows down.' },
+    ],
+    anxiety: [
+      { id: 'cyclic_sigh', tab: 'toolkit', tool: 'cyclic_sigh', focusTarget: 'th-detail', label: '60s Cyclic Sighing Reset', why: 'Physiological double-inhale slows your heart rate faster than overthinking.' },
+      { id: 'grounding', tab: 'toolkit', tool: 'grounding', focusTarget: 'th-detail', label: '5-4-3-2-1 Room Sensory Safari', why: 'Pull attention out of your chest back into solid objects in your room.' },
+      { id: 'help', route: 'help', label: 'Browse Free & Low-Cost Therapists', why: 'Connect with a real human counsellor without waiting on college staff.' },
+    ],
+  };
+  return catalog[situation] || [
+    { id: 'grounding', tab: 'toolkit', tool: 'grounding', focusTarget: 'th-detail', label: '5-4-3-2-1 Sensory Grounding', why: 'Anchor yourself gently back into your room right now.' },
+    { id: 'paper_dump', tab: 'paper', paperPromptId: 'brain_dump', focusTarget: 'paper-prompt-card', label: 'Empty Your Head on Real Paper', why: 'Put what keeps circling onto physical paper so your phone can close.' },
+    { id: 'help', route: 'help', label: 'Real Therapists & Listening Lines', why: 'Speak with an independent counsellor anytime you want human backing.' },
+  ];
+}
+
+function isGoingInCircles(text, history = [], explicit = false, recentActionMatch = null, completedActions = new Set()) {
+  if (explicit) return false;
+  const userMsgs = history.filter((m) => m.sender === 'user');
+  if (userMsgs.length < 4) return false;
+  const lastTwoAssistant = history.filter((m) => m.sender === 'assistant').slice(-2);
+  if (lastTwoAssistant.some((m) => /circling the same|pick 1 activity below|talking in circles|close talk-mode/i.test(m.text))) {
+    return false;
+  }
+  const lower = String(text || '').toLowerCase();
+  if (/^(i sorted|i wrote|i paused|my kind|my gentle|i just did)/i.test(lower)) return false;
+
+  const alreadyCompletedMatch = recentActionMatch && completedActions.has(recentActionMatch.type);
+  const currentSit = matchSituationStr(lower);
+  const priorSameSitCount = currentSit
+    ? userMsgs.filter((m) => matchSituationStr(String(m.text || '').toLowerCase()) === currentSit).length
+    : 0;
+  const loopingCue = /\b(still|again|stuck|circl|same\s+thing|move\s+on|can'?t\s+stop|idk|dont\s+know|don'?t\s+know|what\s+now|tired\s+of)\b/.test(lower);
+  if (recentActionMatch && !alreadyCompletedMatch && priorSameSitCount < 2) return false;
+  return userMsgs.length >= 5 || (userMsgs.length >= 4 && loopingCue);
+}
+
 export function detectSuggestedAction(text, history = []) {
   const allRecent = [
     ...history.slice(-4).filter((m) => m.sender === 'user').map((m) => m.text),
@@ -53,13 +129,14 @@ export function detectSuggestedAction(text, history = []) {
   const lower = String(text || '').toLowerCase();
   if (
     /^i just did .* on paper|wrote it on paper|drew (the )?(8 )?circles/.test(lower) ||
-    /^i sorted my thoughts —|^i wrote my thought check —|^i paused before reacting —|^my kind sentence to myself:/.test(lower)
+    /^i sorted my thoughts —|^i wrote my thought check —|^i paused before reacting —|^my kind sentence to myself:|^my gentle step right now:/.test(lower)
   ) {
     return null;
   }
   const contextLower = allRecent.toLowerCase();
   const userTurns = history.filter((m) => m.sender === 'user').length;
   const explicit = isExplicitToolRequest(text);
+  const completedActions = getCompletedActionsFromHistory(history);
 
   // Explicit tool requests or emergency-panic physiological signals trigger immediately
   if (/\b(cyclic\s+sigh|physiological\s+sigh|double\s+inhale|hyperventilat|can'?t\s+breathe|panic\s+attack)\b/.test(lower)) {
@@ -151,7 +228,7 @@ export function detectSuggestedAction(text, history = []) {
     if (/\b(too\s+embarrassed\s+to\s+go|hiding\s+in\s+my\s+room|avoiding\s+everyone|skipping\s+class\s+out\s+of\s+(fear|shame))\b/.test(str)) {
       return { type: 'opposite_action', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(can'?t\s+accept|cannot\s+accept|not\s+fair|shouldn'?t\s+have\s+happened|already\s+happened|breakup|dumped|rejected\s+me)\b/.test(str)) {
+    if (/\b(can'?t\s+accept|cannot\s+accept|not\s+fair|shouldn'?t\s+have\s+happened|already\s+happened|breakup|dumped|rejected\s+me|toxic\s+(friend|friendship|relationship|person)|move\s+on\s+from|let\s+go\s+of)\b/.test(str)) {
       return { type: 'radical_acceptance', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(heart\s+(is\s+)?racing|pounding|shaking|panicky|panicking|freaking\s+out)\b/.test(str)) {
@@ -181,7 +258,33 @@ export function detectSuggestedAction(text, history = []) {
     return null;
   };
 
-  return matchSituationToAction(lower) || matchSituationToAction(contextLower);
+  const directMatch = matchSituationToAction(lower);
+  const sit = inferSituation(text, history);
+
+  // If the conversation is starting to circle after exploration, surface a conclusion + curated menu
+  if (isGoingInCircles(text, history, explicit, directMatch, completedActions)) {
+    return {
+      type: 'summary_menu',
+      autoStart: false,
+      route: 'learn',
+      tab: 'toolkit',
+      situation: sit,
+      items: buildConclusionActivities(sit),
+    };
+  }
+
+  if (directMatch && !completedActions.has(directMatch.type)) {
+    return directMatch;
+  }
+
+  // Only look back into prior context for early follow-ups and NEVER re-trigger completed tools
+  if (userTurns <= 2) {
+    const contextMatch = matchSituationToAction(contextLower);
+    if (contextMatch && !completedActions.has(contextMatch.type)) {
+      return contextMatch;
+    }
+  }
+  return null;
 }
 
 function getMythMood(situation, suggestedAction, text = '') {
@@ -375,7 +478,47 @@ export async function generateSupportReply({
   };
 }
 
+function matchSituationStr(str) {
+  if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|fat|ugly|skinny|appearance|looks|weight)\b/.test(str)) {
+    return 'body_shaming';
+  }
+  if (/\b(worthless|useless|not\s+good\s+enough|hate\s+myself|failure|stupid|ashamed)\b/.test(str)) {
+    return 'worthlessness';
+  }
+  if (/\b(breakup|dumped|ex|ignored\s+me|ghosted|toxic\s+(friend|friendship|relationship|person)|move\s+on\s+from|let\s+go\s+of|boundary|boundaries|friendship|fight\s+with\s+(my\s+)?(gf|bf|partner|friend|friends|parents|mom|dad|roommate))\b/.test(str)) {
+    return 'relationship';
+  }
+  if (/\b(exam|exams|study|studies|marks|grades|backlog|assignment|fail|viva|placement|career)\b/.test(str)) {
+    return 'academics';
+  }
+  if (/\b(lonely|alone|no\s+one|idk\s+anyone|left\s+out|isolated|akela)\b/.test(str)) {
+    return 'loneliness';
+  }
+  if (/\b(scared|anxious|anxiety|panic|panicky|worried|nervous|ghabrahat|heart\s+(is\s+)?racing|pounding)\b/.test(str)) {
+    return 'anxiety';
+  }
+  if (/\b(overthinking|thoughts\s+won'?t\s+stop|mind\s+won'?t\s+stop|spinning|looping|what[\s-]if)\b/.test(str)) {
+    return 'overthinking';
+  }
+  if (/\b(angry|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa)\b/.test(str)) {
+    return 'anger';
+  }
+  if (/\b(sleep|insomnia|4\s*am|4am|neend|tired|exhausted)\b/.test(str)) {
+    return 'sleep';
+  }
+  if (/\b(down|sad|low|empty|cry|heavy|udaas)\b/.test(str)) {
+    return 'low_mood';
+  }
+  return null;
+}
+
 function inferSituation(text, history = []) {
+  const lower = String(text || '').toLowerCase();
+  const recentMatch = !isDurationAnswer(lower) && lower.trim().split(/\s+/).length >= 3
+    ? matchSituationStr(lower)
+    : null;
+  if (recentMatch) return recentMatch;
+
   const combined = [
     ...history.filter((m) => m.sender === 'user').map((m) => m.text),
     text,
@@ -383,37 +526,7 @@ function inferSituation(text, history = []) {
     .join(' ')
     .toLowerCase();
 
-  if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|fat|ugly|skinny|appearance|looks|weight)\b/.test(combined)) {
-    return 'body_shaming';
-  }
-  if (/\b(worthless|useless|not\s+good\s+enough|hate\s+myself|failure|stupid|ashamed)\b/.test(combined)) {
-    return 'worthlessness';
-  }
-  if (/\b(breakup|dumped|ex|ignored\s+me|ghosted|fight\s+with\s+(my\s+)?(gf|bf|partner|friend|parents|mom|dad|roommate))\b/.test(combined)) {
-    return 'relationship';
-  }
-  if (/\b(exam|exams|study|studies|marks|grades|backlog|assignment|fail|viva|placement|career)\b/.test(combined)) {
-    return 'academics';
-  }
-  if (/\b(lonely|alone|no\s+one|idk\s+anyone|left\s+out|isolated|akela)\b/.test(combined)) {
-    return 'loneliness';
-  }
-  if (/\b(scared|anxious|anxiety|panic|panicky|worried|nervous|ghabrahat|heart\s+(is\s+)?racing|pounding)\b/.test(combined)) {
-    return 'anxiety';
-  }
-  if (/\b(overthinking|thoughts\s+won'?t\s+stop|mind\s+won'?t\s+stop|spinning|looping|what[\s-]if)\b/.test(combined)) {
-    return 'overthinking';
-  }
-  if (/\b(angry|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa)\b/.test(combined)) {
-    return 'anger';
-  }
-  if (/\b(sleep|insomnia|4\s*am|4am|neend|tired|exhausted)\b/.test(combined)) {
-    return 'sleep';
-  }
-  if (/\b(down|sad|low|empty|cry|heavy|udaas)\b/.test(combined)) {
-    return 'low_mood';
-  }
-  return 'general';
+  return matchSituationStr(combined) || 'general';
 }
 
 function isDurationAnswer(text) {
@@ -509,6 +622,21 @@ function buildTherapistDialogue({
     const lineMatch = text.match(/to myself:\s*"([^"]*)"/i);
     const line = lineMatch?.[1]?.trim();
     return `Holding onto "${line || 'that kindness'}" takes real strength when someone hurts you. If that harsh voice tries returning later tonight, what real-world anchor (water, music, texting someone safe) keeps you steady?`;
+  }
+
+  if (suggestedAction?.type === 'summary_menu') {
+    const firstTopic = history.find((m) => m.sender === 'user' && !/^i (sorted|wrote|paused)|^my kind/i.test(m.text))?.text || '';
+    const snippet = firstTopic ? firstTopic.slice(0, 56).replace(/["\n]/g, '').trim() : 'what you shared';
+    const sitLabels = {
+      relationship: 'protecting your peace & stepping out of a draining friendship/bond',
+      body_shaming: 'quietly holding your ground against cruel comments',
+      worthlessness: 'pushing back against harsh self-judgment',
+      overthinking: 'pulling your head out of exhausting midnight "what-ifs"',
+      academics: 'breaking exam/workload freeze cleanly',
+      anxiety: 'letting your nervous system climb down from high alert',
+    };
+    const coreMeaning = sitLabels[situation] || 'moving out of mental fatigue toward one real step';
+    return `Here is what stands out from our talk—you started around "${snippet}${firstTopic.length > 56 ? '…' : ''}", and the heart of it is ${coreMeaning}. Going around the same loop in chat will just tire you out tonight, so let's close talk-mode gently and pick 1 hands-on activity below:`;
   }
 
   // 1. Explicit tool request -> punchy direct handoff
@@ -638,8 +766,8 @@ function buildTherapistDialogue({
       "You don't have to fix the whole semester tonight. Does the stress feel more like fear of failing, or falling behind?",
     ],
     relationship: [
-      "Conflict with people close to you stings. Pause with the exercise below first—what do you actually wish they understood?",
-      "Makes sense you're shaken. Cool down with the steps below—what feels safest for tonight: space, or writing out a calm boundary?",
+      "Letting go of someone who kept hurting you hurts—and wanting a clean boundary is wise. Walk through the Radical Acceptance steps below: what would quiet space from her actually give you back this week?",
+      "Makes total sense you want out of that cycle. Once a toxic friendship takes more peace than it gives, walking away is self-respect—what small boundary closes that door softly tonight?",
     ],
     loneliness: [
       "Day-after-day loneliness wears you down. Did moving somewhere new trigger this, or have people felt distant lately?",

@@ -1,6 +1,8 @@
 import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
 import { setState, clearAllLocalState } from '../lib/state.js';
+import { getSleepAudioStatus, startMoodAmbient } from '../lib/sleepAudio.js';
+import { playMoodChatSound } from '../lib/soundFx.js';
 
 const THEME_OPTIONS = [
   { id: 'monsoon', name: 'Monsoon Verandah', desc: 'Rain droplets, mist & hot chai', img: '/assets/scene-monsoon.jpg', colors: ['#0d3538', '#196b65', '#f4b860'] },
@@ -22,6 +24,7 @@ export function renderSettingsView({ state, onNavigate }) {
   const fontStyle = state.fontStyle || 'editorial';
   const fontScale = state.fontScale || 'regular';
   const paperGrain = state.paperGrain !== false;
+  const soundFx = state.soundFx !== false;
   const examOn = Boolean(state.user?.examSeasonMode);
 
   section.innerHTML = `
@@ -64,6 +67,11 @@ export function renderSettingsView({ state, onNavigate }) {
       <label class="check-label">
         <input type="checkbox" id="s-grain" ${paperGrain ? 'checked' : ''} />
         <span>Subtle textured paper finish</span>
+      </label>
+
+      <label class="check-label">
+        <input type="checkbox" id="s-sfx" ${soundFx ? 'checked' : ''} />
+        <span>Mood chat sounds &amp; tactile tones</span>
       </label>
 
       <div class="field">
@@ -111,9 +119,18 @@ export function renderSettingsView({ state, onNavigate }) {
 
   section.querySelectorAll('[data-theme-pick]').forEach((btn) => {
     btn.onclick = () => {
-      setState({ theme: btn.dataset.themePick });
+      const nextTheme = btn.dataset.themePick;
+      playMoodChatSound(nextTheme, 'tap', state.soundFx !== false);
+      if (getSleepAudioStatus().isPlaying) {
+        startMoodAmbient(nextTheme);
+      }
+      setState({ theme: nextTheme });
     };
   });
+
+  section.querySelector('#s-sfx').onchange = (e) => {
+    setState({ soundFx: e.target.checked });
+  };
 
   section.querySelector('#s-font').onchange = (e) => {
     setState({ fontStyle: e.target.value });

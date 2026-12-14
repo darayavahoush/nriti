@@ -63,15 +63,17 @@ function initParticles(theme, w, h) {
       });
     }
   } else if (theme === 'chaiwood' || theme === 'victorian') {
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 48; i++) {
+      const isLeaf = i % 3 === 0;
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 1.4 + Math.random() * 2.8,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: -0.08 - Math.random() * 0.2,
+        r: isLeaf ? 5 + Math.random() * 6 : 1.5 + Math.random() * 2.8,
+        vx: isLeaf ? 0.25 + (Math.random() - 0.5) * 0.35 : (Math.random() - 0.5) * 0.22,
+        vy: isLeaf ? 0.28 + Math.random() * 0.35 : -0.12 - Math.random() * 0.22,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.22 + Math.random() * 0.34,
+        alpha: isLeaf ? 0.34 + Math.random() * 0.24 : 0.24 + Math.random() * 0.36,
+        isLeaf,
       });
     }
   } else if (theme === 'fantasy') {
@@ -177,9 +179,13 @@ function drawFrame(animate = true) {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.phase);
-        ctx.fillStyle = `rgba(255, 168, 196, ${p.alpha})`;
+        ctx.fillStyle = `rgba(255, 168, 200, ${p.alpha})`;
         ctx.beginPath();
-        ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.moveTo(0, -p.r);
+        ctx.quadraticCurveTo(p.r * 0.9, -p.r * 0.2, p.r * 0.35, p.r * 0.85);
+        ctx.lineTo(0, p.r * 0.55);
+        ctx.lineTo(-p.r * 0.35, p.r * 0.85);
+        ctx.quadraticCurveTo(-p.r * 0.9, -p.r * 0.2, 0, -p.r);
         ctx.fill();
         ctx.restore();
       } else {
@@ -217,17 +223,38 @@ function drawFrame(animate = true) {
     }
   } else if (currentTheme === 'chaiwood' || currentTheme === 'victorian') {
     for (const p of particles) {
-      p.phase += 0.025;
-      const a = p.alpha * (0.5 + 0.5 * Math.sin(p.phase));
-      ctx.fillStyle = currentTheme === 'victorian' ? `rgba(235, 196, 122, ${a})` : `rgba(246, 206, 134, ${a})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      p.phase += 0.024;
+      const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+      if (p.isLeaf) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.sin(p.phase) * 0.65);
+        ctx.fillStyle = currentTheme === 'victorian'
+          ? `rgba(186, 152, 74, ${a})`
+          : `rgba(92, 168, 108, ${a})`;
+        ctx.beginPath();
+        ctx.moveTo(-p.r, 0);
+        ctx.quadraticCurveTo(0, -p.r * 0.85, p.r, 0);
+        ctx.quadraticCurveTo(0, p.r * 0.85, -p.r, 0);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = currentTheme === 'victorian'
+          ? `rgba(235, 196, 122, ${a})`
+          : `rgba(246, 206, 134, ${a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (animate) {
-        p.x += p.vx;
+        p.x += p.vx + Math.sin(p.phase) * 0.22;
         p.y += p.vy;
-        if (p.y < -8) {
-          p.y = h + 8;
+        if (p.y < -12) {
+          p.y = h + 12;
+          p.x = Math.random() * w;
+        }
+        if (p.y > h + 14) {
+          p.y = -12;
           p.x = Math.random() * w;
         }
       }

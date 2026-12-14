@@ -3,6 +3,9 @@ import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 import { startListening, speakReply, isSpeechRecognitionSupported } from '../lib/voice.js';
 import { downloadLockScreenCard } from '../lib/lockCard.js';
+import { getSleepAudioStatus, startMoodAmbient, stopSleepMusic } from '../lib/sleepAudio.js';
+import { playMoodChatSound } from '../lib/soundFx.js';
+import { decorateWithOrnaments } from '../lib/themeOrnaments.js';
 
 const STARTERS = [
   "I'm scared & my heart is racing",
@@ -37,9 +40,12 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   const section = document.createElement('section');
   section.className = 'stack';
   const lang = state.language || 'en';
+  const theme = state.theme || 'monsoon';
+  const soundFxEnabled = state.soundFx !== false;
   const msgs = state.messages || [];
   const isTyping = Boolean(state.isTyping);
-  const avatarImg = MOOD_AVATARS[state.theme] || '/assets/scene-monsoon.jpg';
+  const avatarImg = MOOD_AVATARS[theme] || '/assets/scene-monsoon.jpg';
+  const audioStatus = getSleepAudioStatus();
   let inlineTimer = null;
   const stopInlineTimer = () => {
     clearInterval(inlineTimer);
@@ -60,11 +66,16 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
               <span class="muted"><span class="status-dot" aria-hidden="true"></span>Nriti · AI listener (not a therapist)</span>
             </div>
           </div>
-          ${
-            msgs.length > 0
-              ? `<button type="button" class="ghost" id="btn-delete-chat" style="min-height:48px;font-size:0.86rem">${t(lang, 'deleteChatBtn')}</button>`
-              : ''
-          }
+          <div class="row">
+            <button type="button" class="ghost" id="chat-sound-toggle" aria-pressed="${String(audioStatus.isPlaying)}" style="min-height:48px;font-size:0.86rem">
+              ${audioStatus.isPlaying ? 'Sound: On' : 'Mood sound'}
+            </button>
+            ${
+              msgs.length > 0
+                ? `<button type="button" class="ghost" id="btn-delete-chat" style="min-height:48px;font-size:0.86rem">${t(lang, 'deleteChatBtn')}</button>`
+                : ''
+            }
+          </div>
         </div>
 
         ${state.gentleWrapUp ? `<div class="banner-notice">${t(lang, 'wrapUpBanner')}</div>` : ''}
@@ -174,11 +185,22 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   `;
 
   const logEl = section.querySelector('#chat-log');
+  decorateWithOrnaments(section.querySelector('#chat-form'), theme);
+  section.querySelector('#chat-sound-toggle').onclick = () => {
+    const st = getSleepAudioStatus();
+    if (st.isPlaying) {
+      stopSleepMusic();
+    } else {
+      startMoodAmbient(theme);
+    }
+    setState({ theme });
+  };
   if (msgs.length === 0 && !isTyping) {
     const empty = document.createElement('div');
     empty.className = 'msg';
     empty.textContent =
       "Hey—I'm an AI here to help you step by step. Zero jargon. What's going on right now?";
+    decorateWithOrnaments(empty, theme);
     logEl.append(empty);
   } else {
     let lastMythId = null;
@@ -205,11 +227,16 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         cite.textContent = `Reviewed source: ${m.citedArticles[0].title} (${m.citedArticles[0].reviewerName}, ${m.citedArticles[0].reviewedAt})`;
         bubble.append(cite);
       }
+      if (m.sender === 'assistant' && m.riskLevel !== 'urgent') {
+        decorateWithOrnaments(bubble, theme);
+      }
       logEl.append(bubble);
 
       const isLatest = idx === msgs.length - 1 && !isTyping;
       if (m.sender === 'assistant' && m.suggestedAction) {
-        logEl.append(buildActionCard(m.suggestedAction, isLatest));
+        const actionCard = buildActionCard(m.suggestedAction, isLatest);
+        if (isLatest) decorateWithOrnaments(actionCard, theme);
+        logEl.append(actionCard);
       } else if (m.sender === 'assistant' && !m.suggestedAction && isLatest && m.riskLevel !== 'urgent') {
         const quickBox = document.createElement('div');
         quickBox.className = 'chips';
@@ -230,6 +257,54 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   function buildActionCard(action, isLatest) {
     const card = document.createElement('div');
     card.className = isLatest ? 'inline-calm-card is-latest' : 'inline-calm-card';
+
+    if (action.type === 'summary_menu') {
+      const items = Array.isArray(action.items) ? action.items : [];
+      card.innerHTML = `
+        <div class="between">
+          <strong class="calm-card-title">Where we landed — pick 1 hands-on activity</strong>
+          <span class="badge">Wrap-up roadmap</span>
+        </div>
+        <p style="margin:0">Talking further right now will just loop the same feeling. Choose one step below to close tonight cleanly:</p>
+        <div class="summary-roadmap-list">
+          ${items
+            .map(
+              (item, idx) => `
+              <button type="button" class="summary-roadmap-btn" data-sum-idx="${idx}">
+                <strong>${idx + 1}. ${item.label} →</strong>
+                <span class="muted" style="font-size:0.86rem">${item.why}</span>
+              </button>`,
+            )
+            .join('')}
+        </div>
+        <div class="row">
+          <button type="button" class="ghost" id="sum-pocket-card">Save pocket calm card &amp; step off screen</button>
+        </div>
+      `;
+      card.querySelectorAll('[data-sum-idx]').forEach((btn) => {
+        btn.onclick = () => {
+          playMoodChatSound(theme, 'tap', soundFxEnabled);
+          const item = items[Number(btn.dataset.sumIdx)];
+          if (!item) return;
+          if (item.route === 'help') {
+            onNavigate('help');
+            return;
+          }
+          setState({
+            learnTab: item.tab || 'toolkit',
+            ...(item.tool ? { therapyTool: item.tool } : {}),
+            ...(item.paperPromptId ? { paperPromptId: item.paperPromptId } : {}),
+            focusTarget: item.focusTarget || 'th-detail',
+          });
+          onNavigate('learn');
+        };
+      });
+      card.querySelector('#sum-pocket-card').onclick = () => {
+        playMoodChatSound(theme, 'tap', soundFxEnabled);
+        downloadLockScreenCard({ theme });
+      };
+      return card;
+    }
 
     if (action.type === 'breathe') {
       if (!isLatest) {
@@ -949,6 +1024,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   async function submitText(text) {
     if (!text || state.isTyping) return;
     stopInlineTimer();
+    playMoodChatSound(theme, 'send', soundFxEnabled);
     const nextMsgs = [...(state.messages || []), { sender: 'user', text }];
     setState({ messages: nextMsgs, isTyping: true });
 
@@ -965,6 +1041,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         }),
         minPause,
       ]);
+      playMoodChatSound(theme, 'receive', soundFxEnabled);
       setState({
         isTyping: false,
         sessionId: res.sessionId,

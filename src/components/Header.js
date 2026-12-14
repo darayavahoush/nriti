@@ -1,5 +1,7 @@
 import { t } from '../i18n/strings.js';
-import { setState } from '../lib/state.js';
+import { getState, setState } from '../lib/state.js';
+import { getSleepAudioStatus, startMoodAmbient } from '../lib/sleepAudio.js';
+import { playMoodChatSound } from '../lib/soundFx.js';
 
 const THEMES = [
   { id: 'monsoon', label: 'Monsoon' },
@@ -41,6 +43,11 @@ export function renderHeader({ language, theme = 'monsoon', onOpenHelp, onOpenFe
   themeBtn.setAttribute('aria-label', `Current mood: ${THEMES[currentIdx].label}. Tap to switch to ${nextTheme.label}.`);
   themeBtn.textContent = `Mood: ${THEMES[currentIdx].label}`;
   themeBtn.onclick = () => {
+    const st = getState();
+    playMoodChatSound(nextTheme.id, 'tap', st.soundFx !== false);
+    if (getSleepAudioStatus().isPlaying) {
+      startMoodAmbient(nextTheme.id);
+    }
     setState({ theme: nextTheme.id });
   };
 

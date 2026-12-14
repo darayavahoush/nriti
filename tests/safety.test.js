@@ -376,3 +376,62 @@ test('Multi-turn therapist listening: scared -> bodyshamed -> called fat -> 2 we
     await srv.close();
   }
 });
+
+test('Conversational coherence: never re-triggers completed STOP exercise, wraps circular chats into summary_menu', async () => {
+  const srv = await startTestServer();
+  try {
+    const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collegeCode: 'INDEPENDENT', nickname: 'Sam', isAdult: true, consentAccepted: true }),
+    });
+    const { token } = await joinRes.json();
+
+    const s1 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ text: 'I am angry and about to snap at my friend' }),
+    });
+    const d1 = await s1.json();
+    assert.equal(d1.suggestedAction?.type, 'stop');
+
+    const s2 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        sessionId: d1.sessionId,
+        text: 'I paused before reacting — Urge was: "text her angrily" | Safer choice: "Wait 20 mins before acting"',
+      }),
+    });
+    const d2 = await s2.json();
+    assert.match(d2.reply, /Wait 20 mins before acting/i);
+
+    const s3 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        sessionId: d1.sessionId,
+        text: 'I wanna move on from this toxic friendship I had with her',
+      }),
+    });
+    const d3 = await s3.json();
+    assert.notEqual(d3.suggestedAction?.type, 'stop');
+
+    await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'she keeps blaming me for everything anyway' }),
+    });
+
+    const s5 = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionId: d1.sessionId, text: 'I feel stuck in the same thing still' }),
+    });
+    const d5 = await s5.json();
+    assert.equal(d5.suggestedAction?.type, 'summary_menu');
+    assert.ok(Array.isArray(d5.suggestedAction?.items) && d5.suggestedAction.items.length >= 3);
+  } finally {
+    await srv.close();
+  }
+});

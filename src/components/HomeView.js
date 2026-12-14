@@ -3,8 +3,10 @@ import { api } from '../lib/api.js';
 import { setState } from '../lib/state.js';
 import { startListening, isSpeechRecognitionSupported } from '../lib/voice.js';
 import { getStickerArt } from '../lib/stickers.js';
-import { AMBIENT_MODES, startSleepMusic, stopSleepMusic, getSleepAudioStatus } from '../lib/sleepAudio.js';
+import { AMBIENT_MODES, startSleepMusic, startMoodAmbient, stopSleepMusic, getSleepAudioStatus } from '../lib/sleepAudio.js';
 import { downloadLockScreenCard, REAL_HUMAN_PINGS } from '../lib/lockCard.js';
+import { playMoodChatSound } from '../lib/soundFx.js';
+import { decorateWithOrnaments } from '../lib/themeOrnaments.js';
 
 const MOOD_ROOMS = {
   monsoon: { img: '/assets/scene-monsoon.jpg', label: 'Monsoon Verandah' },
@@ -79,8 +81,8 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
 
       <div class="room-hud">
         <span class="room-kicker-pill">${room.label} · Hold any sticker to peek</span>
-        <button type="button" class="room-kicker-pill" id="room-sound-toggle" aria-pressed="${String(audioStatus.playing)}">
-          ${audioStatus.playing ? 'Sound: On' : 'Calm sound'}
+        <button type="button" class="room-kicker-pill" id="room-sound-toggle" aria-pressed="${String(audioStatus.isPlaying)}">
+          ${audioStatus.isPlaying ? 'Sound: On (switch/off)' : `Play ${room.label} sound`}
         </button>
       </div>
 
@@ -160,6 +162,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   `;
 
   function runStickerAction(act) {
+    playMoodChatSound(theme, 'tap', state.soundFx !== false);
     if (act === 'breathe') {
       setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
       onNavigate('learn');
@@ -244,6 +247,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
   });
 
   async function launchChatWith(text, topicId = null) {
+    playMoodChatSound(theme, 'send', state.soundFx !== false);
     let sessionId = state.sessionId;
     if (!sessionId) {
       const started = await api.startChat(topicId).catch(() => ({ sessionId: null }));
@@ -267,6 +271,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
         }),
         minPause,
       ]);
+      playMoodChatSound(theme, 'receive', state.soundFx !== false);
       setState({
         isTyping: false,
         sessionId: res.sessionId,
@@ -324,11 +329,18 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       drawer.hidden = true;
     };
     drawer.querySelectorAll('[data-pick-theme]').forEach((b) => {
-      b.onclick = () => setState({ theme: b.dataset.pickTheme });
+      b.onclick = () => {
+        const nextTheme = b.dataset.pickTheme;
+        playMoodChatSound(nextTheme, 'tap', state.soundFx !== false);
+        if (getSleepAudioStatus().isPlaying) {
+          startMoodAmbient(nextTheme);
+        }
+        setState({ theme: nextTheme });
+      };
     });
     drawer.querySelectorAll('[data-pick-sound]').forEach((b) => {
       b.onclick = () => {
-        startSleepMusic(b.dataset.pickSound);
+        startSleepMusic({ mode: b.dataset.pickSound });
         setState({ theme });
       };
     });
@@ -337,14 +349,15 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
 
   section.querySelector('#room-sound-toggle').onclick = () => {
     const st = getSleepAudioStatus();
-    if (st.playing) {
+    if (st.isPlaying) {
       stopSleepMusic();
     } else {
-      const defaultSound = theme === 'monsoon' ? 'rain' : theme === 'vicedusk' || theme === 'gta' ? 'ocean' : 'warm_drone';
-      startSleepMusic(defaultSound);
+      startMoodAmbient(theme);
     }
     setState({ theme });
   };
+
+  decorateWithOrnaments(section.querySelector('.talk-dock'), theme);
 
   section.querySelectorAll('[data-qprompt]').forEach((b) => {
     b.onclick = () => launchChatWith(b.dataset.qprompt, b.dataset.qtopic);
