@@ -333,6 +333,125 @@ function getMythMood(situation, suggestedAction, text = '') {
   return null;
 }
 
+function buildCustomExerciseData(type, situation, text = '', history = []) {
+  const snippet = String(text || '').replace(/["\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 68);
+  const allUser = [...history.filter((m) => m.sender === 'user').map((m) => m.text), text].join(' ').toLowerCase();
+
+  const subjectHint =
+    /\broommate\b/.test(allUser)
+      ? 'your roommate tension'
+      : /\b(friend|friendship|bestie)\b/.test(allUser)
+        ? 'that friendship strain'
+        : /\b(partner|boyfriend|girlfriend|ex|breakup)\b/.test(allUser)
+          ? 'this relationship hurt'
+          : /\b(viva|quiz|exam|test|lab|internship|placement|syllabus)\b/.test(allUser)
+            ? 'this academic pressure'
+            : /\b(body|fat|ugly|looks|appearance)\b/.test(allUser)
+              ? 'how people judged how you look'
+              : 'what just weighed on you';
+
+  if (type === 'self_compassion') {
+    return {
+      headline: `Quiet the self-attack around ${subjectHint}`,
+      step1: `Put one hand over your chest—dealing with "${snippet || subjectHint}" leaves a real sting. Say quietly: "This genuinely hurts right now."`,
+      chipsPrimary: [
+        'Anyone carrying this pressure would hurt',
+        'One hard moment doesn’t define my capability',
+        'Struggling right now doesn’t mean I’m broken',
+      ],
+      chipsSecondary: [
+        'I’d be patient with a friend here—same for me.',
+        `What happened with ${subjectHint} isn’t the whole truth of me.`,
+        'I deserve gentleness tonight before tackling tomorrow.',
+      ],
+      prefillA: snippet,
+      prefillB: /incapable|worthless|failure/i.test(allUser) ? 'I feel incapable right now' : '',
+      prefillNext: 'Rest 10 mins & drink water first',
+    };
+  }
+  if (type === 'worry_control') {
+    return {
+      headline: `Sort what you can hold tonight around ${subjectHint}`,
+      chipsPrimary: [
+        /roommate|friend|ex|family/.test(allUser) ? 'How they react tonight or tomorrow' : 'How the final result turns out',
+        /exam|viva|quiz|internship/.test(allUser) ? 'What batchmates have finished already' : 'Replaying what already happened',
+        'Worst-case "what ifs" for next month',
+      ],
+      chipsSecondary: [
+        /exam|viva|quiz/.test(allUser) ? 'Look at 1 tiny concept for 5 mins tomorrow' : 'Wait till morning calm before talking',
+        'Drink water & shut screens in 10 mins',
+        'Do 1 slow breathing cycle right here',
+      ],
+      prefillA: snippet,
+      prefillNext: 'One tiny 10-min step in my hands',
+    };
+  }
+  if (type === 'stop') {
+    return {
+      headline: `30s pause before reacting over ${subjectHint}`,
+      step1: `Adrenaline makes impulses around "${snippet || subjectHint}" feel urgent. Keep your thumb resting here for 30 seconds first.`,
+      chipsSecondary: [
+        'Wait 20 mins before texting anything',
+        'Write raw thoughts in private Notes first',
+        'Drink cold water & sleep before answering',
+      ],
+      prefillA: snippet,
+      prefillNext: 'Wait 20 mins before acting',
+    };
+  }
+  if (type === 'abc') {
+    return {
+      headline: `Put the thought about ${subjectHint} on trial`,
+      step1: 'Separate the plain objective fact from the painful story your brain added on top.',
+      prefillA: snippet,
+      prefillB: /incapable|failure|worthless/i.test(allUser) ? 'This proves I can’t handle things' : 'Everything is going to fall apart',
+      chipsSecondary: ['One rough day is data, not a verdict on my whole life'],
+      prefillNext: 'Pick 1 tiny 10-min step after resting',
+    };
+  }
+  if (type === 'radical_acceptance') {
+    return {
+      headline: `Protect your peace around ${subjectHint}`,
+      step1: `You don’t have to like what happened with ${subjectHint}—acknowledging it happened stops wasting energy fighting yesterday.`,
+      prefillA: snippet,
+      prefillNext: 'Protect quiet space tonight instead of replaying it',
+    };
+  }
+  if (type === 'defusion') {
+    return {
+      headline: `Unstick the looping story around ${subjectHint}`,
+      step1: 'Put that repeating sentence inside a floating bubble so you observe it instead of wrestling it.',
+      prefillB: snippet,
+    };
+  }
+  if (type === 'values_compass') {
+    return {
+      headline: `One small anchor step past ${subjectHint}`,
+      step1: 'Forget fixing everything tonight—choose one tiny action aligned with how you want to care for yourself.',
+      prefillNext: 'Have a warm meal / step outside for 10 mins',
+    };
+  }
+  if (type === 'opposite_action') {
+    return {
+      headline: `One gentle safe step forward`,
+      step1: `If you’re physically safe and dread around ${subjectHint} makes you want to isolate completely, choose 1 tiny opposite action.`,
+      prefillB: 'Wanting to shut everyone out tonight',
+      prefillNext: 'Sit up, drink water, or send 1 small check-in to a safe person',
+    };
+  }
+  if (type === 'timer') {
+    return {
+      headline: `Break freeze around ${subjectHint}`,
+      step1: 'Too fried to open notes? Play one 45s dopamine Focus Game first to wake up attention, or run just 5 tiny minutes.',
+      prefillNext: 'Read just 1 heading or solve 2 tiny lines for 5 mins',
+    };
+  }
+  return {
+    headline: `Calm reset for ${subjectHint}`,
+    prefillA: snippet,
+  };
+}
+
 function buildSuggestedReplies(situation, suggestedAction, riskLevel) {
   if (riskLevel === 'urgent' || suggestedAction?.type === 'summary_menu') return [];
   const map = {
@@ -393,8 +512,12 @@ export async function generateSupportReply({
   const suggestBridgeNote =
     !userDeclinedReport &&
     (askedForReport || (riskLevel === 'ongoing' && priorDistressCount >= 2) || priorDistressCount >= 3 || history.length >= 10);
-  const suggestedAction = detectSuggestedAction(text, history);
+  const rawAction = detectSuggestedAction(text, history);
   const situation = inferSituation(text, history);
+  const suggestedAction =
+    rawAction && rawAction.type !== 'summary_menu' && rawAction.type !== 'help'
+      ? { ...rawAction, custom: buildCustomExerciseData(rawAction.type, situation, text, history) }
+      : rawAction;
   const mythMood = clinicalMatches.length > 0 ? null : getMythMood(situation, suggestedAction, text);
   const suggestedReplies = buildSuggestedReplies(situation, suggestedAction, riskLevel);
 
@@ -470,11 +593,16 @@ export async function generateSupportReply({
           'IMPORTANT: NO interactive card is displayed below this reply, so do NOT refer to anything "below". Just validate what they specifically shared, reflect their exact situation warmly, and ask 1 gentle grounded question (unless they asked to just close).';
       }
 
+      const shouldCustomizeJson = Boolean(suggestedAction && suggestedAction.type !== 'summary_menu' && suggestedAction.type !== 'help');
+      const jsonInstruction = shouldCustomizeJson
+        ? `\n- Output format: Return valid JSON ONLY with keys "reply" (string, 1-2 short warm sentences referencing their specifics & pointing to the card below) and "custom" (object customizing the "${suggestedAction.type}" exercise directly to THIS student's words/people/triggers, with keys: "headline" [4-8 words], "step1" [1 short tailored instruction sentence], "chipsPrimary" [3 concise 1-tap strings <=52 chars matching their situation], "chipsSecondary" [3 concise 1-tap actions/reframes <=52 chars matching their situation], "prefillA" [brief objective fact <=70 chars], "prefillB" [painful automatic thought <=70 chars], "prefillNext" [1 tiny safe next step <=70 chars]). Use language rule in EVERY string!`
+        : '';
+
       const messages = [
         { role: 'system', content: SYSTEM_PROMPT },
         {
           role: 'system',
-          content: `Turn context:\n- Situation: ${situation}\n- Language rule: ${langDirective}\n- UI directive: ${uiDirective}`,
+          content: `Turn context:\n- Situation: ${situation}\n- Language rule: ${langDirective}\n- UI directive: ${uiDirective}${jsonInstruction}`,
         },
         ...(reviewedContext
           ? [{ role: 'system', content: `Reviewed content to ground your answer:\n${reviewedContext}` }]
@@ -489,8 +617,13 @@ export async function generateSupportReply({
       const url = `${config.azureOpenAI.endpoint}/openai/deployments/${config.azureOpenAI.deployment}/chat/completions?api-version=${config.azureOpenAI.apiVersion}`;
       const isReasoning = /^(gpt-5|o[134])/i.test(config.azureOpenAI.deployment);
       const payload = isReasoning
-        ? { messages, max_completion_tokens: 240 }
-        : { messages, temperature: 0.45, max_tokens: 220 };
+        ? { messages, max_completion_tokens: shouldCustomizeJson ? 420 : 240 }
+        : {
+            messages,
+            temperature: 0.45,
+            max_tokens: shouldCustomizeJson ? 420 : 220,
+            ...(shouldCustomizeJson ? { response_format: { type: 'json_object' } } : {}),
+          };
 
       const res = await fetch(url, {
         method: 'POST',
@@ -505,8 +638,42 @@ export async function generateSupportReply({
       if (res.ok) {
         const data = await res.json();
         const raw = data?.choices?.[0]?.message?.content || '';
-        const safeReply = validateAssistantReply(raw, effectiveLang);
-        if (safeReply && raw.trim()) {
+        let replyOut = raw;
+        let finalAction = suggestedAction;
+
+        if (shouldCustomizeJson && raw.trim().startsWith('{')) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.reply === 'string' && parsed.reply.trim()) {
+              replyOut = parsed.reply.trim();
+            }
+            if (parsed.custom && typeof parsed.custom === 'object') {
+              const c = parsed.custom;
+              const cleanArr = (arr) =>
+                Array.isArray(arr)
+                  ? arr.map((x) => String(x || '').trim()).filter((x) => x.length > 0 && x.length <= 85).slice(0, 3)
+                  : null;
+              finalAction = {
+                ...suggestedAction,
+                custom: {
+                  ...suggestedAction.custom,
+                  ...(typeof c.headline === 'string' && c.headline.trim() ? { headline: c.headline.trim().slice(0, 95) } : {}),
+                  ...(typeof c.step1 === 'string' && c.step1.trim() ? { step1: c.step1.trim().slice(0, 220) } : {}),
+                  ...(cleanArr(c.chipsPrimary)?.length ? { chipsPrimary: cleanArr(c.chipsPrimary) } : {}),
+                  ...(cleanArr(c.chipsSecondary)?.length ? { chipsSecondary: cleanArr(c.chipsSecondary) } : {}),
+                  ...(typeof c.prefillA === 'string' && c.prefillA.trim() ? { prefillA: c.prefillA.trim().slice(0, 120) } : {}),
+                  ...(typeof c.prefillB === 'string' && c.prefillB.trim() ? { prefillB: c.prefillB.trim().slice(0, 120) } : {}),
+                  ...(typeof c.prefillNext === 'string' && c.prefillNext.trim() ? { prefillNext: c.prefillNext.trim().slice(0, 120) } : {}),
+                },
+              };
+            }
+          } catch {
+            // Keep validated text reply + deterministic custom defaults if JSON malformed
+          }
+        }
+
+        const safeReply = validateAssistantReply(replyOut, effectiveLang);
+        if (safeReply && replyOut.trim()) {
           return {
             riskLevel,
             language: effectiveLang,
@@ -517,7 +684,7 @@ export async function generateSupportReply({
             gentleWrapUp,
             dailyNudge,
             citedArticles: citations,
-            suggestedAction,
+            suggestedAction: finalAction,
             suggestedReplies,
             mythMood,
           };

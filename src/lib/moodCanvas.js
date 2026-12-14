@@ -114,6 +114,44 @@ function initParticles(theme, w, h) {
         warm: i % 4 === 0,
       });
     }
+  } else if (theme === 'rdr') {
+    for (let i = 0; i < 48; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: h * (0.35 + Math.random() * 0.65),
+        r: 1.4 + Math.random() * 2.8,
+        vx: (Math.random() - 0.35) * 0.45,
+        vy: -0.45 - Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.5,
+      });
+    }
+  } else if (theme === 'ghibli') {
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 2.2 + Math.random() * 3.4,
+        vx: 0.3 + Math.random() * 0.45,
+        vy: -0.15 + (Math.random() - 0.5) * 0.3,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.38 + Math.random() * 0.42,
+      });
+    }
+  } else if (theme === 'cyberpunk') {
+    const count = Math.min(150, Math.floor((w * h) / 7600));
+    for (let i = 0; i < count; i++) {
+      const depth = 0.5 + Math.random() * 0.8;
+      particles.push({
+        x: Math.random() * (w + 100) - 40,
+        y: Math.random() * h,
+        len: 14 + depth * 18,
+        speedY: 7.5 + depth * 5.8,
+        speedX: -1.4,
+        alpha: 0.24 + depth * 0.26,
+        cyan: i % 2 === 0,
+      });
+    }
   }
 }
 
@@ -290,6 +328,57 @@ function drawFrame(animate = true) {
         if (p.y < -10) {
           p.y = h + 10;
           p.x = Math.random() * w;
+        }
+      }
+    }
+  } else if (currentTheme === 'rdr') {
+    for (const p of particles) {
+      p.phase += 0.04;
+      const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+      ctx.fillStyle = `rgba(255, 162, 68, ${a})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (animate) {
+        p.x += p.vx + Math.sin(p.phase) * 0.3;
+        p.y += p.vy;
+        if (p.y < -12) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
+        }
+      }
+    }
+  } else if (currentTheme === 'ghibli') {
+    for (const p of particles) {
+      p.phase += 0.025;
+      const a = p.alpha * (0.6 + 0.4 * Math.sin(p.phase));
+      ctx.fillStyle = `rgba(255, 250, 226, ${a})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (animate) {
+        p.x += p.vx;
+        p.y += p.vy + Math.sin(p.phase) * 0.25;
+        if (p.x > w + 16) p.x = -12;
+        if (p.y < -12) p.y = h + 12;
+        if (p.y > h + 12) p.y = -12;
+      }
+    }
+  } else if (currentTheme === 'cyberpunk') {
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.4;
+    for (const p of particles) {
+      ctx.strokeStyle = p.cyan ? `rgba(48, 228, 240, ${p.alpha})` : `rgba(255, 162, 76, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.speedX * 1.6, p.y + p.len);
+      ctx.stroke();
+      if (animate) {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.y > h) {
+          p.y = -p.len;
+          p.x = Math.random() * (w + 100) - 20;
         }
       }
     }

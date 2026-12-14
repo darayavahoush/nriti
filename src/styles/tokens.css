@@ -284,6 +284,102 @@
   --dock-glow: 0 0 28px rgba(255, 56, 152, 0.34), 0 0 12px rgba(45, 226, 230, 0.28);
 }
 
+:root[data-theme='rdr'] {
+  color-scheme: dark;
+  --paper: rgba(34, 18, 12, 0.84);
+  --paper-edge: #1a0d08;
+  --bg-gradient: linear-gradient(168deg, #160b07 0%, #441c12 50%, #7d361b 100%);
+  --paper-glow: rgba(232, 150, 62, 0.28);
+  --paper-glow-moss: rgba(127, 181, 137, 0.18);
+  --leaf: rgba(36, 20, 14, 0.9);
+  --sage-card: rgba(46, 32, 22, 0.92);
+  --honey-card: rgba(68, 36, 20, 0.92);
+  --blush-card: rgba(74, 28, 28, 0.92);
+  --surface-alt: #3c2116;
+  --user-bubble: #542b1c;
+  --ink: #faecd8;
+  --ink-muted: #dec3a8;
+  --moss: #7db588;
+  --moss-soft: rgba(125, 181, 136, 0.18);
+  --madder: #e0565c;
+  --ochre: #e8963e;
+  --ochre-soft: rgba(232, 150, 62, 0.24);
+  --hairline: rgba(250, 236, 216, 0.16);
+  --hairline-strong: rgba(232, 150, 62, 0.45);
+  --nav-bg: rgba(26, 13, 8, 0.94);
+  --nav-active: rgba(232, 150, 62, 0.22);
+  --shadow: 0 14px 36px rgba(10, 4, 2, 0.56);
+  --sticker-edge: #fbf0dc;
+  --scenery-tint: linear-gradient(180deg, rgba(22, 10, 6, 0.18) 0%, rgba(42, 16, 10, 0.56) 100%);
+  --font-display: 'Cinzel Decorative', 'Playfair Display', Georgia, serif;
+  --text-glow: 0 0 14px rgba(232, 150, 62, 0.45);
+  --dock-border: 3px double rgba(232, 150, 62, 0.72);
+  --dock-glow: 0 0 32px rgba(232, 150, 62, 0.24), 0 22px 54px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='ghibli'] {
+  color-scheme: light;
+  --paper: rgba(242, 249, 236, 0.8);
+  --paper-edge: #214a35;
+  --bg-gradient: linear-gradient(168deg, #2b5c43 0%, #4d8a68 48%, #5ca2b5 100%);
+  --paper-glow: rgba(229, 157, 44, 0.22);
+  --paper-glow-moss: rgba(98, 178, 120, 0.24);
+  --leaf: rgba(252, 253, 242, 0.9);
+  --sage-card: rgba(214, 240, 218, 0.92);
+  --honey-card: rgba(255, 239, 198, 0.94);
+  --blush-card: rgba(252, 224, 222, 0.92);
+  --surface-alt: #dcf0de;
+  --user-bubble: #d4ecd9;
+  --ink: #1a3524;
+  --ink-muted: #466a52;
+  --moss: #3b854f;
+  --moss-soft: rgba(59, 133, 79, 0.16);
+  --madder: #c4404f;
+  --ochre: #e09128;
+  --ochre-soft: rgba(224, 145, 40, 0.22);
+  --hairline: rgba(26, 53, 36, 0.14);
+  --hairline-strong: rgba(59, 133, 79, 0.36);
+  --nav-bg: rgba(242, 249, 238, 0.93);
+  --nav-active: rgba(59, 133, 79, 0.2);
+  --shadow: 0 12px 30px rgba(22, 52, 34, 0.2);
+  --sticker-edge: #fffdf2;
+  --scenery-tint: linear-gradient(180deg, rgba(32, 68, 48, 0.14) 0%, rgba(36, 72, 64, 0.48) 100%);
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+:root[data-theme='cyberpunk'] {
+  color-scheme: dark;
+  --paper: rgba(11, 20, 36, 0.84);
+  --paper-edge: #060b14;
+  --bg-gradient: linear-gradient(168deg, #060b14 0%, #102642 52%, #201a42 100%);
+  --paper-glow: rgba(45, 226, 230, 0.25);
+  --paper-glow-moss: rgba(255, 162, 58, 0.22);
+  --leaf: rgba(12, 24, 42, 0.9);
+  --sage-card: rgba(16, 40, 62, 0.92);
+  --honey-card: rgba(52, 34, 24, 0.92);
+  --blush-card: rgba(54, 20, 46, 0.92);
+  --surface-alt: #16304e;
+  --user-bubble: #183a5c;
+  --ink: #eefaff;
+  --ink-muted: #abd0e4;
+  --moss: #2de2e6;
+  --moss-soft: rgba(45, 226, 230, 0.18);
+  --madder: #ff4769;
+  --ochre: #ffa23a;
+  --ochre-soft: rgba(255, 162, 58, 0.24);
+  --hairline: rgba(45, 226, 230, 0.2);
+  --hairline-strong: rgba(45, 226, 230, 0.48);
+  --nav-bg: rgba(9, 17, 30, 0.94);
+  --nav-active: rgba(45, 226, 230, 0.22);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+  --sticker-edge: #dff8ff;
+  --scenery-tint: linear-gradient(180deg, rgba(6, 12, 24, 0.18) 0%, rgba(12, 22, 42, 0.58) 100%);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --text-glow: 0 0 14px rgba(45, 226, 230, 0.45);
+  --dock-border: 2px solid rgba(45, 226, 230, 0.68);
+  --dock-glow: 0 0 28px rgba(45, 226, 230, 0.24), 0 0 16px rgba(255, 162, 58, 0.22);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -367,6 +463,18 @@ body {
 
 :root[data-theme='gta'] .scene-artwork {
   background-image: url('/assets/scene-gta.jpg');
+}
+
+:root[data-theme='rdr'] .scene-artwork {
+  background-image: url('/assets/scene-rdr.jpg');
+}
+
+:root[data-theme='ghibli'] .scene-artwork {
+  background-image: url('/assets/scene-ghibli.jpg');
+}
+
+:root[data-theme='cyberpunk'] .scene-artwork {
+  background-image: url('/assets/scene-cyberpunk.jpg');
 }
 
 .mood-canvas {
@@ -2384,6 +2492,30 @@ main.is-chat-immersive .msg.me {
 :root[data-theme='midnight'] .composer-card {
   border-color: rgba(242, 180, 89, 0.45);
   box-shadow: 0 0 24px rgba(242, 180, 89, 0.14), var(--shadow);
+}
+
+:root[data-theme='rdr'] .msg,
+:root[data-theme='rdr'] .inline-calm-card.is-latest,
+:root[data-theme='rdr'] .composer-card {
+  border-style: double;
+  border-width: 3px;
+  border-color: rgba(232, 150, 62, 0.62);
+  border-radius: 14px 6px 14px 6px;
+}
+
+:root[data-theme='ghibli'] .msg,
+:root[data-theme='ghibli'] .inline-calm-card.is-latest,
+:root[data-theme='ghibli'] .composer-card {
+  border-radius: 26px 20px 26px 20px;
+  border-color: rgba(59, 133, 79, 0.42);
+}
+
+:root[data-theme='cyberpunk'] .msg,
+:root[data-theme='cyberpunk'] .inline-calm-card.is-latest,
+:root[data-theme='cyberpunk'] .composer-card {
+  border-radius: 8px;
+  border-color: rgba(45, 226, 230, 0.56);
+  box-shadow: 0 0 18px rgba(45, 226, 230, 0.2), 0 10px 26px rgba(255, 162, 58, 0.16);
 }
 
 /* ============================================================================

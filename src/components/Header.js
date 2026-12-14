@@ -13,6 +13,9 @@ const THEMES = [
   { id: 'kdrama', label: 'Seoul Dusk' },
   { id: 'vicedusk', label: 'Sunset Coast' },
   { id: 'chaiwood', label: 'Botanical' },
+  { id: 'rdr', label: 'Frontier Camp' },
+  { id: 'ghibli', label: 'Meadow Wind' },
+  { id: 'cyberpunk', label: 'Neon Alley' },
 ];
 
 export function renderHeader({ language, theme = 'monsoon', onOpenHelp, onOpenFeedback }) {

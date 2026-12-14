@@ -13,6 +13,9 @@ const CARD_PALETTES = {
   goth: { bg1: '#09060b', bg2: '#31101d', accent: '#c93852', text: '#f0e8ea' },
   victorian: { bg1: '#16281c', bg2: '#4a2328', accent: '#dfbe78', text: '#fbf3e0' },
   gta: { bg1: '#120726', bg2: '#a6266b', accent: '#2de2e6', text: '#fdf6ff' },
+  rdr: { bg1: '#23130c', bg2: '#6b331d', accent: '#e89d42', text: '#fbf0dc' },
+  ghibli: { bg1: '#244e39', bg2: '#4a8594', accent: '#f6c25b', text: '#fffdf2' },
+  cyberpunk: { bg1: '#0a1220', bg2: '#1d3354', accent: '#2de2e6', text: '#eefaff' },
 };
 
 export function downloadLockScreenCard({

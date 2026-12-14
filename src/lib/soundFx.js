@@ -125,6 +125,35 @@ export function playMoodChatSound(theme = 'monsoon', kind = 'send', enabled = tr
       } else {
         tone(c, 587.33, 587.33, 0.1, 'triangle', 0.04);
       }
+    } else if (theme === 'rdr') {
+      if (kind === 'send') {
+        tone(c, 293.66, 220.0, 0.16, 'triangle', 0.06);
+      } else if (kind === 'receive') {
+        tone(c, 220.0, 220.0, 0.26, 'triangle', 0.05);
+        tone(c, 329.63, 329.63, 0.34, 'sine', 0.045, 0.09);
+      } else {
+        tone(c, 261.63, 246.94, 0.11, 'triangle', 0.05);
+      }
+    } else if (theme === 'ghibli') {
+      if (kind === 'send') {
+        tone(c, 659.25, 783.99, 0.15, 'sine', 0.045);
+      } else if (kind === 'receive') {
+        tone(c, 523.25, 523.25, 0.22, 'sine', 0.042);
+        tone(c, 659.25, 659.25, 0.24, 'sine', 0.04, 0.07);
+        tone(c, 783.99, 783.99, 0.3, 'sine', 0.04, 0.14);
+      } else {
+        tone(c, 880.0, 880.0, 0.11, 'sine', 0.035);
+      }
+    } else if (theme === 'cyberpunk') {
+      if (kind === 'send') {
+        tone(c, 520, 780, 0.1, 'sine', 0.045);
+        tone(c, 780, 1040, 0.1, 'triangle', 0.03, 0.045);
+      } else if (kind === 'receive') {
+        tone(c, 293.66, 293.66, 0.24, 'triangle', 0.05);
+        tone(c, 440.0, 440.0, 0.28, 'sine', 0.04, 0.07);
+      } else {
+        tone(c, 640, 820, 0.08, 'triangle', 0.04);
+      }
     } else {
       // chaiwood: warm woodblock + bamboo note
       if (kind === 'send') {

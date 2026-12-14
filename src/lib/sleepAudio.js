@@ -25,6 +25,9 @@ export const AMBIENT_MODES = [
   { id: 'goth_velvet', label: 'Velvet Goth Sanctuary Drone & Night Rain', desc: 'Deep cathedral cello fifths over soft stained-glass rainfall' },
   { id: 'victorian_hearth', label: 'Victorian Parlour Hearth & Rainy Pane', desc: 'Warm fireplace ember crackles, steady rain & vintage parlour warmth' },
   { id: 'gta_synth', label: 'GTA Vice Palm Surf & Mellow Neon Pad', desc: 'Warm twilight coastal waves under a silky low-passed 80s synth pad' },
+  { id: 'rdr_campfire', label: 'Frontier Campfire & Dusk Canyon Wind', desc: 'Crackling campfire embers, prairie breeze & warm frontier guitar plucks' },
+  { id: 'ghibli_meadow', label: 'Studio Meadow Wind & Music-Box Breeze', desc: 'Sunlight clover meadow breeze with soothing pastoral celesta notes' },
+  { id: 'cyber_rain', label: 'Neon Alley Ramen Rain & Sub Hum', desc: 'Steady late-night alley rain against warm ramen shop glass & low sub-hum' },
   { id: 'ocean_waves', label: 'Slow Ocean Tide (Sunset Coast)', desc: '10-second gentle tide swells synced to calm exhales' },
   { id: 'pad60', label: '60 BPM Warm Harmonic Pad + Rain', desc: 'Research-backed 60 BPM slow chord swells over light rain' },
   { id: 'forest_night', label: 'Evening Breeze & Distant Crickets', desc: 'Soft wind through leaves with faint warm night crickets' },
@@ -42,6 +45,9 @@ export const THEME_AMBIENT_MAP = {
   victorian: 'victorian_hearth',
   gta: 'gta_synth',
   vicedusk: 'ocean_waves',
+  rdr: 'rdr_campfire',
+  ghibli: 'ghibli_meadow',
+  cyberpunk: 'cyber_rain',
 };
 
 export function getMoodAmbientId(theme) {
@@ -337,6 +343,64 @@ export function startSleepMusic(opts = {}) {
     };
     playPad();
     beatInterval = setInterval(playPad, 4800);
+  } else if (mode === 'rdr_campfire') {
+    // Crackling frontier campfire embers + canyon evening breeze + sparse acoustic guitar fifths
+    addLoopedNoise(ctxOr(), masterGain, 'brown', 'lowpass', 240, 0.28);
+    addLoopedNoise(ctxOr(), masterGain, 'pink', 'bandpass', 620, 0.08);
+    const guitarNotes = [146.83, 220.0, 293.66, 369.99];
+    beatInterval = setInterval(() => {
+      if (!audioCtx || audioCtx.state === 'closed') return;
+      const pick = guitarNotes[Math.floor(Math.random() * guitarNotes.length)];
+      playTone(audioCtx, masterGain, pick, 2.8, 'triangle', 0.04, 0.04);
+    }, 3600);
+    fxInterval = setInterval(() => {
+      if (!audioCtx || audioCtx.state === 'closed' || Math.random() > 0.72) return;
+      const now = audioCtx.currentTime;
+      const snap = audioCtx.createBufferSource();
+      snap.buffer = createNoiseBuffer(audioCtx, 'pink', 0.1);
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1400 + Math.random() * 2200, now);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.085, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+      snap.connect(bp);
+      bp.connect(g);
+      g.connect(masterGain);
+      snap.start(now);
+      snap.stop(now + 0.05);
+    }, 290);
+  } else if (mode === 'ghibli_meadow') {
+    // Soft meadow air + pastoral pentatonic music-box bell chimes
+    addLoopedNoise(ctxOr(), masterGain, 'pink', 'lowpass', 720, 0.11);
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0];
+    let step = 0;
+    const playBox = () => {
+      if (!audioCtx || audioCtx.state === 'closed') return;
+      const n = scale[(step * 2) % scale.length];
+      step += 1;
+      playTone(audioCtx, masterGain, n, 2.2, 'sine', 0.038, 0.05);
+      if (step % 2 === 0) {
+        playTone(audioCtx, masterGain, n * 0.5, 3.0, 'triangle', 0.032, 0.12, 0.35);
+      }
+    };
+    playBox();
+    beatInterval = setInterval(playBox, 2600);
+  } else if (mode === 'cyber_rain') {
+    // Rainy alley window rain + deep warm sub-drone
+    addLoopedNoise(ctxOr(), masterGain, 'pink', 'bandpass', 1280, 0.21);
+    addLoopedNoise(ctxOr(), masterGain, 'brown', 'lowpass', 220, 0.35);
+    const cyberFilter = audioCtx.createBiquadFilter();
+    cyberFilter.type = 'lowpass';
+    cyberFilter.frequency.setValueAtTime(360, audioCtx.currentTime);
+    cyberFilter.connect(masterGain);
+    const playHum = () => {
+      if (!audioCtx || audioCtx.state === 'closed') return;
+      [73.42, 110.0, 220.0].forEach((f) => playTone(audioCtx, cyberFilter, f, 4.6, 'sawtooth', 0.024, 1.5));
+    };
+    playHum();
+    beatInterval = setInterval(playHum, 4600);
   } else if (mode === 'ocean_waves') {
     const bed = addLoopedNoise(ctxOr(), masterGain, 'brown', 'lowpass', 480, 0.25);
     const foam = addLoopedNoise(ctxOr(), masterGain, 'pink', 'bandpass', 680, 0.09);

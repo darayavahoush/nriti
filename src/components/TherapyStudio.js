@@ -42,6 +42,10 @@ export function renderTherapyStudio({ state, onLogSaved }) {
     }
     const current = THERAPY_TECHNIQUES.find((t) => t.id === activeId) || THERAPY_TECHNIQUES[0];
     const logs = state.therapyLogs || [];
+    const custom =
+      state.activeCustomAction && (!state.activeCustomAction.type || state.activeCustomAction.type === current.id)
+        ? state.activeCustomAction
+        : {};
 
     wrap.innerHTML = `
       <div class="card-sage stack">
@@ -73,10 +77,10 @@ export function renderTherapyStudio({ state, onLogSaved }) {
           <span class="badge badge-ochre">${current.pillar}</span>
           <small class="muted">${current.source}</small>
         </div>
-        <h3 style="margin:0">${current.title}</h3>
+        <h3 style="margin:0">${escapeHtml(custom.headline || current.title)}</h3>
         <div class="banner-notice banner-moss" style="font-size:0.95rem">
-          <strong>Before we start (how this helps):</strong>
-          <p style="margin:0.25rem 0 0">${escapeHtml(current.intro || current.summary)}</p>
+          <strong>${custom.step1 ? 'Tailored to your situation:' : 'Before we start (how this helps):'}</strong>
+          <p style="margin:0.25rem 0 0">${escapeHtml(custom.step1 || current.intro || current.summary)}</p>
         </div>
         <p style="margin:0"><strong>Best when:</strong> ${escapeHtml(current.whenToUse)}</p>
         <div class="banner-notice" style="font-size:0.86rem">
@@ -116,10 +120,10 @@ export function renderTherapyStudio({ state, onLogSaved }) {
       };
     });
 
-    mountInteractive(current.id, wrap.querySelector('#th-interactive'));
+    mountInteractive(current.id, wrap.querySelector('#th-interactive'), custom);
   }
 
-  function mountInteractive(id, container) {
+  function mountInteractive(id, container, custom = {}) {
     if (id === 'cyclic_sigh') {
       container.innerHTML = `
         <div class="inline-orb" id="cs-orb" aria-live="polite" style="width:9.5rem;height:9.5rem">Ready</div>
@@ -379,9 +383,9 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
     if (id === 'stop') {
       container.innerHTML = `
-        <div class="field"><label for="st-s">S — Stop &amp; freeze for 5 seconds. What urge just hit?</label><input id="st-s" placeholder="e.g. Wanting to send an angry reply / skip class" /></div>
-        <div class="field"><label for="st-o">O — Observe: What are the objective facts vs your body’s reaction?</label><input id="st-o" placeholder="e.g. Heart racing, they haven't replied in 2 hours" /></div>
-        <div class="field"><label for="st-p">P — Proceed mindfully: What choice helps tomorrow-you?</label><input id="st-p" placeholder="e.g. Put phone down for 20 min, drink water first" /></div>
+        <div class="field"><label for="st-s">S — Stop &amp; freeze for 5 seconds. What urge just hit?</label><input id="st-s" placeholder="e.g. Wanting to send an angry reply / skip class" value="${escapeHtml(custom.pickedPrompt || custom.prefillA || '')}" /></div>
+        <div class="field"><label for="st-o">O — Observe: What are the objective facts vs your body’s reaction?</label><input id="st-o" placeholder="e.g. Heart racing, they haven't replied in 2 hours" value="${escapeHtml(custom.prefillB || '')}" /></div>
+        <div class="field"><label for="st-p">P — Proceed mindfully: What choice helps tomorrow-you?</label><input id="st-p" placeholder="e.g. Put phone down for 20 min, drink water first" value="${escapeHtml(custom.prefillNext || '')}" /></div>
         <button type="button" class="primary" id="stop-save">Save STOP pause</button>
       `;
       container.querySelector('#stop-save').onclick = () => {
@@ -427,9 +431,9 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
     if (id === 'radical_acceptance') {
       container.innerHTML = `
-        <div class="field"><label for="ra-fight">1. Reality I am fighting right now</label><input id="ra-fight" placeholder="e.g. My grade / breakup / family expectation already happened" /></div>
+        <div class="field"><label for="ra-fight">1. Reality I am fighting right now</label><input id="ra-fight" placeholder="e.g. My grade / breakup / family expectation already happened" value="${escapeHtml(custom.pickedPrompt || custom.prefillA || '')}" /></div>
         <div class="field"><label for="ra-stmt">2. Non-approving acceptance statement</label><input id="ra-stmt" value="I don’t have to like this for it to be the starting reality today." /></div>
-        <div class="field"><label for="ra-next">3. One boundary or next action within my control</label><input id="ra-next" placeholder="e.g. Talk to advisor / rest tonight and plan tomorrow" /></div>
+        <div class="field"><label for="ra-next">3. One boundary or next action within my control</label><input id="ra-next" placeholder="e.g. Talk to advisor / rest tonight and plan tomorrow" value="${escapeHtml(custom.prefillNext || '')}" /></div>
         <button type="button" class="primary" id="ra-save">Save Acceptance reflection</button>
       `;
       container.querySelector('#ra-save').onclick = () => {
@@ -445,8 +449,8 @@ export function renderTherapyStudio({ state, onLogSaved }) {
     if (id === 'abc') {
       container.innerHTML = `
         <img class="plate-wide" src="/assets/plate-journal.jpg" alt="Open vintage diary with fountain pen" />
-        <div class="field"><label for="ab-a">A — What happened? (Facts only)</label><input id="ab-a" placeholder="e.g. Scored lower than expected on midterm" /></div>
-        <div class="field"><label for="ab-b">B — Automatic belief / thought</label><input id="ab-b" placeholder="e.g. I am incompetent and will fail everything" /></div>
+        <div class="field"><label for="ab-a">A — What happened? (Facts only)</label><input id="ab-a" placeholder="e.g. Scored lower than expected on midterm" value="${escapeHtml(custom.prefillA || '')}" /></div>
+        <div class="field"><label for="ab-b">B — Automatic belief / thought</label><input id="ab-b" placeholder="e.g. I am incompetent and will fail everything" value="${escapeHtml(custom.pickedPrompt || custom.prefillB || '')}" /></div>
         <div class="field">
           <label for="ab-dist">1-Tap Brain-Trap Spotter (optional)</label>
           <div class="chips" style="justify-content:flex-start" id="ab-trap-chips">
@@ -494,8 +498,8 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
     if (id === 'worry_control') {
       container.innerHTML = `
-        <div class="field"><label for="wc-in">In my control today (even 10%)</label><input id="wc-in" placeholder="e.g. Studying 1 topic, sleeping by 12, texting a friend" /></div>
-        <div class="field"><label for="wc-out">Outside my control right now (park for 5 PM worry slot)</label><input id="wc-out" placeholder="e.g. How hard the paper is, what others think" /></div>
+        <div class="field"><label for="wc-in">In my control today (even 10%)</label><input id="wc-in" placeholder="e.g. Studying 1 topic, sleeping by 12, texting a friend" value="${escapeHtml(custom.prefillNext || '')}" /></div>
+        <div class="field"><label for="wc-out">Outside my control right now (park for 5 PM worry slot)</label><input id="wc-out" placeholder="e.g. How hard the paper is, what others think" value="${escapeHtml(custom.prefillA || '')}" /></div>
         <button type="button" class="primary" id="wc-save">Save Circle of Control</button>
       `;
       container.querySelector('#wc-save').onclick = () => {
@@ -510,7 +514,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
 
     if (id === 'defusion') {
       container.innerHTML = `
-        <div class="field"><label for="df-in">Sticky painful thought</label><input id="df-in" placeholder="e.g. I am falling behind everyone" /></div>
+        <div class="field"><label for="df-in">Sticky painful thought</label><input id="df-in" placeholder="e.g. I am falling behind everyone" value="${escapeHtml(custom.pickedPrompt || custom.prefillB || '')}" /></div>
         <div class="row">
           <button type="button" class="primary" id="df-run">Put in a floating bubble</button>
           <button type="button" class="ghost" id="df-pop" hidden>Tap to pop / watch it drift ✧</button>
@@ -555,7 +559,7 @@ export function renderTherapyStudio({ state, onLogSaved }) {
             <option value="Health">Body &amp; Health (sleep, food, movement)</option>
           </select>
         </div>
-        <div class="field"><label for="vc-act">One tiny 10-minute action today (even if anxiety rides along)</label><input id="vc-act" placeholder="e.g. Eat a warm meal / read 2 pages / call sister" /></div>
+        <div class="field"><label for="vc-act">One tiny 10-minute action today (even if anxiety rides along)</label><input id="vc-act" placeholder="e.g. Eat a warm meal / read 2 pages / call sister" value="${escapeHtml(custom.pickedPrompt || custom.prefillNext || '')}" /></div>
         <button type="button" class="primary" id="vc-save">Commit to one tiny step</button>
       `;
       container.querySelector('#vc-save').onclick = () => {
@@ -586,13 +590,14 @@ export function renderTherapyStudio({ state, onLogSaved }) {
     }
 
     // self_compassion
+    const friendNote = (custom.chipsSecondary && custom.chipsSecondary[0]) || custom.prefillNext || '';
     container.innerHTML = `
       <div class="card-honey stack" style="gap:0.55rem">
-        <p style="margin:0"><strong>1. Mindfulness:</strong> “This is a moment of pain. It really hurts right now.”</p>
-        <p style="margin:0"><strong>2. Common Humanity:</strong> “Struggling does not mean I am broken—thousands of students feel this quietly too.”</p>
+        <p style="margin:0"><strong>1. Mindfulness:</strong> “This hurts right now${custom.prefillA ? ` (${escapeHtml(custom.prefillA)})` : ''}.”</p>
+        <p style="margin:0"><strong>2. Common Humanity:</strong> “${escapeHtml((custom.chipsPrimary && custom.chipsPrimary[0]) || 'Struggling does not mean I am broken—thousands of students feel this quietly too.')}”</p>
         <p style="margin:0"><strong>3. Kindness:</strong> Place a hand gently over your chest or shoulder and say: “May I give myself the patience I need tonight.”</p>
       </div>
-      <div class="field"><label for="sc-note">Write one kind line for yourself (optional)</label><input id="sc-note" placeholder="e.g. I am doing my best with what I have today" /></div>
+      <div class="field"><label for="sc-note">Write one kind line for yourself (optional)</label><input id="sc-note" placeholder="e.g. I am doing my best with what I have today" value="${escapeHtml(friendNote)}" /></div>
       <button type="button" class="primary" id="sc-save">Save Self-Compassion pause</button>
     `;
     container.querySelector('#sc-save').onclick = () => {

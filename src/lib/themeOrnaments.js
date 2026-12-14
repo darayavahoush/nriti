@@ -110,6 +110,39 @@ const ORNAMENT_SVGS = {
       <path d="M18 52 Q30 46 42 52 T66 52" stroke="var(--moss)" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.55"/>
     </svg>
   `,
+  rdr: `
+    <svg viewBox="0 0 128 84" fill="none" aria-hidden="true">
+      <path class="orn-stem" d="M6 74 C22 44, 48 22, 108 14" stroke="var(--ochre)" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="orn-leaf orn-l1" d="M26 46 Q18 28 32 22 Q38 34 34 44 M54 28 Q48 12 64 10 Q66 22 60 28" stroke="var(--moss)" stroke-width="2" fill="var(--moss)" fill-opacity="0.32" stroke-linecap="round"/>
+      <rect class="orn-bloom" x="92" y="8" width="12" height="16" rx="3" stroke="var(--ochre)" stroke-width="1.8" fill="var(--ochre)" fill-opacity="0.45"/>
+      <circle cx="98" cy="16" r="2.5" fill="#fff2c2"/>
+    </svg>
+  `,
+  ghibli: `
+    <svg viewBox="0 0 132 86" fill="none" aria-hidden="true">
+      <path class="orn-stem" d="M6 80 C24 44, 52 24, 114 14" stroke="#3f824e" stroke-width="2.2" stroke-linecap="round"/>
+      <g class="orn-leaf orn-l1">
+        <circle cx="34" cy="40" r="6" fill="#67b874" fill-opacity="0.68"/>
+        <circle cx="44" cy="37" r="6" fill="#7ec98a" fill-opacity="0.72"/>
+        <circle cx="39" cy="47" r="5.5" fill="#59a866" fill-opacity="0.68"/>
+      </g>
+      <g class="orn-leaf orn-l2">
+        <circle cx="84" cy="20" r="5" fill="#fffaf0"/>
+        <circle cx="92" cy="17" r="5" fill="#fffaf0"/>
+        <circle cx="88" cy="24" r="5" fill="#fffaf0"/>
+        <circle cx="88" cy="20" r="2.8" fill="#f5b841"/>
+      </g>
+      <circle class="orn-drop" cx="110" cy="16" r="3.5" fill="#fff6cc"/>
+    </svg>
+  `,
+  cyberpunk: `
+    <svg viewBox="0 0 124 78" fill="none" aria-hidden="true">
+      <path class="orn-stem" d="M6 60 L6 14 L20 6 L108 6" stroke="var(--moss)" stroke-width="2.2" stroke-linecap="square"/>
+      <path d="M15 44 L15 16 L66 16" stroke="var(--ochre)" stroke-width="1.6" stroke-linecap="square"/>
+      <rect class="orn-bloom" x="78" y="12" width="22" height="10" rx="2" stroke="var(--ochre)" stroke-width="1.6" fill="var(--ochre)" fill-opacity="0.32"/>
+      <circle class="orn-drop" cx="20" cy="16" r="3" fill="var(--moss)"/>
+    </svg>
+  `,
 };
 
 /**

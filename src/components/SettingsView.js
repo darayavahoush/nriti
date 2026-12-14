@@ -14,6 +14,9 @@ const THEME_OPTIONS = [
   { id: 'kdrama', name: 'Seoul Dusk', desc: 'Sakura drift & cozy twilight cafe', img: '/assets/scene-kdrama.jpg', colors: ['#25133b', '#ff708d', '#ffc272'] },
   { id: 'vicedusk', name: 'Sunset Coast', desc: 'Coral terrace & ocean palms', img: '/assets/scene-vicedusk.jpg', colors: ['#1b1847', '#ff7b54', '#1b7880'] },
   { id: 'chaiwood', name: 'Botanical Conservatory', desc: 'Forest skylight & warm chai', img: '/assets/scene-chaiwood.jpg', colors: ['#133327', '#286140', '#e07a3f'] },
+  { id: 'rdr', name: 'Frontier Camp (RDR)', desc: 'Campfire embers & canyon dusk', img: '/assets/scene-rdr.jpg', colors: ['#1a0d08', '#8a3c1d', '#e8963e'] },
+  { id: 'ghibli', name: 'Studio Meadow', desc: 'Clover breeze & pastel clouds', img: '/assets/scene-ghibli.jpg', colors: ['#2b5c43', '#5ca2b5', '#e09128'] },
+  { id: 'cyberpunk', name: 'Neon Alley Refuge', desc: 'Rainy Tokyo ramen booth', img: '/assets/scene-cyberpunk.jpg', colors: ['#060b14', '#2de2e6', '#ffa23a'] },
 ];
 
 export function renderSettingsView({ state, onNavigate }) {

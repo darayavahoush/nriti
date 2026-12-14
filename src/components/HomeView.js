@@ -18,6 +18,9 @@ const MOOD_ROOMS = {
   kdrama: { img: '/assets/scene-kdrama.jpg', label: 'Seoul Twilight' },
   vicedusk: { img: '/assets/scene-vicedusk.jpg', label: 'Sunset Coast' },
   chaiwood: { img: '/assets/scene-chaiwood.jpg', label: 'Botanical Conservatory' },
+  rdr: { img: '/assets/scene-rdr.jpg', label: 'Frontier Camp' },
+  ghibli: { img: '/assets/scene-ghibli.jpg', label: 'Studio Meadow' },
+  cyberpunk: { img: '/assets/scene-cyberpunk.jpg', label: 'Neon Ramen Refuge' },
 };
 
 const QUICK_FEELINGS = [

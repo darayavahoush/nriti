@@ -34,6 +34,9 @@ const MOOD_AVATARS = {
   goth: '/assets/scene-goth.jpg',
   victorian: '/assets/scene-victorian.jpg',
   gta: '/assets/scene-gta.jpg',
+  rdr: '/assets/scene-rdr.jpg',
+  ghibli: '/assets/scene-ghibli.jpg',
+  cyberpunk: '/assets/scene-cyberpunk.jpg',
 };
 
 export function renderChatView({ state, onNavigate, onOpenHelp }) {
@@ -262,6 +265,13 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
   function buildActionCard(action, isLatest) {
     const card = document.createElement('div');
     card.className = isLatest ? 'inline-calm-card is-latest' : 'inline-calm-card is-archived';
+    const custom = action.custom || {};
+    const esc = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
     if (action.type === 'summary_menu') {
       const items = Array.isArray(action.items) ? action.items : [];
@@ -575,10 +585,11 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
     if (action.type === 'abc') {
       card.innerHTML = `
-        <strong>Untangle that thought (3 quick boxes)</strong>
-        <input id="c-abc-a" placeholder="1. What actually happened?" />
-        <input id="c-abc-b" placeholder="2. What harsh thought popped up?" />
-        <input id="c-abc-d" placeholder="3. One fairer, kinder thought right now" />
+        <strong class="calm-card-title">${esc(custom.headline || 'Untangle that thought (3 quick boxes)')}</strong>
+        ${custom.step1 ? `<p style="margin:0">${esc(custom.step1)}</p>` : ''}
+        <input id="c-abc-a" placeholder="1. What actually happened?" value="${esc(custom.prefillA || '')}" />
+        <input id="c-abc-b" placeholder="2. What harsh thought popped up?" value="${esc(custom.prefillB || '')}" />
+        <input id="c-abc-d" placeholder="3. One fairer, kinder thought right now" value="${esc((custom.chipsSecondary && custom.chipsSecondary[0]) || '')}" />
         <div class="row">
           <button type="button" class="primary" id="c-abc-save">Save reflection</button>
           <button type="button" class="ghost" id="c-abc-paper">Do on pen &amp; paper →</button>
@@ -597,38 +608,43 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         submitText(`I wrote my thought check — Happened: "${a}" | Fear thought: "${b}" | Fairer view: "${d}"`);
       };
       card.querySelector('#c-abc-paper').onclick = () => {
-        setState({ learnTab: 'paper', paperPromptId: 'camera_brain' });
+        setState({ learnTab: 'paper', paperPromptId: 'camera_brain', activeCustomAction: { type: 'abc', ...custom } });
         onNavigate('learn');
       };
       card.querySelector('#c-abc-open').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: 'abc', focusTarget: 'th-detail' });
+        setState({ learnTab: 'toolkit', therapyTool: 'abc', focusTarget: 'th-detail', activeCustomAction: { type: 'abc', ...custom } });
         onNavigate('learn');
       };
       return card;
     }
 
     if (action.type === 'stop') {
-      const quickChoices = [
-        'Put phone face-down 20 min',
-        'Drink water before replying',
-        'Draft it in notes & sleep on it',
-      ];
+      const quickChoices =
+        Array.isArray(custom.chipsSecondary) && custom.chipsSecondary.length > 0
+          ? custom.chipsSecondary
+          : Array.isArray(custom.chipsPrimary) && custom.chipsPrimary.length > 0
+            ? custom.chipsPrimary
+            : [
+                'Put phone face-down 20 min',
+                'Drink water before replying',
+                'Draft it in notes & sleep on it',
+              ];
       card.innerHTML = `
         <div class="between">
-          <strong class="calm-card-title">Cool down before texting or reacting</strong>
+          <strong class="calm-card-title">${esc(custom.headline || 'Cool down before texting or reacting')}</strong>
           <span class="badge" id="c-stop-clock">30s pause</span>
         </div>
-        <p style="margin:0">Wait out the adrenaline wave before sending anything—let your thumb rest here for 30 seconds.</p>
+        <p style="margin:0">${esc(custom.step1 || 'Wait out the adrenaline wave before sending anything—let your thumb rest here for 30 seconds.')}</p>
         <div class="row">
           <button type="button" class="primary calm-tap-hero" id="c-stop-go">Start 30-second pause</button>
         </div>
         <div>
-          <span class="muted" style="font-size:0.86rem">1-tap safer move for the next 20 mins:</span>
+          <span class="muted" style="font-size:0.86rem">1-tap safer move for your situation:</span>
           <div class="calm-choice-chips" style="margin-top:0.35rem">
-            ${quickChoices.map((ch) => `<button type="button" class="calm-choice-chip" data-stop-pick="${ch}">${ch}</button>`).join('')}
+            ${quickChoices.map((ch) => `<button type="button" class="calm-choice-chip" data-stop-pick="${esc(ch)}">${esc(ch)}</button>`).join('')}
           </div>
         </div>
-        <input id="c-stop-urge" placeholder="What are you itching to say or do? (optional)" />
+        <input id="c-stop-urge" placeholder="What are you itching to say or do? (optional)" value="${esc(custom.prefillA || '')}" />
         <input id="c-stop-choice" placeholder="Or type your own safer choice…" />
         <div class="row">
           <button type="button" class="primary" id="c-stop-save">Save decision &amp; tell Nriti ✓</button>
@@ -680,7 +696,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       };
       card.querySelector('#c-stop-full').onclick = () => {
         stopInlineTimer();
-        setState({ learnTab: 'toolkit', therapyTool: 'stop', focusTarget: 'th-detail' });
+        setState({ learnTab: 'toolkit', therapyTool: 'stop', focusTarget: 'th-detail', activeCustomAction: { type: 'stop', ...custom } });
         onNavigate('learn');
       };
       return card;
@@ -688,40 +704,48 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
 
     if (action.type === 'self_compassion' || action.type === 'rain') {
       const isSC = action.type === 'self_compassion';
+      const truthPills =
+        Array.isArray(custom.chipsPrimary) && custom.chipsPrimary.length > 0
+          ? custom.chipsPrimary
+          : ['Anyone would feel hurt by this', 'Their harshness is not mine to carry', 'I don’t have to earn kindness'];
+      const friendPills =
+        Array.isArray(custom.chipsSecondary) && custom.chipsSecondary.length > 0
+          ? custom.chipsSecondary
+          : [
+              'I’m allowed to take up space as I am.',
+              'One hard comment doesn’t define my whole worth.',
+              'I’d be gentle with my best friend—same for me.',
+            ];
       const steps = isSC
         ? [
             {
               title: 'Step 1 of 3 — Notice the sting',
-              body: 'Put one hand lightly over your chest or stomach and say quietly: "This genuinely hurts right now."',
+              body: custom.step1 || 'Put one hand lightly over your chest or stomach and say quietly: "This genuinely hurts right now."',
               cta: 'I put my hand on my chest — Done ✓',
               pills: [],
               showInput: false,
             },
             {
-              title: 'Step 2 of 3 — You are not broken',
-              body: 'Cruel words or rough weeks would hurt anyone. Tap what feels true enough right now:',
+              title: 'Step 2 of 3 — Separate the pain from your worth',
+              body: 'Tap the truth that fits what you’re carrying right now:',
               cta: 'Lock that in — Next step →',
-              pills: ['Anyone would feel hurt by this', 'Their harshness is not mine to carry', 'I don’t have to earn kindness'],
+              pills: truthPills,
               showInput: false,
             },
             {
-              title: 'Step 3 of 3 — Pick one friend-voice line',
-              body: 'Tap one kind line below—or write your own—and lock it in before leaving this screen.',
+              title: 'Step 3 of 3 — Pick one friend-voice line for THIS moment',
+              body: 'Tap one kind line below—or write your own—and lock it in:',
               cta: 'Save kindness & finish ✓',
-              pills: [
-                'I’m allowed to take up space as I am.',
-                'One hard comment doesn’t define my whole worth.',
-                'I’d be gentle with my best friend—same for me.',
-              ],
+              pills: friendPills,
               showInput: true,
             },
           ]
         : [
             {
               title: 'Step 1 of 3 — Name what is here',
-              body: 'Tap the heaviest feeling right now without judging yourself for having it:',
+              body: custom.step1 || 'Tap the heaviest feeling right now without judging yourself for having it:',
               cta: 'Named it — Next step →',
-              pills: ['Hurt', 'Lonely', 'Exhausted', 'Overwhelmed'],
+              pills: (Array.isArray(custom.chipsPrimary) && custom.chipsPrimary.length > 0) ? custom.chipsPrimary : ['Hurt', 'Lonely', 'Exhausted', 'Overwhelmed'],
               showInput: false,
             },
             {
@@ -735,7 +759,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
               title: 'Step 3 of 3 — Pick one tiny comforting move',
               body: 'Tap one gentle thing for the next 10 minutes:',
               cta: 'Save gentle step & finish ✓',
-              pills: ['Drink a slow glass of water', 'Listen to sleep/rain sounds', 'Step off screen & rest 10 min'],
+              pills: (Array.isArray(custom.chipsSecondary) && custom.chipsSecondary.length > 0) ? custom.chipsSecondary : ['Drink a slow glass of water', 'Listen to sleep/rain sounds', 'Step off screen & rest 10 min'],
               showInput: true,
             },
           ];
@@ -743,7 +767,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       let pickedTruth = '';
       card.innerHTML = `
         <div class="between">
-          <strong class="calm-card-title">${isSC ? 'Quiet the harsh voice right now' : 'Hold heavy hurt gently'}</strong>
+          <strong class="calm-card-title">${esc(custom.headline || (isSC ? 'Quiet the harsh voice right now' : 'Hold heavy hurt gently'))}</strong>
           <span class="badge" id="c-sc-badge">45s · Step 1/3</span>
         </div>
         <div class="calm-progress" id="c-sc-prog" aria-hidden="true">
@@ -816,27 +840,33 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     }
 
     if (action.type === 'worry_control') {
-      const worryQuick = ['Exams / huge syllabus', 'What people think of me', 'Tomorrow’s outcome', 'Past mistakes on repeat'];
-      const controlQuick = ['10 mins on 1 tiny sub-topic', 'Drink water & sleep on time', 'Do 1 breathing cycle now', 'Text 1 trusted friend'];
+      const worryQuick =
+        Array.isArray(custom.chipsPrimary) && custom.chipsPrimary.length > 0
+          ? custom.chipsPrimary
+          : ['Exams / huge syllabus', 'What people think of me', 'Tomorrow’s outcome', 'Past mistakes on repeat'];
+      const controlQuick =
+        Array.isArray(custom.chipsSecondary) && custom.chipsSecondary.length > 0
+          ? custom.chipsSecondary
+          : ['10 mins on 1 tiny sub-topic', 'Drink water & sleep on time', 'Do 1 breathing cycle now', 'Text 1 trusted friend'];
       card.innerHTML = `
         <div class="between">
-          <strong class="calm-card-title">Empty the racing thoughts out of your head</strong>
+          <strong class="calm-card-title">${esc(custom.headline || 'Empty the racing thoughts out of your head')}</strong>
           <span class="badge">Do this 90s sort</span>
         </div>
         <div>
-          <span class="muted" style="font-size:0.86rem">1. Tap a worry that’s out of your control tonight:</span>
+          <span class="muted" style="font-size:0.86rem">1. Tap a worry outside your control tonight:</span>
           <div class="calm-choice-chips" style="margin-top:0.35rem">
-            ${worryQuick.map((w) => `<button type="button" class="calm-choice-chip" data-wc-out="${w}">${w}</button>`).join('')}
+            ${worryQuick.map((w) => `<button type="button" class="calm-choice-chip" data-wc-out="${esc(w)}">${esc(w)}</button>`).join('')}
           </div>
         </div>
         <div>
           <span class="muted" style="font-size:0.86rem">2. Tap ONE tiny thing actually in your control today:</span>
           <div class="calm-choice-chips" style="margin-top:0.35rem">
-            ${controlQuick.map((c) => `<button type="button" class="calm-choice-chip" data-wc-in="${c}">${c}</button>`).join('')}
+            ${controlQuick.map((c) => `<button type="button" class="calm-choice-chip" data-wc-in="${esc(c)}">${esc(c)}</button>`).join('')}
           </div>
         </div>
-        <input id="c-wc-in" placeholder="In my control today (or picked above)…" />
-        <input id="c-wc-out" placeholder="Park until tomorrow (or picked above)…" />
+        <input id="c-wc-in" placeholder="In my control today (or picked above)…" value="${esc(custom.prefillNext || '')}" />
+        <input id="c-wc-out" placeholder="Park until tomorrow (or picked above)…" value="${esc(custom.prefillA || '')}" />
         <button type="button" class="primary calm-tap-hero" id="c-wc-save">Park worries &amp; catch breath →</button>
         <div class="row">
           <button type="button" class="ghost" id="c-wc-paper">Draw Control Circles on paper →</button>
@@ -868,11 +898,11 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         submitText(`I sorted my thoughts — In my control: "${canDo}" | Parked: "${park}"`);
       };
       card.querySelector('#c-wc-paper').onclick = () => {
-        setState({ learnTab: 'paper', paperPromptId: 'control_circles' });
+        setState({ learnTab: 'paper', paperPromptId: 'control_circles', activeCustomAction: { type: 'worry_control', ...custom } });
         onNavigate('learn');
       };
       card.querySelector('#c-wc-full').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: 'worry_control', focusTarget: 'th-detail' });
+        setState({ learnTab: 'toolkit', therapyTool: 'worry_control', focusTarget: 'th-detail', activeCustomAction: { type: 'worry_control', ...custom } });
         onNavigate('learn');
       };
       return card;
@@ -952,18 +982,39 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         },
       };
       const info = meta[action.type] || { title: 'Step-by-step calming guide', why: 'Follow these gentle steps right at your own pace.' };
+      const titleText = custom.headline || info.title;
+      const bodyText = custom.step1 || info.why;
+      const starterPills = Array.isArray(custom.chipsPrimary) ? custom.chipsPrimary : [];
       card.innerHTML = `
         <div class="between">
-          <strong class="calm-card-title">${info.title}</strong>
-          <span class="badge">Do this step now</span>
+          <strong class="calm-card-title">${esc(titleText)}</strong>
+          <span class="badge">Tailored to you</span>
         </div>
-        <p style="margin:0">${info.why}</p>
+        <p style="margin:0">${esc(bodyText)}</p>
+        ${
+          starterPills.length > 0
+            ? `<div class="calm-choice-chips">${starterPills
+                .map((p) => `<button type="button" class="calm-choice-chip" data-st-pill="${esc(p)}">${esc(p)}</button>`)
+                .join('')}</div>`
+            : ''
+        }
         <div class="row">
-          <button type="button" class="primary calm-tap-hero" id="act-open-studio">Take me straight there →</button>
+          <button type="button" class="primary calm-tap-hero" id="act-open-studio">Open customized tool →</button>
         </div>
       `;
+      card.querySelectorAll('[data-st-pill]').forEach((btn) => {
+        btn.onclick = () => {
+          setState({
+            learnTab: 'toolkit',
+            therapyTool: action.type,
+            focusTarget: 'th-detail',
+            activeCustomAction: { type: action.type, ...custom, pickedPrompt: btn.dataset.stPill },
+          });
+          onNavigate('learn');
+        };
+      });
       card.querySelector('#act-open-studio').onclick = () => {
-        setState({ learnTab: 'toolkit', therapyTool: action.type, focusTarget: 'th-detail' });
+        setState({ learnTab: 'toolkit', therapyTool: action.type, focusTarget: 'th-detail', activeCustomAction: { type: action.type, ...custom } });
         onNavigate('learn');
       };
       return card;
