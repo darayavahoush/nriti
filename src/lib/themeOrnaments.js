@@ -6,40 +6,45 @@
 
 const ORNAMENT_SVGS = {
   monsoon: `
-    <svg viewBox="0 0 110 74" fill="none" aria-hidden="true">
-      <path class="orn-stem" d="M6 68 C16 40, 38 22, 76 16 C88 14, 98 11, 105 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path class="orn-leaf orn-l1" d="M22 46 C10 34, 18 16, 36 22 C32 34, 29 41, 22 46 Z" fill="var(--moss)" fill-opacity="0.34" stroke="currentColor" stroke-width="1.5"/>
-      <path class="orn-leaf orn-l2" d="M46 28 C44 12, 62 4, 72 16 C64 25, 56 27, 46 28 Z" fill="var(--moss)" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5"/>
-      <path class="orn-leaf orn-l3" d="M68 18 C78 24, 90 36, 76 44 C66 36, 65 26, 68 18 Z" fill="var(--moss)" fill-opacity="0.24" stroke="currentColor" stroke-width="1.4"/>
-      <path class="orn-drop" d="M36 25 C34 31, 34 36, 36 39 C38 36, 38 31, 36 25 Z" fill="#8be8e5"/>
+    <svg viewBox="0 0 132 88" fill="none" aria-hidden="true">
+      <path class="orn-stem" d="M4 82 C16 46, 44 22, 92 16 C108 14, 118 9, 127 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="orn-stem" d="M28 48 C46 46, 62 56, 82 48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.72"/>
+      <path class="orn-leaf orn-l1" d="M22 52 C6 36, 16 14, 39 22 C35 37, 30 45, 22 52 Z" fill="var(--moss)" fill-opacity="0.48" stroke="currentColor" stroke-width="1.5"/>
+      <path class="orn-leaf orn-l2" d="M52 29 C48 10, 72 2, 84 16 C75 26, 64 29, 52 29 Z" fill="var(--moss)" fill-opacity="0.4" stroke="currentColor" stroke-width="1.5"/>
+      <path class="orn-leaf orn-l3" d="M76 20 C89 27, 102 42, 85 52 C74 42, 72 30, 76 20 Z" fill="var(--moss)" fill-opacity="0.34" stroke="currentColor" stroke-width="1.4"/>
+      <path class="orn-drop" d="M40 27 C37 35, 37 41, 40 44 C43 41, 43 35, 40 27 Z" fill="#63dcd8"/>
+      <circle class="orn-drop" cx="108" cy="14" r="3" fill="#8ef0ec"/>
     </svg>
   `,
   chaiwood: `
-    <svg viewBox="0 0 116 76" fill="none" aria-hidden="true">
-      <path class="orn-stem" d="M4 70 C18 42, 40 24, 76 18 C92 15, 102 10, 110 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <path class="orn-leaf orn-l1" d="M18 48 C6 36, 12 18, 30 22 C28 36, 25 42, 18 48 Z" fill="var(--moss)" fill-opacity="0.42" stroke="currentColor" stroke-width="1.5"/>
-      <path class="orn-leaf orn-l2" d="M42 29 C38 14, 56 6, 68 16 C59 24, 52 28, 42 29 Z" fill="var(--moss)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
-      <path class="orn-leaf orn-l3" d="M68 20 C76 28, 88 38, 76 46 C66 38, 65 28, 68 20 Z" fill="var(--ochre)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4"/>
-      <circle class="orn-bloom" cx="92" cy="14" r="4.5" fill="var(--ochre)" fill-opacity="0.72"/>
-      <circle class="orn-bloom" cx="56" cy="38" r="3" fill="var(--ochre)" fill-opacity="0.55"/>
+    <svg viewBox="0 0 136 90" fill="none" aria-hidden="true">
+      <path class="orn-stem" d="M5 84 C20 46, 48 24, 94 16 C112 13, 122 8, 130 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="orn-leaf orn-l1" d="M20 54 C5 38, 13 15, 35 21 C32 37, 28 46, 20 54 Z" fill="var(--moss)" fill-opacity="0.54" stroke="currentColor" stroke-width="1.5"/>
+      <path class="orn-leaf orn-l2" d="M49 30 C44 12, 66 3, 80 15 C69 25, 61 29, 49 30 Z" fill="var(--moss)" fill-opacity="0.46" stroke="currentColor" stroke-width="1.5"/>
+      <path class="orn-leaf orn-l3" d="M78 21 C88 30, 102 43, 87 53 C75 43, 74 31, 78 21 Z" fill="var(--ochre)" fill-opacity="0.42" stroke="currentColor" stroke-width="1.4"/>
+      <circle class="orn-bloom" cx="109" cy="14" r="5.5" fill="var(--ochre)" fill-opacity="0.88"/>
+      <circle class="orn-bloom" cx="62" cy="43" r="3.8" fill="var(--ochre)" fill-opacity="0.72"/>
     </svg>
   `,
   kdrama: `
-    <svg viewBox="0 0 116 76" fill="none" aria-hidden="true">
-      <path class="orn-stem" d="M5 68 C22 44, 46 30, 86 18 C97 14, 104 10, 110 7" stroke="#7c4764" stroke-width="2.1" stroke-linecap="round"/>
+    <svg viewBox="0 0 136 90" fill="none" aria-hidden="true">
+      <path class="orn-stem" d="M5 82 C26 50, 56 32, 102 18 C115 14, 124 9, 130 6" stroke="#7c4764" stroke-width="2.6" stroke-linecap="round"/>
+      <path class="orn-stem" d="M44 42 C60 44, 74 52, 89 48" stroke="#7c4764" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.72"/>
       <g class="orn-leaf orn-l1">
-        <circle cx="34" cy="34" r="5" fill="#ffa8c2" fill-opacity="0.85"/>
-        <circle cx="42" cy="30" r="4.5" fill="#ffc4d6" fill-opacity="0.9"/>
-        <circle cx="39" cy="38" r="4" fill="#ff8fb1" fill-opacity="0.85"/>
-        <circle cx="38" cy="34" r="2" fill="#ffe082"/>
+        <circle cx="38" cy="39" r="7" fill="#ff9ebb" fill-opacity="0.92"/>
+        <circle cx="49" cy="34" r="6.5" fill="#ffc2d6" fill-opacity="0.94"/>
+        <circle cx="44" cy="45" r="5.8" fill="#ff85ad" fill-opacity="0.92"/>
+        <circle cx="34" cy="46" r="5" fill="#ffb8ce" fill-opacity="0.9"/>
+        <circle cx="42" cy="40" r="2.8" fill="#ffe082"/>
       </g>
       <g class="orn-leaf orn-l2">
-        <circle cx="72" cy="20" r="5.5" fill="#ffb8ce" fill-opacity="0.88"/>
-        <circle cx="80" cy="17" r="4.5" fill="#ffd6e3" fill-opacity="0.9"/>
-        <circle cx="76" cy="24" r="4" fill="#ff94b6" fill-opacity="0.85"/>
-        <circle cx="76" cy="20" r="2" fill="#ffe082"/>
+        <circle cx="84" cy="21" r="7.5" fill="#ffb0ca" fill-opacity="0.94"/>
+        <circle cx="95" cy="17" r="6.2" fill="#ffd8e6" fill-opacity="0.95"/>
+        <circle cx="90" cy="27" r="5.8" fill="#ff8db3" fill-opacity="0.92"/>
+        <circle cx="89" cy="21" r="2.8" fill="#ffe082"/>
       </g>
-      <ellipse class="orn-drop" cx="58" cy="44" rx="4.5" ry="2.6" transform="rotate(-25 58 44)" fill="#ffb4ca" fill-opacity="0.78"/>
+      <ellipse class="orn-drop" cx="67" cy="54" rx="5.8" ry="3.4" transform="rotate(-24 67 54)" fill="#ff9cbd" fill-opacity="0.9"/>
+      <ellipse class="orn-bloom" cx="114" cy="30" rx="4.5" ry="2.6" transform="rotate(18 114 30)" fill="#ffb8ce" fill-opacity="0.85"/>
     </svg>
   `,
   midnight: `

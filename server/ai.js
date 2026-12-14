@@ -24,7 +24,7 @@ function isMedicalOrTabooQuestion(text) {
 }
 
 function hasConcreteTrigger(lower) {
-  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+start|cant\s+start|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone)\b/.test(
+  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|incapable|incompetent|can'?t\s+do\s+anything|good\s+for\s+nothing|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+start|cant\s+start|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone)\b/.test(
     lower,
   );
 }
@@ -222,7 +222,7 @@ export function detectSuggestedAction(text, history = []) {
     if (/\b(angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa\s+aa\s+raha)\b/.test(str)) {
       return { type: 'stop', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|fat|ugly|appearance|hate\s+my\s+(body|face)|beating\s+myself\s+up|worthless|useless|hate\s+myself|not\s+good\s+enough|ashamed)\b/.test(str)) {
+    if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|fat|ugly|appearance|hate\s+my\s+(body|face)|beating\s+myself\s+up|worthless|useless|incapable|incompetent|good\s+for\s+nothing|can'?t\s+do\s+anything|not\s+good\s+enough|hate\s+myself|ashamed)\b/.test(str)) {
       return { type: 'self_compassion', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(sticky\s+thought|stuck\s+in\s+my\s+head|thought\s+won'?t\s+leave|mind\s+keeps\s+saying)\b/.test(str)) {
@@ -333,6 +333,23 @@ function getMythMood(situation, suggestedAction, text = '') {
   return null;
 }
 
+function buildSuggestedReplies(situation, suggestedAction, riskLevel) {
+  if (riskLevel === 'urgent' || suggestedAction?.type === 'summary_menu') return [];
+  const map = {
+    anxiety: ['My chest still feels tight', 'Scared this hits in class', 'Help me slow down for 2 mins'],
+    worthlessness: ['I froze when it actually mattered', 'Feels like everyone else is ahead', 'Shrink this to 1 tiny doable step'],
+    body_shaming: ['Their voice is still stuck in my head', 'Hard to face people tomorrow', 'Open 8 Whole-Self Circles'],
+    relationship: ['They crossed a boundary again', 'I feel guilty pulling back', 'Help me close this chapter calmly'],
+    overthinking: ['Same worry keeps looping back', 'Everything feels overwhelming tonight', 'Help me park this till tomorrow'],
+    academics: ['Syllabus feels way too huge', 'Comparing myself to batchmates', 'Give me a 5-min start timer'],
+    anger: ['Still tempted to reply impulsively', 'I want a clean boundary instead', 'Calm down my heart rate first'],
+    loneliness: ['Feel awkward reaching out', 'Missing having real support here', 'Show free/affordable listening lines'],
+    sleep: ['4am thoughts won’t switch off', 'Turn on calm sleep soundscape', 'Body feels wired and tired'],
+    low_mood: ['Everything feels heavy for days', 'No energy to talk much right now', 'Just want 1 gentle small step'],
+  };
+  return map[situation] || ['Something happened today', 'Mind keeps spinning on loop', 'Just feel drained & stuck'];
+}
+
 export async function generateSupportReply({
   text,
   history = [],
@@ -379,6 +396,7 @@ export async function generateSupportReply({
   const suggestedAction = detectSuggestedAction(text, history);
   const situation = inferSituation(text, history);
   const mythMood = clinicalMatches.length > 0 ? null : getMythMood(situation, suggestedAction, text);
+  const suggestedReplies = buildSuggestedReplies(situation, suggestedAction, riskLevel);
 
   if (isMedicalOrTabooQuestion(text) && clinicalMatches.length === 0) {
     const referReply = {
@@ -500,6 +518,7 @@ export async function generateSupportReply({
             dailyNudge,
             citedArticles: citations,
             suggestedAction,
+            suggestedReplies,
             mythMood,
           };
         }
@@ -530,6 +549,7 @@ export async function generateSupportReply({
     dailyNudge,
     citedArticles: citations,
     suggestedAction,
+    suggestedReplies,
     mythMood,
   };
 }
@@ -538,7 +558,7 @@ function matchSituationStr(str) {
   if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|fat|ugly|skinny|appearance|looks|weight)\b/.test(str)) {
     return 'body_shaming';
   }
-  if (/\b(worthless|useless|not\s+good\s+enough|hate\s+myself|failure|stupid|ashamed)\b/.test(str)) {
+  if (/\b(worthless|useless|incapable|incompetent|good\s+for\s+nothing|can'?t\s+do\s+anything|not\s+good\s+enough|hate\s+myself|failure|stupid|ashamed)\b/.test(str)) {
     return 'worthlessness';
   }
   if (/\b(breakup|dumped|ex|ignored\s+me|ghosted|toxic\s+(friend|friendship|relationship|person)|move\s+on\s+from|let\s+go\s+of|boundary|boundaries|friendship|fight\s+with\s+(my\s+)?(gf|bf|partner|friend|friends|parents|mom|dad|roommate))\b/.test(str)) {

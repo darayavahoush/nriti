@@ -227,9 +227,6 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         cite.textContent = `Reviewed source: ${m.citedArticles[0].title} (${m.citedArticles[0].reviewerName}, ${m.citedArticles[0].reviewedAt})`;
         bubble.append(cite);
       }
-      if (m.sender === 'assistant' && m.riskLevel !== 'urgent') {
-        decorateWithOrnaments(bubble, theme);
-      }
       logEl.append(bubble);
 
       const isLatest = idx === msgs.length - 1 && !isTyping;
@@ -238,25 +235,33 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         if (isLatest) decorateWithOrnaments(actionCard, theme);
         logEl.append(actionCard);
       } else if (m.sender === 'assistant' && !m.suggestedAction && isLatest && m.riskLevel !== 'urgent') {
-        const quickBox = document.createElement('div');
-        quickBox.className = 'chips';
-        quickBox.setAttribute('aria-label', 'Quick answers for what is happening');
-        quickBox.style.justifyContent = 'flex-start';
-        for (const q of FOLLOWUP_PROMPTS) {
-          const qb = document.createElement('button');
-          qb.type = 'button';
-          qb.textContent = q;
-          qb.onclick = () => submitText(q);
-          quickBox.append(qb);
+        const chipList =
+          Array.isArray(m.suggestedReplies) && m.suggestedReplies.length > 0
+            ? m.suggestedReplies
+            : msgs.length <= 2
+              ? FOLLOWUP_PROMPTS
+              : [];
+        if (chipList.length > 0) {
+          const quickBox = document.createElement('div');
+          quickBox.className = 'chips';
+          quickBox.setAttribute('aria-label', 'Contextual next replies');
+          quickBox.style.justifyContent = 'flex-start';
+          for (const q of chipList) {
+            const qb = document.createElement('button');
+            qb.type = 'button';
+            qb.textContent = q;
+            qb.onclick = () => submitText(q);
+            quickBox.append(qb);
+          }
+          logEl.append(quickBox);
         }
-        logEl.append(quickBox);
       }
     });
   }
 
   function buildActionCard(action, isLatest) {
     const card = document.createElement('div');
-    card.className = isLatest ? 'inline-calm-card is-latest' : 'inline-calm-card';
+    card.className = isLatest ? 'inline-calm-card is-latest' : 'inline-calm-card is-archived';
 
     if (action.type === 'summary_menu') {
       const items = Array.isArray(action.items) ? action.items : [];
@@ -1054,6 +1059,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
             mythMood: res.mythMood || null,
             citedArticles: res.citedArticles,
             suggestedAction: res.suggestedAction || null,
+            suggestedReplies: res.suggestedReplies || [],
           },
         ],
         offlineStep: res.offlineStep || state.offlineStep,

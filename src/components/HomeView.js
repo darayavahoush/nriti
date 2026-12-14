@@ -284,6 +284,7 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
             mythMood: res.mythMood || null,
             citedArticles: res.citedArticles,
             suggestedAction: res.suggestedAction || null,
+            suggestedReplies: res.suggestedReplies || [],
           },
         ],
         offlineStep: res.offlineStep || null,
