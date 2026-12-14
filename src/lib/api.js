@@ -1,6 +1,38 @@
 import { getState, setState } from './state.js';
 
-async function request(url, options = {}) {
+let pendingRefresh = null;
+
+async function refreshSessionIfNeeded() {
+  if (pendingRefresh) return pendingRefresh;
+  const st = getState();
+  if (!st.token && !st.user) return false;
+  pendingRefresh = (async () => {
+    try {
+      const res = await fetch('/api/auth/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          collegeCode: st.college?.code || st.user?.collegeCode || 'INDEPENDENT',
+          nickname: st.user?.nickname || 'friend',
+          isAdult: true,
+          consentAccepted: true,
+          language: st.language || 'en',
+        }),
+      });
+      if (!res.ok) return false;
+      const fresh = await res.json();
+      setState({ token: fresh.token, user: fresh.user, college: fresh.college }, { silent: true });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      pendingRefresh = null;
+    }
+  })();
+  return pendingRefresh;
+}
+
+async function request(url, options = {}, retried = false) {
   const { token } = getState();
   const headers = {
     'Content-Type': 'application/json',
@@ -10,6 +42,12 @@ async function request(url, options = {}) {
 
   const res = await fetch(url, { ...options, headers });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !retried && !url.startsWith('/api/auth/')) {
+    const refreshed = await refreshSessionIfNeeded();
+    if (refreshed) {
+      return request(url, options, true);
+    }
+  }
   if (!res.ok) {
     const err = new Error(data.error || 'Request failed');
     err.status = res.status;

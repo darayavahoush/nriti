@@ -1065,13 +1065,22 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         onOpenHelp(res.reply);
       }
     } catch (err) {
+      if (err?.status === 401 && /sign in/i.test(err.message || '')) {
+        setState({ isTyping: false, token: null, currentRoute: 'welcome' });
+        onNavigate('welcome');
+        return;
+      }
+      const isPanic = /\b(panic|breathe|breathing|scared|heart\s*racing)\b/i.test(text);
       setState({
         isTyping: false,
         messages: [
           ...nextMsgs,
           {
             sender: 'assistant',
-            text: err.message || 'Chat is currently unreachable. Open Get Help or Learn—they work offline.',
+            text: isPanic
+              ? "Chat is offline right now—start this 1-minute breathing reset immediately, or tap Get Help (Tele-MANAS 14416 / 112)."
+              : err.message || 'Chat is currently unreachable. Open Get Help or Learn—they work offline.',
+            suggestedAction: isPanic ? { type: 'cyclic_sigh', autoStart: true } : { type: 'help', autoStart: false },
           },
         ],
       });

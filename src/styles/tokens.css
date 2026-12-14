@@ -1106,17 +1106,19 @@ a.ext-btn:hover {
 
 .chat-log {
   display: grid;
-  gap: 0.85rem;
-  padding: 0.35rem 0;
+  gap: 0.9rem;
+  padding: 0.55rem 0.6rem;
 }
 
 .msg {
-  padding: 0.95rem 1.15rem;
+  padding: 0.9rem 1.15rem;
   border-radius: 20px 18px 20px 4px;
   border: 1px solid var(--hairline);
   border-left: 3px solid var(--moss);
   background: var(--leaf);
-  max-width: 89%;
+  justify-self: start;
+  width: fit-content;
+  max-width: min(86%, 38rem);
   white-space: pre-wrap;
   box-shadow: var(--shadow);
 }
@@ -2239,21 +2241,21 @@ main.is-chat-immersive .msg.me {
 }
 
 .msg.has-ornaments .theme-ornament {
-  width: 56px;
-  height: 38px;
-  opacity: 0.68;
+  width: 64px;
+  height: 42px;
+  opacity: 0.85;
 }
 
 .theme-ornament.orn-tl {
-  top: -12px;
-  left: -10px;
+  top: -11px;
+  left: -9px;
   transform-origin: 8px 46px;
   animation: tendrilSway 7s ease-in-out infinite;
 }
 
 .theme-ornament.orn-br {
-  bottom: -12px;
-  right: -10px;
+  bottom: -11px;
+  right: -9px;
   transform-origin: center center;
   animation: tendrilSwayFlip 7.5s ease-in-out infinite;
 }

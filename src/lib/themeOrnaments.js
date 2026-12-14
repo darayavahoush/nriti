@@ -108,14 +108,12 @@ const ORNAMENT_SVGS = {
 };
 
 /**
- * Returns HTML for two mirrored living SVG corner vines/ornaments tailored to the mood theme.
+ * Returns compact HTML (no inter-tag whitespace/newlines so white-space:pre-wrap
+ * containers stay compact) for two mirrored living SVG corner ornaments.
  */
 export function buildOrnamentMarkup(theme = 'monsoon') {
-  const svg = ORNAMENT_SVGS[theme] || ORNAMENT_SVGS.monsoon;
-  return `
-    <span class="theme-ornament orn-tl" aria-hidden="true">${svg}</span>
-    <span class="theme-ornament orn-br" aria-hidden="true">${svg}</span>
-  `;
+  const svg = (ORNAMENT_SVGS[theme] || ORNAMENT_SVGS.monsoon).replace(/>\s+</g, '><').trim();
+  return `<span class="theme-ornament orn-tl" aria-hidden="true">${svg}</span><span class="theme-ornament orn-br" aria-hidden="true">${svg}</span>`;
 }
 
 /**
