@@ -349,7 +349,7 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         <div class="row" style="justify-content:center">
           <button type="button" id="inline-orb-toggle">Pause</button>
           <button type="button" class="ghost" id="inline-go-learn">More calming exercises →</button>
-          <button type="button" class="ghost" id="inline-go-help">Free &amp; ₹500+ therapists →</button>
+          <button type="button" class="ghost" id="inline-go-help">Free &amp; ₹100+ therapists →</button>
         </div>
       `;
 
@@ -1266,10 +1266,11 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       <strong>Real, affordable people — no college needed</strong>
       <p style="margin:0">Reach free listening lines or low-cost Indian therapy platforms directly:</p>
       <div class="row">
+        <a class="ext-btn" href="https://tangentmhi.in/" target="_blank" rel="noopener noreferrer">Tangent (₹100+ PWYW) ↗</a>
+        <a class="ext-btn" href="https://mindara.in/" target="_blank" rel="noopener noreferrer">Mindara (₹200+) ↗</a>
+        <a class="ext-btn" href="https://pauseforperspective.com/" target="_blank" rel="noopener noreferrer">Pause (Free trainee) ↗</a>
         <a class="ext-btn" href="https://icallhelpline.org/" target="_blank" rel="noopener noreferrer">iCall (Free) ↗</a>
         <a class="ext-btn" href="https://www.mindpeers.co/" target="_blank" rel="noopener noreferrer">MindPeers (₹500+) ↗</a>
-        <a class="ext-btn" href="https://www.manntalks.org/" target="_blank" rel="noopener noreferrer">Mann Talks (₹650+) ↗</a>
-        <a class="ext-btn" href="https://alternativestory.in/" target="_blank" rel="noopener noreferrer">Alternative Story ↗</a>
       </div>
       <div>
         <button type="button" class="ghost" id="act-open-help">Browse all therapists &amp; helplines →</button>

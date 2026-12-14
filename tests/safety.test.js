@@ -461,6 +461,15 @@ test('Help directory includes Mumbai/Delhi phone helplines & bridge-note preserv
     const tele = helpData.referrals.find((r) => r.id === 'ref-telemanas');
     assert.equal(tele?.phone, '14416');
 
+    const slidingRes = await fetch(`${srv.baseUrl}/api/help?cost=sliding`);
+    const slidingData = await slidingRes.json();
+    assert.ok(slidingData.referrals.some((r) => /tangent/i.test(r.name) && /₹100/.test(r.priceLabel)));
+    assert.ok(slidingData.referrals.some((r) => /mindara/i.test(r.name) && /₹200/.test(r.priceLabel)));
+
+    const hydRes = await fetch(`${srv.baseUrl}/api/help?city=Hyderabad`);
+    const hydData = await hydRes.json();
+    assert.ok(hydData.referrals.some((r) => /pause for perspective/i.test(r.name)));
+
     const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

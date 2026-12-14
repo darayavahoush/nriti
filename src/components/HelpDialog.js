@@ -32,7 +32,7 @@ export function ensureHelpDialog({ onOpenDirectory } = {}) {
         <strong>Therapist:</strong> deeper or returning patterns.<br/>
         <strong>Psychiatrist:</strong> medical diagnosis &amp; medicines.
       </p>
-      <button type="button" id="urgent-open-dir" class="ghost">Browse free NGOs &amp; ₹500+ therapists →</button>
+      <button type="button" id="urgent-open-dir" class="ghost">Browse free NGOs &amp; ₹100+ therapists →</button>
       <form method="dialog">
         <button type="submit" style="width:100%">Close</button>
       </form>

@@ -70,7 +70,7 @@ function buildConclusionActivities(situation) {
     body_shaming: [
       { id: 'whole_circles', tab: 'paper', paperPromptId: 'whole_circles', focusTarget: 'whole-circles-stage', label: 'Draw Your 8 Whole-Self Circles', why: 'Shrink cruel comments into 1 tiny circle surrounded by 7 true strengths of yours.' },
       { id: 'mirror', tab: 'toolkit', focusTarget: 'mirror-card', label: 'Mirror & Own-Voice Kindness Check', why: 'Look gently at yourself for 30 seconds and swap their voice for a grounded one.' },
-      { id: 'help', route: 'help', label: 'Talk to an affordable therapist (₹500+)', why: 'Take this weight off campus gossip to someone safely on your side.' },
+      { id: 'help', route: 'help', label: 'Talk to an affordable therapist (₹100+)', why: 'Take this weight off campus gossip to someone safely on your side.' },
     ],
     worthlessness: [
       { id: 'whole_circles', tab: 'paper', paperPromptId: 'whole_circles', focusTarget: 'whole-circles-stage', label: 'Whole-Picture Circles Exercise', why: 'See visually that one mistake is never the whole circle of who you are.' },

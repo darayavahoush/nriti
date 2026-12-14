@@ -11,6 +11,48 @@ const OFFLINE_HELPLINES = [
 
 const FEATURED_PLATFORMS = [
   {
+    name: 'Tangent MHI',
+    price: 'From ₹100 / session (PWYW)',
+    desc: 'Queer-affirmative, trauma-informed collective with concessional Pay-What-You-Can slots.',
+    url: 'https://tangentmhi.in/',
+    tone: 'sage',
+  },
+  {
+    name: 'Pause for Perspective',
+    price: 'Free (supervised trainee)',
+    desc: 'Free & low-cost online counselling with supervised trainee/intern therapists year-round.',
+    url: 'https://pauseforperspective.com/',
+    tone: 'honey',
+  },
+  {
+    name: 'Mindara',
+    price: 'From ₹200–₹300 / session',
+    desc: 'Verified practitioner directory with filters under ₹200 & ₹300 (text, audio, or video).',
+    url: 'https://mindara.in/',
+    tone: 'blush',
+  },
+  {
+    name: 'Manospandana',
+    price: 'PWYW from ₹299 / session',
+    desc: 'Student-focused Pay-What-You-Can therapy with supervised trainee psychologists.',
+    url: 'https://manospandana.in/',
+    tone: 'sage',
+  },
+  {
+    name: 'Parivarthan & iCall',
+    price: 'Free helplines & NGOs',
+    desc: 'Free phone counselling (Parivarthan +91 76766 02602; iCall 9152987821) + subsidised follow-up.',
+    url: 'https://parivarthan.org/',
+    tone: 'honey',
+  },
+  {
+    name: 'Snowflakes & Mind Clan',
+    price: '₹300+ / Sliding Scale',
+    desc: 'Student tiers from ₹300 (Snowflakes) & curated sliding-scale therapists (The Mind Clan).',
+    url: 'https://themindclan.com/',
+    tone: 'blush',
+  },
+  {
     name: 'MindPeers',
     price: 'From ₹500 / session',
     desc: 'Budget-friendly online therapy with vetted psychologists.',
@@ -18,25 +60,11 @@ const FEATURED_PLATFORMS = [
     tone: 'sage',
   },
   {
-    name: 'Mann Talks',
-    price: 'From ₹650 / session',
-    desc: 'Subsidised virtual counselling, including queer-affirmative tracks.',
+    name: 'Mann Talks & Alternative Story',
+    price: '₹650–₹710+ PWYW',
+    desc: 'Subsidised & Pay-What-You-Want queer-affirmative, trauma-informed counselling.',
     url: 'https://www.manntalks.org/',
     tone: 'honey',
-  },
-  {
-    name: 'The Alternative Story',
-    price: 'Pay-What-You-Want (~₹710+)',
-    desc: 'Trauma-informed, feminist, queer-affirmative & anti-caste therapy.',
-    url: 'https://alternativestory.in/',
-    tone: 'blush',
-  },
-  {
-    name: 'iCall (TISS) & Sangath',
-    price: 'Free NGOs',
-    desc: 'Free phone/email counselling (iCall) & community mental health (Sangath).',
-    url: 'https://icallhelpline.org/',
-    tone: 'sage',
   },
 ];
 
@@ -74,8 +102,8 @@ export function renderHelpView({ state }) {
     </div>
 
     <div class="stack">
-      <h3 style="margin:0">Affordable Online Therapists &amp; NGOs</h3>
-      <p class="muted" style="margin:0">Real existing platforms you can book directly—even if your college has no counsellor or feels unsafe.</p>
+      <h3 style="margin:0">Free, ₹100+ &amp; Affordable Online Therapists</h3>
+      <p class="muted" style="margin:0">Real existing Indian platforms &amp; collectives—tip: ask explicitly for <strong>"student sliding-scale / supervised trainee slots"</strong> when messaging.</p>
       <div class="grid-2">
         ${FEATURED_PLATFORMS.map(
           (p) => `
@@ -113,6 +141,7 @@ export function renderHelpView({ state }) {
           <option value="Mumbai">Mumbai</option>
           <option value="Delhi">Delhi</option>
           <option value="Bengaluru">Bengaluru</option>
+          <option value="Hyderabad">Hyderabad</option>
           <option value="Pune">Pune</option>
           <option value="Bhopal">Bhopal</option>
           <option value="Goa">Goa</option>
