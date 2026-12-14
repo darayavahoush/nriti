@@ -424,7 +424,29 @@ export async function generateSupportReply({
         uiDirective =
           'The conversation has started circling. Do NOT ask another looping question: in 1–2 concise sentences, summarize the core theme you heard and tell them talk-mode is pausing so they can pick 1 hands-on activity from the roadmap card right below.';
       } else if (suggestedAction) {
-        uiDirective = `An interactive guided card ("${suggestedAction.type}") is displayed directly below your message. Validate their specific words cleanly and nudge them directly toward that card below (plus 1 brief question only if needed).`;
+        const cardNames = {
+          cyclic_sigh: 'live double-inhale breathing circle',
+          breathe: '1-minute calming breathing circle',
+          stop: '30-second cool-down timer',
+          self_compassion: '3-step self-kindness pause',
+          rain: 'gentle emotion check-in card',
+          worry_control: '2-minute worry sort card',
+          jpmr: 'shoulder tension release exercise',
+          sleep_music: 'sleep soundscape & voice player',
+          abc: '3-box thought check card',
+          radical_acceptance: 'acceptance & letting-go guide',
+          defusion: 'sticky-thought unsticking exercise',
+          values_compass: 'small next-step compass card',
+          tipp: 'cool-down body reset card',
+          opposite_action: 'tiny safe step card',
+          butterfly_tap: 'bilateral butterfly tap exercise',
+          somatic_shake: '30-second shake-out guide',
+          grounding: '5-4-3-2-1 sensory grounding card',
+          timer: '5-minute study timer & focus games card',
+          help: 'free & low-cost human therapist links',
+        };
+        const friendlyCard = cardNames[suggestedAction.type] || 'guided activity card';
+        uiDirective = `A ${friendlyCard} is displayed directly below your message (never use internal code names with underscores). Validate their specific words in plain warm language and nudge them directly toward that card below.`;
       } else {
         uiDirective =
           'IMPORTANT: NO interactive card is displayed below this reply, so do NOT refer to anything "below". Just validate what they specifically shared, reflect their exact situation warmly, and ask 1 gentle grounded question (unless they asked to just close).';
