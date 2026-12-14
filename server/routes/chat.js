@@ -144,8 +144,14 @@ export function createChatRouter(store) {
   });
 
   router.post('/bridge-note', (req, res) => {
-    const { sessionId, testScores = [], abcEntries = [], therapyLogs = [] } = req.body || {};
-    const messages = sessionId ? store.getSessionMessages(sessionId, req.user.id) : [];
+    const { sessionId, testScores = [], abcEntries = [], therapyLogs = [], history: rawHistory = [] } = req.body || {};
+    const stored = sessionId ? store.getSessionMessages(sessionId, req.user.id) : [];
+    const clientHistory = Array.isArray(rawHistory)
+      ? rawHistory
+          .filter((m) => m && (m.sender === 'user' || m.sender === 'assistant') && typeof m.text === 'string')
+          .slice(-16)
+      : [];
+    const messages = stored.length > 0 ? stored : clientHistory;
     const note = buildBridgeNote({
       nickname: req.user.nickname,
       messages,

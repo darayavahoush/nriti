@@ -1239,6 +1239,28 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       return card;
     }
 
+    if (action.type === 'offline_help') {
+      card.innerHTML = `
+        <strong class="calm-card-title">Free 24/7 help &amp; breathing (works offline)</strong>
+        <p style="margin:0">Even without internet, real people can pick up right now—or open the offline calm toolkit below:</p>
+        <a class="call" href="tel:14416">Call Tele-MANAS 14416 (24/7 Free)</a>
+        <div class="grid-2">
+          <a class="call" href="tel:112" style="margin:0">Emergency 112</a>
+          <a class="ext-btn" href="tel:+919999666555">Vandrevala 24/7</a>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" id="act-off-breathe">Start 1-min breathing →</button>
+          <button type="button" class="ghost" id="act-off-help">Open Get Help →</button>
+        </div>
+      `;
+      card.querySelector('#act-off-breathe').onclick = () => {
+        setState({ learnTab: 'toolkit', therapyTool: 'cyclic_sigh', focusTarget: 'th-detail' });
+        onNavigate('learn');
+      };
+      card.querySelector('#act-off-help').onclick = () => onNavigate('help');
+      return card;
+    }
+
     // 'help' — independent, real free & affordable platforms right inside Chat
     card.innerHTML = `
       <strong>Real, affordable people — no college needed</strong>
@@ -1328,8 +1350,8 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
             sender: 'assistant',
             text: isPanic
               ? "Chat is offline right now—start this 1-minute breathing reset immediately, or tap Get Help (Tele-MANAS 14416 / 112)."
-              : err.message || 'Chat is currently unreachable. Open Get Help or Learn—they work offline.',
-            suggestedAction: isPanic ? { type: 'cyclic_sigh', autoStart: true } : { type: 'help', autoStart: false },
+              : 'Chat is unreachable offline right now. You can call Tele-MANAS 14416 or 112 anytime, or use offline breathing tools below.',
+            suggestedAction: isPanic ? { type: 'cyclic_sigh', autoStart: true } : { type: 'offline_help', autoStart: false },
           },
         ],
       });
@@ -1453,6 +1475,10 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
         testScores: state.lastTestScores || [],
         abcEntries: state.abcEntries || [],
         therapyLogs: state.therapyLogs || [],
+        history: (state.messages || [])
+          .filter((m) => m && typeof m.text === 'string')
+          .slice(-16)
+          .map((m) => ({ sender: m.sender, text: m.text, riskLevel: m.riskLevel })),
       });
       area.value = res.note;
     } catch {

@@ -1,4 +1,5 @@
 import './styles/tokens.css';
+import { api } from './lib/api.js';
 import { getState, setState, subscribe } from './lib/state.js';
 import { renderHeader } from './components/Header.js';
 import { renderNav } from './components/Nav.js';
@@ -36,7 +37,7 @@ function render() {
   document.documentElement.setAttribute('data-font', fontStyle);
   document.documentElement.setAttribute('data-scale', fontScale);
   document.documentElement.setAttribute('data-grain', paperGrain ? 'on' : 'off');
-  ensureHelpDialog();
+  ensureHelpDialog({ onOpenDirectory: () => navigate('help') });
   ensureFeedbackDialog();
 
   let sceneEl = document.getElementById('mood-scene');
@@ -147,6 +148,34 @@ function render() {
 
 subscribe(render);
 render();
+
+let flushingFeedback = false;
+async function flushPendingFeedback() {
+  if (flushingFeedback || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  const queued = getState().pendingFeedback || [];
+  if (!Array.isArray(queued) || queued.length === 0) return;
+  flushingFeedback = true;
+  try {
+    const remaining = [];
+    for (const item of queued) {
+      try {
+        await api.submitFeedback(item);
+      } catch {
+        remaining.push(item);
+      }
+    }
+    if (remaining.length !== queued.length) {
+      setState({ pendingFeedback: remaining }, { silent: true });
+    }
+  } finally {
+    flushingFeedback = false;
+  }
+}
+
+window.addEventListener('online', () => {
+  flushPendingFeedback().catch(() => {});
+});
+flushPendingFeedback().catch(() => {});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

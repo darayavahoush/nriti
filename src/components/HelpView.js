@@ -110,9 +110,12 @@ export function renderHelpView({ state }) {
         <select id="f-city" aria-label="Filter by city" style="flex:1 1 8rem">
           <option value="">All India / Online</option>
           <option value="Online">Online</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Bengaluru">Bengaluru</option>
           <option value="Pune">Pune</option>
           <option value="Bhopal">Bhopal</option>
-          <option value="Bengaluru">Bengaluru</option>
+          <option value="Goa">Goa</option>
         </select>
         <select id="f-cost" aria-label="Filter by cost" style="flex:1 1 7rem">
           <option value="">Any cost</option>
@@ -195,6 +198,16 @@ export function renderHelpView({ state }) {
         `;
         const btnRow = document.createElement('div');
         btnRow.className = 'row';
+        if (r.phone) {
+          const callLink = document.createElement('a');
+          callLink.className = 'call';
+          callLink.style.margin = '0';
+          callLink.style.padding = '0.45rem 1rem';
+          callLink.href = `tel:${r.phone}`;
+          callLink.textContent = `Call ${r.phone}`;
+          callLink.onclick = () => api.trackReferralOpened();
+          btnRow.append(callLink);
+        }
         if (r.url) {
           const siteLink = document.createElement('a');
           siteLink.className = 'ext-btn';
@@ -220,7 +233,16 @@ export function renderHelpView({ state }) {
       }
     } catch {
       mapInner.innerHTML = `<p class="muted">Offline mode: free 24/7 crisis helplines above remain available anytime.</p>`;
-      listEl.innerHTML = '<p class="muted">Offline mode: full directory will appear once connected.</p>';
+      listEl.innerHTML = `
+        <p class="muted" style="margin:0">Offline mode — all core free 24/7 helplines still work by phone right now:</p>
+        ${OFFLINE_HELPLINES.map(
+          (h) => `
+          <div class="card between" style="padding:0.85rem">
+            <div><strong>${h.name}</strong><br/><span class="muted">${h.hours}</span></div>
+            <a class="call" style="margin:0;padding:0.45rem 0.9rem" href="tel:${h.contact}">${h.label}</a>
+          </div>`,
+        ).join('')}
+      `;
     }
   }
 

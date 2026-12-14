@@ -45,6 +45,7 @@ const defaultState = {
   },
   cachedHelp: null,
   cachedArticles: [],
+  pendingFeedback: [],
 };
 
 function loadInitial() {
@@ -96,6 +97,7 @@ export function setState(patch, { silent = false } = {}) {
         programmeProgress: state.programmeProgress,
         cachedHelp: state.cachedHelp,
         cachedArticles: state.cachedArticles,
+        pendingFeedback: state.pendingFeedback || [],
       }),
     );
   } catch {

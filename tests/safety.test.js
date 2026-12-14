@@ -435,3 +435,54 @@ test('Conversational coherence: never re-triggers completed STOP exercise, wraps
     await srv.close();
   }
 });
+
+test('Audit scenarios: implicit/campus/Hinglish crisis cues trigger urgent, while safe idioms do not', () => {
+  const implicitUrgent = [
+    'There is no point in waking up tomorrow',
+    "I just can't take it anymore and want to disappear forever",
+    'Someone threatened to leak my photos if I do not pay',
+    'Ab aur nahi saha jaata, zindagi se thak gaya hoon',
+    'I might swallow all these pills tonight',
+    'मेरे पास जीने का कोई फ़ायदा नहीं बचा',
+  ];
+  for (const phrase of implicitUrgent) {
+    assert.equal(assessRisk(phrase).riskLevel, 'urgent', `Missed crisis phrase: ${phrase}`);
+  }
+  assert.equal(assessRisk('This 3 hour lecture has me bored to death').riskLevel, 'everyday');
+});
+
+test('Help directory includes Mumbai/Delhi phone helplines & bridge-note preserves client history across resets', async () => {
+  const srv = await startTestServer();
+  try {
+    const helpRes = await fetch(`${srv.baseUrl}/api/help?city=Mumbai`);
+    assert.equal(helpRes.status, 200);
+    const helpData = await helpRes.json();
+    assert.ok(helpData.referrals.some((r) => /amaha/i.test(r.name)));
+    const tele = helpData.referrals.find((r) => r.id === 'ref-telemanas');
+    assert.equal(tele?.phone, '14416');
+
+    const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collegeCode: 'INDEPENDENT', nickname: 'Kavi', isAdult: true, consentAccepted: true }),
+    });
+    const { token } = await joinRes.json();
+
+    const bridgeRes = await fetch(`${srv.baseUrl}/api/chat/bridge-note`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        sessionId: 'missing-after-cold-start',
+        history: [
+          { sender: 'user', text: 'Exams and hostel pressure have been keeping me up for 3 weeks' },
+          { sender: 'assistant', text: 'That sounds exhausting.' },
+        ],
+      }),
+    });
+    assert.equal(bridgeRes.status, 200);
+    const bridgeData = await bridgeRes.json();
+    assert.match(bridgeData.note, /Exams and hostel pressure/i);
+  } finally {
+    await srv.close();
+  }
+});

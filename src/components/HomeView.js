@@ -306,11 +306,18 @@ export function renderHomeView({ state, onNavigate, onOpenHelp }) {
       });
       if (res.openUrgentModal) onOpenHelp(res.reply);
     } catch (err) {
+      const isPanic = /\b(panic|breathe|breathing|scared|heart\s*racing)\b/i.test(text);
       setState({
         isTyping: false,
         messages: [
           ...nextMsgs,
-          { sender: 'assistant', text: err.message || 'Chat unreachable offline. Use any sticker above—they work offline.' },
+          {
+            sender: 'assistant',
+            text: isPanic
+              ? 'You look offline right now—start this 1-minute breathing reset immediately, or call Tele-MANAS 14416 / 112.'
+              : 'Chat is unreachable offline right now. You are never trapped: call Tele-MANAS 14416 or 112 anytime, or tap a sticker / breathing reset below.',
+            suggestedAction: isPanic ? { type: 'cyclic_sigh', autoStart: true } : { type: 'offline_help', autoStart: false },
+          },
         ],
       });
     }
