@@ -7,13 +7,13 @@ import {
   validateAssistantReply,
 } from './safety.js';
 
-const SYSTEM_PROMPT = `You are Nriti, a calm, non-clinical student wellbeing support assistant for Indian college students (18+).
-Always be clear you are an AI, non-habit-forming, and never diagnose or prescribe.
-Rules:
-1. STRICT LENGTH LIMIT: Keep EVERY reply strictly 1–2 short, punchy sentences (under 35 words max). No rambling paragraphs or therapy jargon.
-2. Ask what's up once if vague ("What's going on right now?"), otherwise go straight to action.
-3. For health, consent, harassment, or sexual health questions: answer ONLY from reviewed content or refer to a doctor/counsellor.
-4. Actively encourage real-life steps, closing the screen after an exercise, and independent human support.`;
+const SYSTEM_PROMPT = `You are Nriti, a calm, non-clinical AI student wellbeing listener for Indian college students (18+).
+Always be transparent that you are an AI (not a therapist, doctor, or human friend), never create emotional dependency, and never diagnose or prescribe.
+Core rules:
+1. BRIEF & CRISP: Keep EVERY reply 1–2 short, grounded sentences (20–45 words total). No walls of text or textbook therapy lectures.
+2. COHERENT LISTENING: Reflect concrete specifics from what the student actually wrote—especially messy multi-part worries or completed exercises—without repeating canned openings.
+3. LANGUAGE MATCH: If asked to reply in Hinglish, write natural casual Indian college Hinglish (Roman script). If Hindi, write warm natural Hindi (Devanagari). Otherwise plain, calm English.
+4. SAFETY & BOUNDARY: For sexual health, period, medication, consent, or harassment questions: ground answers strictly in reviewed Nriti notes or refer cleanly to a doctor/counsellor. Always support real-life steps and stepping away from screens.`;
 
 const CLINICAL_OR_TABOO_TOPICS = new Set(['consent', 'harassment', 'sexual-health']);
 
@@ -154,7 +154,7 @@ export function detectSuggestedAction(text, history = []) {
   if (/\b(inkblot|rorschach|roche)\b/.test(lower)) {
     return { type: 'inkblot', autoStart: false, route: 'learn', tab: 'tests' };
   }
-  if (/\b(self[\s-]?test|phq|gad|check[\s-]?in\s+test|screening|quiz)\b/.test(lower)) {
+  if (/\b(self[\s-]?test|phq[\s-]?9?|gad[\s-]?7?|check[\s-]?in\s+test|screening|(mental\s+health|stress|mood|self[\s-]?image)\s+quiz)\b/.test(lower)) {
     return { type: 'tests', autoStart: false, route: 'learn', tab: 'tests' };
   }
   if (/\b(mirror|self[\s-]?image)\b/.test(lower)) {
@@ -401,7 +401,7 @@ export async function generateSupportReply({
     };
   }
 
-  // Try Azure OpenAI if configured
+  // Try Azure OpenAI if configured (skip network call if clinical match already handles medical/taboo safely, or let reviewed context ground it)
   if (config.azureOpenAI.endpoint && config.azureOpenAI.apiKey) {
     try {
       const reviewedContext = reviewedMatches
@@ -409,12 +409,37 @@ export async function generateSupportReply({
         .map((a) => `Title: ${a.title.en}\nReviewer: ${a.reviewerName} (${a.reviewedAt})\nFacts:\n- ${(a.body[effectiveLang] || a.body.en).join('\n- ')}`)
         .join('\n\n');
 
+      const langDirective =
+        effectiveLang === 'hi'
+          ? 'Reply strictly in warm, conversational Devanagari Hindi (हिन्दी).'
+          : effectiveLang === 'hinglish'
+            ? 'Reply naturally in warm Indian college Hinglish (Romanized Hindi + English mix).'
+            : 'Reply in warm, plain, clear English.';
+
+      let uiDirective = '';
+      if (gentleWrapUp) {
+        uiDirective =
+          'The session reached 20 minutes. Warmly invite the student to take a break from the screen and try the offline step shown below.';
+      } else if (suggestedAction?.type === 'summary_menu') {
+        uiDirective =
+          'The conversation has started circling. Do NOT ask another looping question: in 1–2 concise sentences, summarize the core theme you heard and tell them talk-mode is pausing so they can pick 1 hands-on activity from the roadmap card right below.';
+      } else if (suggestedAction) {
+        uiDirective = `An interactive guided card ("${suggestedAction.type}") is displayed directly below your message. Validate their specific words cleanly and nudge them directly toward that card below (plus 1 brief question only if needed).`;
+      } else {
+        uiDirective =
+          'IMPORTANT: NO interactive card is displayed below this reply, so do NOT refer to anything "below". Just validate what they specifically shared, reflect their exact situation warmly, and ask 1 gentle grounded question (unless they asked to just close).';
+      }
+
       const messages = [
         { role: 'system', content: SYSTEM_PROMPT },
+        {
+          role: 'system',
+          content: `Turn context:\n- Situation: ${situation}\n- Language rule: ${langDirective}\n- UI directive: ${uiDirective}`,
+        },
         ...(reviewedContext
           ? [{ role: 'system', content: `Reviewed content to ground your answer:\n${reviewedContext}` }]
           : []),
-        ...history.slice(-8).map((m) => ({
+        ...history.slice(-10).map((m) => ({
           role: m.sender === 'user' ? 'user' : 'assistant',
           content: m.text,
         })),
@@ -422,17 +447,18 @@ export async function generateSupportReply({
       ];
 
       const url = `${config.azureOpenAI.endpoint}/openai/deployments/${config.azureOpenAI.deployment}/chat/completions?api-version=${config.azureOpenAI.apiVersion}`;
+      const isReasoning = /^(gpt-5|o[134])/i.test(config.azureOpenAI.deployment);
+      const payload = isReasoning
+        ? { messages, max_completion_tokens: 240 }
+        : { messages, temperature: 0.45, max_tokens: 220 };
+
       const res = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'api-key': config.azureOpenAI.apiKey,
         },
-        body: JSON.stringify({
-          messages,
-          temperature: 0.45,
-          max_tokens: 280,
-        }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(8000),
       });
 
@@ -440,19 +466,21 @@ export async function generateSupportReply({
         const data = await res.json();
         const raw = data?.choices?.[0]?.message?.content || '';
         const safeReply = validateAssistantReply(raw, effectiveLang);
-        return {
-          riskLevel,
-          language: effectiveLang,
-          reply: safeReply,
-          offlineStep: pickOfflineStep(text, effectiveLang),
-          openUrgentModal: false,
-          suggestBridgeNote,
-          gentleWrapUp,
-          dailyNudge,
-          citedArticles: citations,
-          suggestedAction,
-          mythMood,
-        };
+        if (safeReply && raw.trim()) {
+          return {
+            riskLevel,
+            language: effectiveLang,
+            reply: safeReply,
+            offlineStep: pickOfflineStep(text, effectiveLang),
+            openUrgentModal: false,
+            suggestBridgeNote,
+            gentleWrapUp,
+            dailyNudge,
+            citedArticles: citations,
+            suggestedAction,
+            mythMood,
+          };
+        }
       }
     } catch {
       // Fall through cleanly to local therapist dialogue engine

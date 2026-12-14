@@ -1,4 +1,20 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Auto-load .env.local / .env in runtime servers while keeping unit tests isolated/deterministic.
+if (!process.env.NODE_TEST_CONTEXT && process.env.NODE_ENV !== 'test') {
+  for (const filename of ['.env.local', '.env']) {
+    const full = path.resolve(process.cwd(), filename);
+    if (fs.existsSync(full) && typeof process.loadEnvFile === 'function') {
+      try {
+        process.loadEnvFile(full);
+      } catch {
+        // Ignore malformed env file cleanly
+      }
+    }
+  }
+}
 
 // Generate deterministic-per-process fallback secrets in development/test only.
 // In production, Azure Key Vault injects NRITI_ENCRYPTION_KEY and NRITI_AUTH_SECRET.
@@ -22,7 +38,7 @@ export const config = {
   azureOpenAI: {
     endpoint: (process.env.AZURE_OPENAI_ENDPOINT || '').replace(/\/+$/, ''),
     apiKey: process.env.AZURE_OPENAI_API_KEY || '',
-    deployment: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-6-luna',
+    deployment: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4.1-mini',
     apiVersion: process.env.AZURE_OPENAI_API_VERSION || '2025-03-01-preview',
   },
   azureSpeech: {
