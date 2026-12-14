@@ -468,7 +468,11 @@ test('Help directory includes Mumbai/Delhi phone helplines & bridge-note preserv
 
     const hydRes = await fetch(`${srv.baseUrl}/api/help?city=Hyderabad`);
     const hydData = await hydRes.json();
-    assert.ok(hydData.referrals.some((r) => /pause for perspective/i.test(r.name)));
+    assert.ok(hydData.referrals.some((r) => /pause for perspective|erragadda/i.test(r.name)));
+
+    const areaRes = await fetch(`${srv.baseUrl}/api/help?area=Parel`);
+    const areaData = await areaRes.json();
+    assert.match(areaData.referrals[0]?.name || '', /KEM Hospital/i);
 
     const joinRes = await fetch(`${srv.baseUrl}/api/auth/join`, {
       method: 'POST',

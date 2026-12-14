@@ -45,6 +45,7 @@ export const REFERRALS = [
     languages: ['English', 'Hindi', 'Hinglish', 'Gujarati', 'Marathi', 'Tamil', 'Telugu'],
     contact: 'Call or WhatsApp +91 9999 666 555',
     phone: '+919999666555',
+    whatsapp: '+919999666555',
     url: 'https://www.vandrevalafoundation.com/',
     hours: '24/7',
     notes: 'Free crisis and emotional support via call or WhatsApp for anxiety, low mood, and overwhelming stress.',
@@ -289,10 +290,94 @@ export const REFERRALS = [
     cost: 'free',
     priceLabel: 'Free / nominal govt fee',
     languages: ['English', 'Hindi', 'Kannada', 'Telugu', 'Tamil'],
-    contact: 'Hosur Road, Bengaluru',
+    contact: 'Hosur Road, Lakkasandra, Bengaluru 560029',
     url: 'https://nimhans.ac.in/',
     hours: 'Mon–Sat, 9:00 AM – 12:30 PM',
     notes: 'National institute public clinical psychology and psychiatric evaluation.',
+  },
+  {
+    id: 'ref-delhi-ihbas',
+    name: 'IHBAS — Institute of Human Behaviour & Allied Sciences OPD',
+    type: 'psychiatrist',
+    city: 'Delhi NCR',
+    cost: 'free',
+    priceLabel: 'Free government OPD',
+    languages: ['English', 'Hindi'],
+    contact: 'Dilshad Garden, Delhi 110095 · 011-22583355',
+    phone: '01122583355',
+    url: 'https://ihbas.delhi.gov.in/',
+    hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
+    notes: 'Government neuropsychiatry & clinical psychology hospital OPD in East Delhi.',
+  },
+  {
+    id: 'ref-mumbai-kem',
+    name: 'KEM Hospital Psychiatry & Counselling OPD',
+    type: 'psychiatrist',
+    city: 'Mumbai',
+    cost: 'free',
+    priceLabel: 'Free / nominal ₹10 OPD',
+    languages: ['English', 'Hindi', 'Marathi'],
+    contact: 'Acharya Donde Marg, Parel, Mumbai 400012 · 022-24107000',
+    phone: '02224107000',
+    url: 'https://www.kem.edu/',
+    hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
+    notes: 'Public tertiary hospital psychiatry and student mental health evaluation in Central Mumbai.',
+  },
+  {
+    id: 'ref-chennai-imh',
+    name: 'Institute of Mental Health (IMH) Chennai OPD',
+    type: 'psychiatrist',
+    city: 'Chennai',
+    cost: 'free',
+    priceLabel: 'Free government OPD',
+    languages: ['English', 'Tamil'],
+    contact: 'Medavakkam Tank Road, Kilpauk, Chennai 600010 · 044-26421085',
+    phone: '04426421085',
+    url: '',
+    hours: 'Mon–Sat, 8:30 AM – 12:30 PM',
+    notes: 'State public psychiatry & counselling outpatient clinic in Chennai.',
+  },
+  {
+    id: 'ref-hyd-imh',
+    name: 'Institute of Mental Health (IMH) Erragadda OPD',
+    type: 'psychiatrist',
+    city: 'Hyderabad',
+    cost: 'free',
+    priceLabel: 'Free government OPD',
+    languages: ['English', 'Hindi', 'Telugu'],
+    contact: 'SR Nagar, Erragadda, Hyderabad 500038 · 040-23813251',
+    phone: '04023813251',
+    url: '',
+    hours: 'Mon–Sat, 9:00 AM – 1:00 PM',
+    notes: 'Public psychiatric & psychology outpatient assessment in Hyderabad.',
+  },
+  {
+    id: 'ref-chandigarh-pgimer',
+    name: 'PGIMER Department of Psychiatry OPD',
+    type: 'psychiatrist',
+    city: 'Chandigarh',
+    cost: 'free',
+    priceLabel: 'Nominal govt OPD',
+    languages: ['English', 'Hindi', 'Punjabi'],
+    contact: 'Sector 12, Chandigarh 160012 · 0172-2747585',
+    phone: '01722747585',
+    url: 'https://pgimer.edu.in/',
+    hours: 'Mon–Sat, 8:30 AM – 1:00 PM',
+    notes: 'National public teaching hospital psychiatry & clinical psychology department.',
+  },
+  {
+    id: 'ref-kolkata-lifeline',
+    name: 'Lifeline Foundation & Pavlov Psychiatry OPD',
+    type: 'helpline',
+    city: 'Kolkata',
+    cost: 'free',
+    priceLabel: 'Free helpline / nominal OPD',
+    languages: ['English', 'Hindi', 'Bengali'],
+    contact: 'Call +91 91639 44044 (10 AM – 10 PM) · Topsia / Park Circus, Kolkata',
+    phone: '+919163944044',
+    url: '',
+    hours: '10:00 AM – 10:00 PM',
+    notes: 'Free confidential Kolkata emotional listening line & local hospital psychiatry referrals.',
   },
   {
     id: 'ref-icc-committee',
@@ -309,12 +394,29 @@ export const REFERRALS = [
   },
 ];
 
-export function filterReferrals({ type = '', city = '', cost = '', language = '' } = {}) {
-  return REFERRALS.filter((r) => {
+export function filterReferrals({ type = '', city = '', cost = '', language = '', area = '' } = {}) {
+  const cleanArea = String(area || '').trim().toLowerCase();
+  const cleanCity = String(city || '').trim().toLowerCase();
+  const matchQ = cleanArea || cleanCity;
+
+  const filtered = REFERRALS.filter((r) => {
     if (type && r.type !== type) return false;
-    if (city && !r.city.toLowerCase().includes(city.toLowerCase()) && !r.city.includes('All India')) return false;
     if (cost && r.cost !== cost) return false;
     if (language && !r.languages.some((l) => l.toLowerCase() === language.toLowerCase())) return false;
+    if (matchQ) {
+      const hay = `${r.city} ${r.name} ${r.contact} ${r.notes}`.toLowerCase();
+      const tokens = matchQ.split(/[\s,]+/).filter((t) => t.length >= 2);
+      const localMatch = hay.includes(matchQ) || tokens.some((tok) => hay.includes(tok));
+      const isOnlineNationwide = r.city.toLowerCase().includes('all india') || r.city.toLowerCase().startsWith('online');
+      if (!localMatch && !isOnlineNationwide) return false;
+    }
     return true;
+  });
+
+  if (!matchQ) return filtered;
+  return [...filtered].sort((a, b) => {
+    const aDirect = `${a.city} ${a.contact}`.toLowerCase().includes(matchQ) ? 0 : 1;
+    const bDirect = `${b.city} ${b.contact}`.toLowerCase().includes(matchQ) ? 0 : 1;
+    return aDirect - bDirect;
   });
 }

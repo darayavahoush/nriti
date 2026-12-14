@@ -1,5 +1,21 @@
 import { t } from '../i18n/strings.js';
 import { api } from '../lib/api.js';
+import { setState } from '../lib/state.js';
+import { buildClinicalSummaryText, downloadTherapistPdf } from '../lib/therapistPdf.js';
+
+function formatWhatsappDigits(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+function escapeAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 const OFFLINE_HELPLINES = [
   { name: 'Tele-MANAS (Government of India)', contact: '14416', label: 'Call 14416', hours: '24/7, free, multiple languages', url: 'https://telemanas.mohfw.gov.in/' },
@@ -73,6 +89,9 @@ export function renderHelpView({ state }) {
   section.className = 'stack';
   const lang = state.language || 'en';
 
+  const savedTh = state.myTherapist || { name: '', phone: '', email: '', clinic: '' };
+  const hasSavedTh = Boolean(savedTh.name || savedTh.phone || savedTh.email);
+
   section.innerHTML = `
     <p class="editorial-kicker">Independent care — zero college involvement needed</p>
     <figure class="plate-frame">
@@ -124,8 +143,55 @@ export function renderHelpView({ state }) {
       <p style="margin:0"><strong>Psychiatrist:</strong> Medical diagnosis and medicines. Go when symptoms are severe.</p>
     </div>
 
+    <div class="card-double stack" id="my-therapist-card">
+      <div class="between">
+        <h3 style="margin:0">Already have a therapist? (Session Prep Add-on)</h3>
+        <span class="badge">Saved on this device only</span>
+      </div>
+      <p class="muted" style="margin:0">Use Nriti between sessions: pack your mood notes, screening scores, and CBT/DBT exercises into a clean <strong>PDF</strong>—or send a quick check-in directly to your therapist.</p>
+      <div class="grid-2">
+        <div class="nriti-input-group">
+          <label for="mt-name" class="nriti-input-label"><span>Therapist / Counsellor name</span><span class="edit-cue">✏️ Type</span></label>
+          <input id="mt-name" placeholder="e.g. Dr. Meera Nair" value="${escapeAttr(savedTh.name)}" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="mt-clinic" class="nriti-input-label"><span>Clinic / Platform (optional)</span><span class="edit-cue">✏️ Type</span></label>
+          <input id="mt-clinic" placeholder="e.g. MindPeers / Pune clinic" value="${escapeAttr(savedTh.clinic)}" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="mt-phone" class="nriti-input-label"><span>Phone / WhatsApp number</span><span class="edit-cue">✏️ Type</span></label>
+          <input id="mt-phone" type="tel" placeholder="e.g. +91 98XXXXXXXX" value="${escapeAttr(savedTh.phone)}" />
+        </div>
+        <div class="nriti-input-group">
+          <label for="mt-email" class="nriti-input-label"><span>Therapist email</span><span class="edit-cue">✏️ Type</span></label>
+          <input id="mt-email" type="email" placeholder="e.g. therapist@clinic.in" value="${escapeAttr(savedTh.email)}" />
+        </div>
+      </div>
+      <div class="chips" style="justify-content:flex-start">
+        <label class="check-label"><input type="checkbox" id="mt-inc-scores" checked /><span>Include screening scores</span></label>
+        <label class="check-label"><input type="checkbox" id="mt-inc-ex" checked /><span>Include exercises practiced</span></label>
+        <label class="check-label"><input type="checkbox" id="mt-inc-chat" checked /><span>Include recent Talk themes</span></label>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="mt-pdf">Download Session PDF (.pdf)</button>
+        <button type="button" id="mt-wa" ${hasSavedTh && savedTh.phone ? '' : ''}>WhatsApp Therapist ↗</button>
+        <button type="button" id="mt-mail">Email Therapist ↗</button>
+        <a class="ext-btn" id="mt-call" href="${savedTh.phone ? `tel:${escapeAttr(savedTh.phone)}` : '#my-therapist-card'}" ${savedTh.phone ? '' : 'hidden'}>Call Therapist</a>
+        <button type="button" class="ghost" id="mt-copy">Copy summary</button>
+      </div>
+      <p id="mt-status" class="muted" role="status" style="margin:0"></p>
+    </div>
+
     <div class="card stack">
-      <h3>${t(lang, 'directoryTitle')}</h3>
+      <h3>${t(lang, 'directoryTitle')} — Live Area Search</h3>
+      <div class="nriti-input-group">
+        <label for="f-area" class="nriti-input-label"><span>Search your area, city, or PIN code</span><span class="edit-cue">📍 Live lookup</span></label>
+        <div class="row">
+          <input id="f-area" style="flex:1 1 14rem" placeholder="e.g. Koramangala, Bandra, Dilshad Garden, 411001" />
+          <button type="button" id="f-geo">📍 Use my location</button>
+        </div>
+      </div>
+      <div id="live-area-actions" class="row" hidden></div>
       <div class="row">
         <select id="f-type" aria-label="Filter by type" style="flex:1 1 8rem">
           <option value="">All types</option>
@@ -139,9 +205,12 @@ export function renderHelpView({ state }) {
           <option value="">All India / Online</option>
           <option value="Online">Online</option>
           <option value="Mumbai">Mumbai</option>
-          <option value="Delhi">Delhi</option>
+          <option value="Delhi">Delhi NCR</option>
           <option value="Bengaluru">Bengaluru</option>
           <option value="Hyderabad">Hyderabad</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Kolkata">Kolkata</option>
+          <option value="Chandigarh">Chandigarh</option>
           <option value="Pune">Pune</option>
           <option value="Bhopal">Bhopal</option>
           <option value="Goa">Goa</option>
@@ -173,18 +242,157 @@ export function renderHelpView({ state }) {
     </details>
   `;
 
+  // Persist saved personal therapist fields locally on device
+  const saveTherapistFields = () => {
+    const nextTh = {
+      name: section.querySelector('#mt-name').value.trim(),
+      clinic: section.querySelector('#mt-clinic').value.trim(),
+      phone: section.querySelector('#mt-phone').value.trim(),
+      email: section.querySelector('#mt-email').value.trim(),
+    };
+    setState({ myTherapist: nextTh }, { silent: true });
+    const callEl = section.querySelector('#mt-call');
+    if (nextTh.phone) {
+      callEl.hidden = false;
+      callEl.href = `tel:${nextTh.phone}`;
+    } else {
+      callEl.hidden = true;
+    }
+    return nextTh;
+  };
+
+  ['#mt-name', '#mt-clinic', '#mt-phone', '#mt-email'].forEach((id) => {
+    section.querySelector(id).addEventListener('input', saveTherapistFields);
+  });
+
+  const getPrepSummary = () => {
+    const th = saveTherapistFields();
+    return buildClinicalSummaryText({
+      state: { ...state, myTherapist: th },
+      includeScores: section.querySelector('#mt-inc-scores').checked,
+      includeExercises: section.querySelector('#mt-inc-ex').checked,
+      includeChat: section.querySelector('#mt-inc-chat').checked,
+    });
+  };
+
+  const mtStatus = section.querySelector('#mt-status');
+
+  section.querySelector('#mt-pdf').onclick = () => {
+    const th = saveTherapistFields();
+    const ok = downloadTherapistPdf({ state: { ...state, myTherapist: th }, summaryText: getPrepSummary() });
+    mtStatus.textContent = ok ? 'Session prep PDF downloaded cleanly to your device.' : 'Could not render PDF on this browser—use Copy summary instead.';
+  };
+
+  section.querySelector('#mt-wa').onclick = () => {
+    const th = saveTherapistFields();
+    const waDigits = formatWhatsappDigits(th.phone);
+    if (!waDigits) {
+      mtStatus.textContent = 'Add your therapist’s phone/WhatsApp number above first.';
+      section.querySelector('#mt-phone').focus();
+      return;
+    }
+    const text = `Hi${th.name ? ` ${th.name}` : ''}, sharing a brief prep summary ahead of our session:\n\n${getPrepSummary().slice(0, 1400)}`;
+    window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    mtStatus.textContent = 'Opened WhatsApp draft with your therapist.';
+  };
+
+  section.querySelector('#mt-mail').onclick = () => {
+    const th = saveTherapistFields();
+    if (!th.email) {
+      mtStatus.textContent = 'Add your therapist’s email address above first.';
+      section.querySelector('#mt-email').focus();
+      return;
+    }
+    const subject = `Session prep summary (${new Date().toISOString().slice(0, 10)})`;
+    const body = getPrepSummary();
+    window.location.href = `mailto:${encodeURIComponent(th.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    mtStatus.textContent = 'Opened email draft to your therapist.';
+  };
+
+  section.querySelector('#mt-copy').onclick = async () => {
+    await navigator.clipboard?.writeText(getPrepSummary()).catch(() => {});
+    mtStatus.textContent = 'Session summary copied cleanly.';
+  };
+
+  function updateLiveAreaLinks(areaVal, coords = null) {
+    const box = section.querySelector('#live-area-actions');
+    const q = String(areaVal || '').trim() || section.querySelector('#f-city').value;
+    if (!q && !coords) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    const mapsQuery = coords
+      ? `psychologist+therapist+mental+health+clinic/@${coords.lat},${coords.lon},14z`
+      : `psychologist+therapist+mental+health+clinic+near+${encodeURIComponent(q)}`;
+    const mapsHref = coords
+      ? `https://www.google.com/maps/search/psychologist+therapist+clinic/@${coords.lat},${coords.lon},14z`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`psychologist therapist mental health clinic near ${q}`)}`;
+    box.hidden = false;
+    box.innerHTML = `
+      <a class="ext-btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Live Maps: Therapists near ${escapeAttr(q || 'you')} ↗</a>
+      <a class="ext-btn" href="https://themindclan.com/" target="_blank" rel="noopener noreferrer">Mind Clan Directory ↗</a>
+    `;
+  }
+
+  let detectedCoords = null;
+  section.querySelector('#f-geo').onclick = () => {
+    const geoBtn = section.querySelector('#f-geo');
+    if (!navigator.geolocation) {
+      geoBtn.textContent = 'Location unsupported — type city/area';
+      return;
+    }
+    geoBtn.disabled = true;
+    geoBtn.textContent = 'Detecting area…';
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        detectedCoords = { lat: pos.coords.latitude.toFixed(4), lon: pos.coords.longitude.toFixed(4) };
+        let areaLabel = '';
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${detectedCoords.lat}&lon=${detectedCoords.lon}&zoom=14`,
+            { signal: AbortSignal.timeout(4500) },
+          );
+          if (res.ok) {
+            const j = await res.json();
+            const a = j.address || {};
+            areaLabel = a.city || a.town || a.suburb || a.state_district || a.state || '';
+          }
+        } catch {
+          // Offline or blocked reverse geocode falls back cleanly to coordinates for Maps
+        }
+        if (areaLabel) {
+          section.querySelector('#f-area').value = areaLabel;
+        }
+        geoBtn.disabled = false;
+        geoBtn.textContent = areaLabel ? `📍 Near ${areaLabel}` : '📍 Location active';
+        updateLiveAreaLinks(areaLabel || 'your location', detectedCoords);
+        loadHelp();
+      },
+      () => {
+        geoBtn.disabled = false;
+        geoBtn.textContent = '📍 Permission denied — type area';
+      },
+      { enableHighAccuracy: false, timeout: 7000 },
+    );
+  };
+
   async function loadHelp() {
     const type = section.querySelector('#f-type').value;
     const city = section.querySelector('#f-city').value;
+    const area = section.querySelector('#f-area').value.trim();
     const cost = section.querySelector('#f-cost').value;
     const language = section.querySelector('#f-lang').value;
     const listEl = section.querySelector('#ref-list');
     const mapInner = section.querySelector('#campus-map-inner');
 
+    updateLiveAreaLinks(area, detectedCoords);
+
     try {
       const data = await api.getHelp({
         type,
         city,
+        area,
         cost,
         language,
         collegeCode: state.user?.collegeCode || '',
@@ -237,15 +445,40 @@ export function renderHelpView({ state }) {
           callLink.onclick = () => api.trackReferralOpened();
           btnRow.append(callLink);
         }
+        if (r.whatsapp) {
+          const waLink = document.createElement('a');
+          waLink.className = 'ext-btn';
+          waLink.href = `https://wa.me/${formatWhatsappDigits(r.whatsapp)}?text=${encodeURIComponent(`Hi, I am a college student looking for mental health support (${r.name}).`)}`;
+          waLink.target = '_blank';
+          waLink.rel = 'noopener noreferrer';
+          waLink.textContent = 'WhatsApp ↗';
+          waLink.onclick = () => api.trackReferralOpened();
+          btnRow.append(waLink);
+        }
         if (r.url) {
           const siteLink = document.createElement('a');
           siteLink.className = 'ext-btn';
           siteLink.href = r.url;
           siteLink.target = '_blank';
           siteLink.rel = 'noopener noreferrer';
-          siteLink.textContent = 'Open website ↗';
+          siteLink.textContent = 'Instant Book / Site ↗';
           siteLink.onclick = () => api.trackReferralOpened();
           btnRow.append(siteLink);
+        }
+        if (r.city && !r.city.includes('Online') && !r.city.includes('All India') && r.city !== 'Campus') {
+          const dirLink = document.createElement('a');
+          dirLink.className = 'ghost';
+          dirLink.style.minHeight = '48px';
+          dirLink.style.display = 'inline-flex';
+          dirLink.style.alignItems = 'center';
+          dirLink.style.padding = '0 0.85rem';
+          dirLink.style.border = '1.5px solid var(--hairline-strong)';
+          dirLink.style.borderRadius = '12px';
+          dirLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.city}`)}`;
+          dirLink.target = '_blank';
+          dirLink.rel = 'noopener noreferrer';
+          dirLink.textContent = 'Directions ↗';
+          btnRow.append(dirLink);
         }
         const trackBtn = document.createElement('button');
         trackBtn.type = 'button';
@@ -277,6 +510,11 @@ export function renderHelpView({ state }) {
 
   ['#f-type', '#f-city', '#f-cost', '#f-lang'].forEach((id) => {
     section.querySelector(id).onchange = loadHelp;
+  });
+  let areaTimer = null;
+  section.querySelector('#f-area').addEventListener('input', () => {
+    clearTimeout(areaTimer);
+    areaTimer = setTimeout(loadHelp, 220);
   });
 
   loadHelp();

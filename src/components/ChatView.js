@@ -6,6 +6,7 @@ import { downloadLockScreenCard } from '../lib/lockCard.js';
 import { getSleepAudioStatus, startMoodAmbient, stopSleepMusic } from '../lib/sleepAudio.js';
 import { playMoodChatSound, playTherapyBell } from '../lib/soundFx.js';
 import { decorateWithOrnaments } from '../lib/themeOrnaments.js';
+import { downloadTherapistPdf } from '../lib/therapistPdf.js';
 
 const STARTERS = [
   "I'm scared & my heart is racing",
@@ -154,10 +155,27 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
       <p class="muted" style="margin:0">Edit anything you want before copying or downloading. Nothing is ever sent without you.</p>
       <textarea id="bridge-text" rows="10" aria-label="Therapist session report text"></textarea>
       <div class="row">
-        <button type="button" class="primary" id="bridge-copy">Copy report</button>
+        <button type="button" class="primary" id="bridge-pdf">Download PDF (.pdf)</button>
+        <button type="button" id="bridge-copy">Copy report</button>
         <button type="button" id="bridge-download">Download .txt</button>
         <button type="button" class="ghost" id="bridge-close">Hide</button>
       </div>
+      ${
+        state.myTherapist?.phone || state.myTherapist?.email
+          ? `<div class="row">
+              ${
+                state.myTherapist?.phone
+                  ? `<button type="button" class="ghost" id="bridge-wa">Send via WhatsApp to ${state.myTherapist.name || 'Therapist'} ↗</button>`
+                  : ''
+              }
+              ${
+                state.myTherapist?.email
+                  ? `<button type="button" class="ghost" id="bridge-email">Email to ${state.myTherapist.name || 'Therapist'} ↗</button>`
+                  : ''
+              }
+            </div>`
+          : `<button type="button" class="ghost" id="bridge-add-th" style="justify-self:start">Save your therapist for 1-tap connect &amp; PDF prep →</button>`
+      }
       <p id="bridge-status" class="muted" role="status" style="margin:0"></p>
     </div>
 
@@ -1510,6 +1528,32 @@ export function renderChatView({ state, onNavigate, onOpenHelp }) {
     URL.revokeObjectURL(url);
     section.querySelector('#bridge-status').textContent = 'Report downloaded (.txt).';
   };
+  section.querySelector('#bridge-pdf').onclick = () => {
+    const content = section.querySelector('#bridge-text').value;
+    const ok = downloadTherapistPdf({ state, summaryText: content });
+    section.querySelector('#bridge-status').textContent = ok ? 'PDF session report downloaded (.pdf).' : 'Could not create PDF—use Download .txt.';
+  };
+  const bridgeAddTh = section.querySelector('#bridge-add-th');
+  if (bridgeAddTh) {
+    bridgeAddTh.onclick = () => onNavigate('help');
+  }
+  const bridgeWa = section.querySelector('#bridge-wa');
+  if (bridgeWa) {
+    bridgeWa.onclick = () => {
+      const digits = String(state.myTherapist?.phone || '').replace(/\D/g, '');
+      const waNum = digits.length === 10 ? `91${digits}` : digits;
+      const body = section.querySelector('#bridge-text').value.slice(0, 1400);
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
+    };
+  }
+  const bridgeMail = section.querySelector('#bridge-email');
+  if (bridgeMail) {
+    bridgeMail.onclick = () => {
+      const email = state.myTherapist?.email || '';
+      const body = section.querySelector('#bridge-text').value;
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Session prep summary')}&body=${encodeURIComponent(body)}`;
+    };
+  }
 
   const sayBox = section.querySelector('#sayit-box');
   section.querySelector('#btn-sayit').onclick = () => {
