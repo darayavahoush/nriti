@@ -103,7 +103,7 @@ function buildConclusionActivities(situation) {
 function isGoingInCircles(text, history = [], explicit = false, recentActionMatch = null, completedActions = new Set()) {
   if (explicit) return false;
   const userMsgs = history.filter((m) => m.sender === 'user');
-  if (userMsgs.length < 4) return false;
+  if (userMsgs.length < 3) return false;
   const lastTwoAssistant = history.filter((m) => m.sender === 'assistant').slice(-2);
   if (lastTwoAssistant.some((m) => /circling the same|pick 1 activity below|talking in circles|close talk-mode/i.test(m.text))) {
     return false;
@@ -116,9 +116,12 @@ function isGoingInCircles(text, history = [], explicit = false, recentActionMatc
   const priorSameSitCount = currentSit
     ? userMsgs.filter((m) => matchSituationStr(String(m.text || '').toLowerCase()) === currentSit).length
     : 0;
+  const exactRepeat = userMsgs.some((m) => String(m.text || '').trim().toLowerCase() === lower.trim());
   const loopingCue = /\b(still|again|stuck|circl|same\s+thing|move\s+on|can'?t\s+stop|idk|dont\s+know|don'?t\s+know|what\s+now|tired\s+of)\b/.test(lower);
+
+  if (exactRepeat && userMsgs.length >= 3) return true;
   if (recentActionMatch && !alreadyCompletedMatch && priorSameSitCount < 2) return false;
-  return userMsgs.length >= 5 || (userMsgs.length >= 4 && loopingCue);
+  return userMsgs.length >= 5 || priorSameSitCount >= 2 || (userMsgs.length >= 4 && loopingCue);
 }
 
 export function detectSuggestedAction(text, history = []) {
@@ -273,7 +276,10 @@ export function detectSuggestedAction(text, history = []) {
     };
   }
 
-  if (directMatch && !completedActions.has(directMatch.type)) {
+  const exactRepeatOfPrior = history.some(
+    (m) => m.sender === 'user' && String(m.text || '').trim().toLowerCase() === lower.trim(),
+  );
+  if (directMatch && !completedActions.has(directMatch.type) && !exactRepeatOfPrior) {
     return directMatch;
   }
 
@@ -494,7 +500,7 @@ function matchSituationStr(str) {
   if (/\b(lonely|alone|no\s+one|idk\s+anyone|left\s+out|isolated|akela)\b/.test(str)) {
     return 'loneliness';
   }
-  if (/\b(scared|anxious|anxiety|panic|panicky|worried|nervous|ghabrahat|heart\s+(is\s+)?racing|pounding)\b/.test(str)) {
+  if (/\b(scared|anxious|anxiety|panic|panicky|panicking|panicked|freaking\s+out|worried|nervous|ghabrahat|heart\s+(is\s+)?racing|pounding)\b/.test(str)) {
     return 'anxiety';
   }
   if (/\b(overthinking|thoughts\s+won'?t\s+stop|mind\s+won'?t\s+stop|spinning|looping|what[\s-]if)\b/.test(str)) {
@@ -639,27 +645,71 @@ function buildTherapistDialogue({
     return `Here is what stands out from our talk—you started around "${snippet}${firstTopic.length > 56 ? '…' : ''}", and the heart of it is ${coreMeaning}. Going around the same loop in chat will just tire you out tonight, so let's close talk-mode gently and pick 1 hands-on activity below:`;
   }
 
-  // 1. Explicit tool request -> punchy direct handoff
+  // 1. Explicit tool request -> punchy direct handoff (rotates phrasing if requested repeatedly)
   if (explicitTool && suggestedAction) {
-    const toolReplies = {
-      cyclic_sigh: "AI here. Follow the live double-inhale circle below right now—slowing your pulse comes first.",
-      breathe: "AI here. Breathe with the circle below for 60 seconds, then tell me what's happening.",
-      jpmr: "AI here. Let's drop that shoulder tension—follow the live timer right below.",
-      sleep_music: "AI here. Open Sleep Music right below—put the phone face-down and just listen.",
-      abc: "AI here. Dump the thought into those 3 tiny boxes below so it leaves your head.",
-      stop: "AI here. Thumb off Send—run the 30-second cool-down timer below first.",
-      self_compassion: "AI here. Walk through those 3 short kindness taps below—don't wrestle their voice alone.",
-      defusion: "AI here. Try the quick thought-unsticking step below.",
-      tipp: "AI here. Cool your body first with the 4 quick checkmarks below.",
-      rain: "AI here. Take the 3 gentle steps below at your own pace.",
-      worry_control: "AI here. Sort what you can do today from the noise below.",
-      values_compass: "AI here. Pick just one tiny steady step below.",
-      butterfly_tap: "AI here. Follow the gentle left-right butterfly tap in Calm & Body below.",
-      somatic_shake: "AI here. Shake the extra adrenaline out in Calm & Body below.",
-      grounding: "AI here. Anchor into 5 real things in your room with the Safari guide below.",
+    const toolPools = {
+      cyclic_sigh: [
+        "AI here. Follow the live double-inhale circle below right now—slowing your pulse comes first.",
+        "Doing another cycle helps settle leftover adrenaline—exhale slowly twice as long as you inhale.",
+      ],
+      breathe: [
+        "AI here. Breathe with the circle below for 60 seconds, then tell me what's happening.",
+        "Running another slow minute with the breathing circle—drop your shoulders while exhaling.",
+        "If breathing still isn't taking the edge off after this round, try Sensory Grounding or JPMR in Learn.",
+      ],
+      jpmr: [
+        "AI here. Let's drop that shoulder tension—follow the live timer right below.",
+        "Run one more shoulder release cycle below, then step away from your desk for water.",
+      ],
+      sleep_music: [
+        "AI here. Open Sleep Music right below—put the phone face-down and just listen.",
+        "Re-opening Sleep & Voice care below—let the 60 BPM rain/hearth track carry tonight.",
+      ],
+      abc: [
+        "AI here. Dump the thought into those 3 tiny boxes below so it leaves your head.",
+        "Catch another unfair assumption inside the 3 thought boxes below.",
+      ],
+      stop: [
+        "AI here. Thumb off Send—run the 30-second cool-down timer below first.",
+        "Let another 30-second wave pass below before touching your messages.",
+      ],
+      self_compassion: [
+        "AI here. Walk through those 3 short kindness taps below—don't wrestle their voice alone.",
+        "Stay soft with yourself on another 45s kindness check below.",
+      ],
+      defusion: [
+        "AI here. Try the quick thought-unsticking step below.",
+        "Drop that sticky sentence into another floating bubble and let it pass.",
+      ],
+      tipp: [
+        "AI here. Cool your body first with the 4 quick checkmarks below.",
+        "Splash cold water on your wrists and take one slow exhale.",
+      ],
+      rain: [
+        "AI here. Take the 3 gentle steps below at your own pace.",
+        "Hold this gently step by step right below—no rushing.",
+      ],
+      worry_control: [
+        "AI here. Sort what you can do today from the noise below.",
+        "Park any leftover noise into the tomorrow box below.",
+      ],
+      values_compass: [
+        "AI here. Pick just one tiny steady step below.",
+        "Choose just one small steady value move below—ignore the rest for now.",
+      ],
+      butterfly_tap: [
+        "AI here. Follow the gentle left-right butterfly tap in Calm & Body below.",
+      ],
+      somatic_shake: [
+        "AI here. Shake the extra adrenaline out in Calm & Body below.",
+      ],
+      grounding: [
+        "AI here. Anchor into 5 real things in your room with the Safari guide below.",
+      ],
     };
-    if (toolReplies[suggestedAction.type]) {
-      return toolReplies[suggestedAction.type];
+    const pool = toolPools[suggestedAction.type];
+    if (pool) {
+      return pickFreshResponse(pool, history);
     }
   }
 
@@ -740,47 +790,102 @@ function buildTherapistDialogue({
     return pickFreshResponse(talkPool[situation] || talkPool.general, history);
   }
 
+  if (suggestedAction === null && /circling the same|pick 1 activity below|talking in circles|close talk-mode/i.test(lastAssistant)) {
+    return "Your wrap-up activities are right above whenever you're ready to shift gears—or you can download a Therapist Session Report anytime.";
+  }
+
+  const hasCardBelow = Boolean(suggestedAction);
   const turnFollowUps = {
-    overthinking: [
-      "AI here. Racing thoughts burn you out fast—what single worry keeps playing on loop tonight? Sort what you can touch vs. what can wait below.",
-      "Spinning over 'what-ifs' tricks your brain into solving tomorrow at midnight. Drop the loudest worry below—what's the one tiny piece actually in your hands today?",
-    ],
-    anger: [
-      "AI here. Heat makes every urge feel urgent right now. Run the 30s pause below first—after your shoulders drop, what set this off?",
-      "Good catch pausing before reacting. Once the rush settles for 30 seconds below, what boundary actually protects you better?",
-    ],
-    body_shaming: [
-      "What they said isn't who you are. After you walk through the 3 kindness steps below, what would you say if someone spoke like that to a close friend?",
-      "You deserve respect in your skin. Try the 3 taps below first—then tell me if it's still replaying in your head.",
-    ],
-    worthlessness: [
-      "Rough weeks trick your brain into calling you a failure. Do the 3 kindness taps below—and tell me what triggered that voice today?",
-      "Let's drop the harsh story—pick one fair truth about yourself below. Which thought still feels hardest to shake?",
-    ],
-    anxiety: [
-      "Anyone dealing with that would feel wired. Start the breathing circle below first—and tell me what feels scariest right underneath the panic?",
-      "Got it. Let your chest settle for 60 seconds with the guide below, then tell me what's weighing most right now?",
-    ],
-    academics: [
-      "Backlog freezes your brain fast. What's the single smallest page you could look at for 5 minutes—or do you just need rest tonight first?",
-      "You don't have to fix the whole semester tonight. Does the stress feel more like fear of failing, or falling behind?",
-    ],
-    relationship: [
-      "Letting go of someone who kept hurting you hurts—and wanting a clean boundary is wise. Walk through the Radical Acceptance steps below: what would quiet space from her actually give you back this week?",
-      "Makes total sense you want out of that cycle. Once a toxic friendship takes more peace than it gives, walking away is self-respect—what small boundary closes that door softly tonight?",
-    ],
-    loneliness: [
-      "Day-after-day loneliness wears you down. Did moving somewhere new trigger this, or have people felt distant lately?",
-      "You shouldn't have to carry this alone—try texting one safe friend from Home or check real listening lines below. Who feels easiest to ping today?",
-    ],
-    low_mood: [
-      "When everything feels grey, tiny steps count most. What part of the day feels heaviest—mornings, afternoons, or late at night?",
-      "Be gentle with yourself today—try the calming exercise below, then tell me what feels most draining right now?",
-    ],
-    general: [
-      "AI here—tell me what happened in a plain line while you try the exercise below. What feels heaviest right this minute?",
-      "Thanks for sharing that. Try the guided steps below first—and what outcome would make tonight feel 10% easier?",
-    ],
+    overthinking: hasCardBelow
+      ? [
+          "AI here. Racing thoughts burn you out fast—what single worry keeps playing on loop tonight? Sort what you can touch vs. what can wait below.",
+          "Spinning over 'what-ifs' tricks your brain into solving tomorrow at midnight. Drop the loudest worry below—what's the one tiny piece actually in your hands today?",
+        ]
+      : [
+          "I notice that worry keeps looping back into the same spot. Which single part feels most urgent right this minute—and can tomorrow-you handle the rest?",
+          "Even when thoughts keep spinning, you already named what is and isn't in your hands. What small step closes tonight cleanly?",
+          "Your head is working overtime right now—want to wrap up chat and switch straight to Focus Games or Sleep Music in Learn?",
+        ],
+    anger: hasCardBelow
+      ? [
+          "AI here. Heat makes every urge feel urgent right now. Run the 30s pause below first—after your shoulders drop, what set this off?",
+          "Good catch pausing before reacting. Once the rush settles for 30 seconds below, what boundary actually protects you better?",
+        ]
+      : [
+          "Holding that line took restraint. Now that you've stepped back, what boundary protects your peace without draining you?",
+          "What's the cleanest way to guard your space tomorrow without turning back into their argument?",
+        ],
+    body_shaming: hasCardBelow
+      ? [
+          "What they said isn't who you are. After you walk through the 3 kindness steps below, what would you say if someone spoke like that to a close friend?",
+          "You deserve respect in your skin. Try the 3 taps below first—then tell me if it's still replaying in your head.",
+        ]
+      : [
+          "Their words shouldn't get to rent space in your head all night. What helped even a tiny bit when their voice got quieter?",
+          "Would drawing your 8 Whole-Self Circles on paper in Learn help shrink what they said to just one tiny dot?",
+        ],
+    worthlessness: hasCardBelow
+      ? [
+          "Rough weeks trick your brain into calling you a failure. Do the 3 kindness taps below—and tell me what triggered that voice today?",
+          "Let's drop the harsh story—pick one fair truth about yourself below. Which thought still feels hardest to shake?",
+        ]
+      : [
+          "Notice how exhausting that self-criticism feels—nothing demands perfection from you tonight.",
+          "Which fair truth about yourself holds up even after a rough week?",
+        ],
+    anxiety: hasCardBelow
+      ? [
+          "Anyone dealing with that would feel wired. Start the reset below first—and tell me what feels scariest right underneath the panic?",
+          "Got it. Let your chest settle for 60 seconds with the guide below, then tell me what's weighing most right now?",
+        ]
+      : [
+          "Panic rushes in fast, even when you know why—you're safe here. What small anchor right inside your room feels solid right now?",
+          "Notice where your shoulders and jaw are holding that tension—want to take one slow double-inhale or step off screen for water?",
+        ],
+    academics: hasCardBelow
+      ? [
+          "Backlog freezes your brain fast. Open the 5-minute study timer or 45s Focus Games below—or tell me what feels heaviest about the workload?",
+          "You don't have to fix the whole semester tonight. Does the stress feel more like fear of failing, or falling behind?",
+        ]
+      : [
+          "Trying to fix the whole syllabus at once keeps anyone frozen. What is literally the tiniest single page or topic on your plate?",
+          "Does starting feel blocked by exhaustion tonight, or by not knowing where to begin first?",
+        ],
+    relationship: hasCardBelow
+      ? [
+          "Letting go of someone who kept hurting you hurts—and wanting a clean boundary is wise. Walk through the steps below: what would quiet space from her actually give you back this week?",
+          "Makes total sense you want out of that cycle. Try the steps below—what small boundary closes that door softly tonight?",
+        ]
+      : [
+          "Makes total sense you want out of that cycle. Once a toxic friendship takes more peace than it gives, walking away is self-respect—what small boundary closes that door softly tonight?",
+          "Stepping back from someone who keeps hurting you isn't selfish—it's protection. What feels hardest about shutting that chapter cleanly?",
+          "Protecting your peace comes first here. Want to put the unsent truth onto paper inside Learn -> Pen & Paper, or close for tonight?",
+        ],
+    loneliness: hasCardBelow
+      ? [
+          "Day-after-day loneliness wears you down. Check real listening lines or campus options below—who feels easiest to ping today?",
+        ]
+      : [
+          "Day-after-day loneliness wears you down. Did moving somewhere new trigger this, or have people felt distant lately?",
+          "Sending one tiny low-stakes ping to a safe person outside this app often helps more than typing here—who comes to mind?",
+        ],
+    low_mood: hasCardBelow
+      ? [
+          "Be gentle with yourself today—try the calming exercise below, then tell me what feels most draining right now?",
+        ]
+      : [
+          "When everything feels grey, tiny steps count most. What part of the day feels heaviest—mornings, afternoons, or late at night?",
+          "Carrying this fog takes quiet energy—drinking a glass of water and stepping away from the screen even for 10 minutes helps.",
+        ],
+    general: hasCardBelow
+      ? [
+          "AI here—tell me what happened in a plain line while you try the exercise below. What feels heaviest right this minute?",
+          "Thanks for sharing that. Try the guided steps below first—and what outcome would make tonight feel 10% easier?",
+        ]
+      : [
+          "I'm listening—which piece of what you just described feels most exhausting right now?",
+          "If tonight doesn't have to be completely solved, what is one tiny thing that makes the next hour lighter?",
+        ],
   };
 
   if (language === 'hi') {
@@ -798,8 +903,12 @@ function buildTherapistDialogue({
 
   const pool = turnFollowUps[situation] || turnFollowUps.general;
   const chosen = pickFreshResponse(pool, history);
-  if (chosen === lastAssistant) {
-    return "I'm still right here. Try the calming exercise below—or grab your Therapist Summary anytime.";
+  const prevAssistantTexts = history.filter((m) => m.sender === 'assistant').map((m) => m.text.trim());
+  if (prevAssistantTexts.includes(chosen.trim())) {
+    const cleanQuote = text.trim().slice(0, 48).replace(/["\n]/g, '');
+    return suggestedAction
+      ? `Still right beside you around "${cleanQuote}"—try the guided step below, or save a Therapist Session Report anytime.`
+      : `Still right beside you around "${cleanQuote}". We've covered a fair bit now—want to pick an activity in Learn or grab a Therapist Session Report?`;
   }
   return chosen;
 }
