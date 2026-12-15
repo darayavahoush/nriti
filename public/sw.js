@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nriti-offline-v29';
+const CACHE_NAME = 'nriti-offline-v30';
 
 const OFFLINE_ASSETS = [
   '/',
@@ -100,7 +100,13 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached || caches.match('/'));
+        .catch(() => {
+          if (cached) return cached;
+          const isHtml =
+            request.destination === 'document' ||
+            (request.headers.get('accept') || '').includes('text/html');
+          return isHtml ? caches.match('/') : Response.error();
+        });
       return cached || networkFetch;
     }),
   );

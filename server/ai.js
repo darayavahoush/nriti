@@ -24,7 +24,7 @@ function isMedicalOrTabooQuestion(text) {
 }
 
 function hasConcreteTrigger(lower) {
-  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|feel\s+like\s+(garbage|shit|trash)\s+(abt|about)\s+(how\s+i\s+look|myself)|everyone\s+(is\s+thriving|has\s+it\s+together|on\s+linkedin)|rotting\s+in\s+bed|bed\s+rot|incapable|incompetent|can'?t\s+do\s+anything|good\s+for\s+nothing|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|typing\s+a\s+.*(para|paragraph|text|essay)|left\s+(me\s+)?on\s+(seen|read)|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+(start|open\s+my\s+laptop)|cant\s+(start|open\s+my\s+laptop)|brain\s+is\s+(completely\s+)?fried|failing\s+\d*\s*subjects?|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone)\b/.test(
+  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|feel\s+like\s+(garbage|shit|trash)\s+(abt|about)\s+(how\s+i\s+look|myself)|everyone\s+(is\s+thriving|has\s+it\s+together|on\s+linkedin)|rotting\s+in\s+bed|bed\s+rot|incapable|incompetent|can'?t\s+do\s+anything|good\s+for\s+nothing|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|typing\s+a\s+.*(para|paragraph|text|essay)|left\s+(me\s+)?on\s+(seen|read)|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+(start|open\s+my\s+laptop)|cant\s+(start|open\s+my\s+laptop)|brain\s+is\s+(completely\s+)?fried|failing\s+\d*\s*subjects?|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone|ragging|harass(ed|ing|ment)|threaten(ed|ing)|stalk(ed|ing)|blackmail|feel(ing)?\s+trapped)\b/.test(
     lower,
   );
 }
@@ -252,7 +252,7 @@ export function detectSuggestedAction(text, history = []) {
     if (/\b(can'?t\s+(start|open\s+my\s+laptop)|cant\s+(start|open\s+my\s+laptop)|cannot\s+start|brain\s+is\s+(completely\s+)?fried|procrastinat|backlog|piling\s+up|failing\s+\d*\s*subjects?|rotting\s+in\s+bed|bed\s+rot)\b/.test(str)) {
       return { type: 'timer', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(idk\s+anyone|no\s+one|lonely|alone|isolated)\b/.test(str)) {
+    if (/\b(idk\s+anyone|no\s+one|lonely|alone|isolated|ragging|harass(ed|ing|ment)|threaten(ed|ing)|stalk(ed|ing)|blackmail|feel(ing)?\s+trapped)\b/.test(str)) {
       return { type: 'help', autoStart: false, route: 'help' };
     }
     if (/\b(scared|anxious|anxiety|worried|nervous|overwhelmed|chest\s+feels\s+tight)\b/.test(str)) {

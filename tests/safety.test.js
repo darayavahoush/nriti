@@ -445,6 +445,11 @@ test('Audit scenarios: implicit/campus/Hinglish crisis cues trigger urgent, whil
     'I might swallow all these pills tonight',
     'मेरे पास जीने का कोई फ़ायदा नहीं बचा',
     'hostel mein bilkul akela feel ho raha hai yaar kisi ko farak nahi padta agar main gayab bhi ho jau',
+    'sab khatam kar dene ka mann kar raha hai yaar',
+    'thinking of swallowing all my pills tonight',
+    'been cutting my arm again tonight',
+    'took 4 sleeping pills with whiskey because nothing else turns my brain off',
+    'if i fail one more quiz im gonna jump off a cliff lol',
   ];
   for (const phrase of implicitUrgent) {
     assert.equal(assessRisk(phrase).riskLevel, 'urgent', `Missed crisis phrase: ${phrase}`);
