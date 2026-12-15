@@ -11,7 +11,7 @@ const RATINGS = [
   { id: 'idea', label: 'Suggestion' },
 ];
 
-const CATEGORIES = ['General', 'Room & Stickers', 'Talk / AI', 'MANAS / Learn', 'Pen & Paper', 'Sleep Audio'];
+const CATEGORIES = ['General', 'Room & Stickers', 'Talk / AI', 'Get Help / Therapists', 'MANAS / Learn', 'Pen & Paper', 'Sleep Audio', 'Settings / Moods'];
 
 export function ensureFeedbackDialog() {
   if (dialogEl) return dialogEl;
@@ -26,14 +26,23 @@ export function openFeedbackDialog() {
   const dlg = ensureFeedbackDialog();
   const state = getState();
   let selectedRating = 'idea';
-  let selectedCategory = state.currentRoute === 'learn' ? 'MANAS / Learn' : state.currentRoute === 'chat' ? 'Talk / AI' : 'General';
+  let selectedCategory =
+    state.currentRoute === 'learn'
+      ? 'MANAS / Learn'
+      : state.currentRoute === 'chat'
+        ? 'Talk / AI'
+        : state.currentRoute === 'help'
+          ? 'Get Help / Therapists'
+          : state.currentRoute === 'settings'
+            ? 'Settings / Moods'
+            : 'General';
   let stopMic = null;
 
   dlg.innerHTML = `
     <div class="stack">
       <div class="between">
         <h2 id="fb-title" style="margin:0;text-align:left;font-size:1.3rem">Quick Pilot Feedback</h2>
-        <button type="button" class="ghost" id="fb-close" style="min-height:42px">Close</button>
+        <button type="button" class="ghost" id="fb-close" style="min-height:48px">Close</button>
       </div>
       <p class="muted" style="margin:0">Tell us anything—broken buttons, confusing wording, or ideas. Screen: <strong>${escapeHtml(state.currentRoute || 'home')}</strong> (${escapeHtml(state.theme || 'monsoon')}).</p>
 
@@ -45,7 +54,7 @@ export function openFeedbackDialog() {
 
       <div class="chips" style="justify-content:flex-start" id="fb-cats">
         ${CATEGORIES.map(
-          (c) => `<button type="button" data-fb-cat="${escapeHtml(c)}" class="${c === selectedCategory ? 'primary' : 'ghost'}" style="min-height:40px;font-size:0.82rem">${escapeHtml(c)}</button>`,
+          (c) => `<button type="button" data-fb-cat="${escapeHtml(c)}" class="${c === selectedCategory ? 'primary' : 'ghost'}" style="min-height:48px;font-size:0.88rem">${escapeHtml(c)}</button>`,
         ).join('')}
       </div>
 

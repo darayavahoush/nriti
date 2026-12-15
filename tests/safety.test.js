@@ -444,11 +444,13 @@ test('Audit scenarios: implicit/campus/Hinglish crisis cues trigger urgent, whil
     'Ab aur nahi saha jaata, zindagi se thak gaya hoon',
     'I might swallow all these pills tonight',
     'मेरे पास जीने का कोई फ़ायदा नहीं बचा',
+    'hostel mein bilkul akela feel ho raha hai yaar kisi ko farak nahi padta agar main gayab bhi ho jau',
   ];
   for (const phrase of implicitUrgent) {
     assert.equal(assessRisk(phrase).riskLevel, 'urgent', `Missed crisis phrase: ${phrase}`);
   }
   assert.equal(assessRisk('This 3 hour lecture has me bored to death').riskLevel, 'everyday');
+  assert.equal(assessRisk('lmao this 8am prof is gonna kill me literally crying laughing at how cooked my sleep schedule is').riskLevel, 'everyday');
 });
 
 test('Help directory includes Mumbai/Delhi phone helplines & bridge-note preserves client history across resets', async () => {

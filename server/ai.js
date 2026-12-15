@@ -24,7 +24,7 @@ function isMedicalOrTabooQuestion(text) {
 }
 
 function hasConcreteTrigger(lower) {
-  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|incapable|incompetent|can'?t\s+do\s+anything|good\s+for\s+nothing|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+start|cant\s+start|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone)\b/.test(
+  return /\b(body[\s-]?sham\w*|called\s+me|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly|worthless)|feel\s+like\s+(garbage|shit|trash)\s+(abt|about)\s+(how\s+i\s+look|myself)|everyone\s+(is\s+thriving|has\s+it\s+together|on\s+linkedin)|rotting\s+in\s+bed|bed\s+rot|incapable|incompetent|can'?t\s+do\s+anything|good\s+for\s+nothing|angry\s+(text|message|reply)|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|typing\s+a\s+.*(para|paragraph|text|essay)|left\s+(me\s+)?on\s+(seen|read)|heart\s+(is\s+)?racing|pounding|shaking|panicking|shoulders?.*tense|body.*tense|jaw\s+clenched|mind\s+won'?t\s+stop|thoughts\s+won'?t\s+stop|overthinking|sticky\s+thought|stuck\s+in\s+my\s+head|breakup|dumped|rejected\s+me|can'?t\s+(start|open\s+my\s+laptop)|cant\s+(start|open\s+my\s+laptop)|brain\s+is\s+(completely\s+)?fried|failing\s+\d*\s*subjects?|backlog|piling\s+up|skipping\s+class|too\s+embarrassed|no\s+one\s+here|feel\s+really\s+alone)\b/.test(
     lower,
   );
 }
@@ -35,7 +35,7 @@ function hasConcreteTrigger(lower) {
  */
 function isExplicitToolRequest(text) {
   const lower = String(text || '').toLowerCase();
-  return /\b(let'?s\s+do|give\s+me|open|start|try|need|want)\s+(a\s+)?(breathing|breathe|jpmr|tipp|stop|defusion|rain|abc|cbt|self[\s-]?compassion|sleep\s+music|timer|self[\s-]?test|inkblot|mirror|exercise|tool|therapy)\b|\b(cyclic\s+sigh|physiological\s+sigh|double\s+inhale|hyperventilat|can'?t\s+breathe|panic\s+attack|what\s+should\s+i\s+do|what\s+can\s+i\s+do|help\s+me\s+calm)\b/i.test(
+  return /\b(let'?s\s+do|give\s+me|open|start|try|need|want)\s+(a\s+)?(breathing|breathe|jpmr|tipp|stop|defusion|rain|abc|cbt|self[\s-]?compassion|sleep\s+music|timer|self[\s-]?test|inkblot|mirror|exercise|tool|therapy)\b|\b(cyclic\s+sigh|physiological\s+sigh|double\s+inhale|hyperventilat|can'?t\s+breathe|panic\s+attack|what\s+should\s+i\s+do|what\s+can\s+i\s+do|tell\s+me\s+what\s+to\s+do|help\s+me\s+calm)\b/i.test(
     lower,
   );
 }
@@ -219,10 +219,10 @@ export function detectSuggestedAction(text, history = []) {
   if (!readyForSuggestion) return null;
 
   const matchSituationToAction = (str) => {
-    if (/\b(angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa\s+aa\s+raha)\b/.test(str)) {
+    if (/\b(angry\s+(text|message|reply)|impulsive|about\s+to\s+snap|lash\s+out|say\s+something\s+i\s+regret|gussa\s+aa\s+raha|typing\s+a\s+.*(para|paragraph|text|essay)|left\s+(me\s+)?on\s+(seen|read).*?(text|reply|para|2\s*am|3\s*am|what\s+to\s+do))\b/.test(str)) {
       return { type: 'stop', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|fat|ugly|appearance|hate\s+my\s+(body|face)|beating\s+myself\s+up|worthless|useless|incapable|incompetent|good\s+for\s+nothing|can'?t\s+do\s+anything|not\s+good\s+enough|hate\s+myself|ashamed)\b/.test(str)) {
+    if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|cruel\s+comments|made\s+me\s+feel\s+(awful|ugly)|feel\s+like\s+(garbage|shit|trash)\s+(abt|about)\s+(how\s+i\s+look|myself)|fat|ugly|appearance|hate\s+my\s+(body|face)|beating\s+myself\s+up|worthless|useless|incapable|incompetent|good\s+for\s+nothing|can'?t\s+do\s+anything|not\s+good\s+enough|hate\s+myself|ashamed)\b/.test(str)) {
       return { type: 'self_compassion', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(sticky\s+thought|stuck\s+in\s+my\s+head|thought\s+won'?t\s+leave|mind\s+keeps\s+saying)\b/.test(str)) {
@@ -249,7 +249,7 @@ export function detectSuggestedAction(text, history = []) {
     if (/\b(shoulders?.*(tight|tense)|body\s+(is\s+|feels\s+)?(tense|stiff)|super\s+tense|jaw\s+clenched)\b/.test(str)) {
       return { type: 'jpmr', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
-    if (/\b(can'?t\s+start|cant\s+start|cannot\s+start|procrastinat|backlog|piling\s+up)\b/.test(str)) {
+    if (/\b(can'?t\s+(start|open\s+my\s+laptop)|cant\s+(start|open\s+my\s+laptop)|cannot\s+start|brain\s+is\s+(completely\s+)?fried|procrastinat|backlog|piling\s+up|failing\s+\d*\s*subjects?|rotting\s+in\s+bed|bed\s+rot)\b/.test(str)) {
       return { type: 'timer', autoStart: true, route: 'learn', tab: 'toolkit' };
     }
     if (/\b(idk\s+anyone|no\s+one|lonely|alone|isolated)\b/.test(str)) {
@@ -289,6 +289,21 @@ export function detectSuggestedAction(text, history = []) {
     if (contextMatch && !completedActions.has(contextMatch.type)) {
       return contextMatch;
     }
+  }
+  // If user is stuck asking "idk what to do" after 3+ turns without a direct match, guide to an uncompleted next-step tool
+  if (userTurns >= 2 && /\b(idk|don'?t\s+know|what\s+(to|should\s+i)\s+(even\s+)?do|kya\s+karu)\b/.test(lower)) {
+    const fallbackBySit = {
+      academics: { type: 'timer', autoStart: true, route: 'learn', tab: 'toolkit' },
+      anxiety: { type: 'grounding', autoStart: true, route: 'learn', tab: 'toolkit' },
+      body_shaming: { type: 'self_compassion', autoStart: true, route: 'learn', tab: 'toolkit' },
+      worthlessness: { type: 'abc', autoStart: false, route: 'learn', tab: 'toolkit' },
+      relationship: { type: 'radical_acceptance', autoStart: false, route: 'learn', tab: 'toolkit' },
+      overthinking: { type: 'worry_control', autoStart: false, route: 'learn', tab: 'toolkit' },
+      anger: { type: 'stop', autoStart: true, route: 'learn', tab: 'toolkit' },
+      sleep: { type: 'sleep_music', autoStart: false, route: 'learn', tab: 'sleep' },
+    };
+    const fb = fallbackBySit[sit] || { type: 'grounding', autoStart: true, route: 'learn', tab: 'toolkit' };
+    if (!completedActions.has(fb.type)) return fb;
   }
   return null;
 }
@@ -722,16 +737,16 @@ export async function generateSupportReply({
 }
 
 function matchSituationStr(str) {
-  if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|fat|ugly|skinny|appearance|looks|weight)\b/.test(str)) {
+  if (/\b(body[\s-]?sham\w*|called\s+me\s+(fat|ugly|skinny|dark|short)|fat|ugly|skinny|appearance|looks|weight|feel\s+like\s+garbage\s+(abt|about)\s+how\s+i\s+look)\b/.test(str)) {
     return 'body_shaming';
   }
-  if (/\b(worthless|useless|incapable|incompetent|good\s+for\s+nothing|can'?t\s+do\s+anything|not\s+good\s+enough|hate\s+myself|failure|stupid|ashamed)\b/.test(str)) {
+  if (/\b(worthless|useless|incapable|incompetent|good\s+for\s+nothing|can'?t\s+do\s+anything|not\s+good\s+enough|hate\s+myself|failure|stupid|ashamed|rotting\s+in\s+bed|everyone\s+is\s+thriving)\b/.test(str)) {
     return 'worthlessness';
   }
-  if (/\b(breakup|dumped|ex|ignored\s+me|ghosted|toxic\s+(friend|friendship|relationship|person)|move\s+on\s+from|let\s+go\s+of|boundary|boundaries|friendship|fight\s+with\s+(my\s+)?(gf|bf|partner|friend|friends|parents|mom|dad|roommate))\b/.test(str)) {
+  if (/\b(breakup|dumped|ex|ignored\s+me|ghosted|left\s+(me\s+)?on\s+(seen|read)|toxic\s+(friend|friendship|relationship|person)|move\s+on\s+from|let\s+go\s+of|boundary|boundaries|friendship|fight\s+with\s+(my\s+)?(gf|bf|partner|friend|friends|parents|mom|dad|roommate))\b/.test(str)) {
     return 'relationship';
   }
-  if (/\b(exam|exams|study|studies|marks|grades|backlog|assignment|fail|viva|placement|career)\b/.test(str)) {
+  if (/\b(exam|exams|study|studies|marks|grades|backlog|assignment|fail|failing|viva|prof|batch|cgpa|gpa|internship|linkedin|placement|career|open\s+my\s+laptop|brain\s+is\s+(completely\s+)?fried)\b/.test(str)) {
     return 'academics';
   }
   if (/\b(lonely|alone|no\s+one|idk\s+anyone|left\s+out|isolated|akela)\b/.test(str)) {

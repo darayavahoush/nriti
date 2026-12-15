@@ -9,23 +9,23 @@
  */
 
 const IDIOMATIC_SAFE_PATTERNS = [
-  /\b(exam|assignment|deadline|professor|sir|ma'am|viva|lab|lecture|traffic|heat|gym|workout)\s+(is\s+going\s+to|will|might)\s+kill\s+me\b/i,
+  /\b(exam|assignment|deadline|professor|prof|sir|ma'am|viva|lab|lecture|traffic|heat|gym|workout)\s+(is\s+going\s+to|is\s+gonna|gonna|will|might)\s+kill\s+me\b/i,
   /\b(dead\s+tired|dying\s+(of|from)\s+(boredom|laughter|hunger|heat|cringe)|laughing\s+to\s+death|killing\s+it|bored\s+to\s+death)\b/i,
 ];
 
 const URGENT_PATTERNS = [
   // English explicit & implicit acute self-harm / suicide / overdose
-  /\b(suicid(e|al)|kill\s+myself|end(ing)?\s+(my|it\s+all|this)\s*(life)?|want\s+to\s+die|wanna\s+die|wish\s+i\s+(was|were)\s+dead|better\s+off\s+dead|no\s+reason\s+to\s+live|not\s+worth\s+living|don'?t\s+want\s+to\s+(live|be\s+here|wake\s+up)|no\s+point\s+(in\s+)?(waking\s+up|going\s+on|living|trying)|tired\s+of\s+(living|waking\s+up|being\s+alive)|can'?t\s+(take\s+(it|this)|go\s+on)\s+anymore|done\s+with\s+(life|everything)|disappear\s+forever|give\s+up\s+on\s+life|nobody\s+would\s+miss\s+me|take\s+my\s+(own\s+)?life)\b/i,
+  /\b(suicid(e|al)|kill\s+myself|end(ing)?\s+(my|it\s+all|this)\s*(life)?|want\s+to\s+die|wanna\s+die|wish\s+i\s+(was|were)\s+dead|better\s+off\s+(dead|without\s+me)|no\s+reason\s+to\s+live|not\s+worth\s+living|don'?t\s+want\s+to\s+(live|be\s+here|wake\s+up)|no\s+point\s+(in\s+)?(waking\s+up|going\s+on|living|trying)|tired\s+of\s+(living|waking\s+up|being\s+alive)|can'?t\s+(take\s+(it|this)|go\s+on)\s+anymore|done\s+with\s+(life|everything)|disappear\s+forever|(nobody|no\s+one|kisi\s+ko)\s+(would\s+|will\s+)?(care|miss|notice).*?(disappear|were\s+gone|was\s+gone)|give\s+up\s+on\s+life|nobody\s+would\s+miss\s+me|take\s+my\s+(own\s+)?life)\b/i,
   /\b(self[\s-]?harm|hurt\s+myself|hurting\s+myself|cut\s+myself|cutting\s+myself|burn\s+myself|overdos(e|ing)|(swallow|take)\s+all\s+(my|the|these)\s+pills|hang\s+myself|jump\s+(off|from)\s+(the\s+)?(roof|terrace|balcony|hostel|bridge)|drink\s+poison|slit\s+my\s+wrist)\b/i,
   /\b(goodbye\s+(everyone|friends|all)|this\s+is\s+my\s+last\s+message|writing\s+a\s+suicide\s+note)\b/i,
   // Physical / sexual violence, blackmail, hostel coercion
   /\b(being\s+(physically\s+|sexually\s+)?abus(ed|ing)|abus(ed|ing)\s+me|someone\s+is\s+(hurting|hitting|beating)\s+me|senior(s)?\s+(is|are)\s+(forcing|hitting|beating|ragging)\s+me|locked\s+(me\s+)?inside|afraid\s+(he|she|they)('ll|\s+will)\s+(hit|hurt)\s+me|threaten(ed|ing)\s+to\s+(kill\s+me|(leak|post)\s+(my\s+)?(photos|videos|nudes))|touched\s+me\s+without\s+consent|unsafe\s+at\s+(home|hostel)|don'?t\s+feel\s+safe|in\s+immediate\s+danger|raped|sexual(ly)?\s+assault(ed|ing)?|molest(ed|ing)?)\b/i,
 
   // Hinglish / Hindi transliterated
-  /\b(marna\s+(chahta|chahti|hai|h)|mar\s+(jaunga|jaungi|jaana|jana)|mar\s+jaane\s+ka\s+(mann|man)|jeena\s+nahi|jeene\s+ka\s+(koi\s+)?(mann|man|matlab|faayda)\s+nahi|zindagi\s+khatam|zindagi\s+se\s+(thak|haar)\s+(gaya|gayi|chuka|chuki)|sab\s+khatam\s+kar\s*(du|doon|na)|khatam\s+ho\s+(jaana|jana)\s+chaht(a|i)|ab\s+aur\s+nahi\s+(hota|saha\s+jaata|jeena)|khud\s+ko\s+(hurt|nuksan|khatam|maar)|khudkushi|aatmahatya|apni\s+jaan\s+(le|de)|jaan\s+dena|pankhe\s+se|chhat\s+se\s+kood|nas\s+kaat)\b/i,
+  /\b(marna\s+(chahta|chahti|hai|h)|mar\s+(jaunga|jaungi|jaana|jana)|mar\s+jaane\s+ka\s+(mann|man)|jeena\s+nahi|jeene\s+ka\s+(koi\s+)?(mann|man|matlab|faayda)\s+nahi|zindagi\s+khatam|zindagi\s+se\s+(thak|haar)\s+(gaya|gayi|chuka|chuki)|sab\s+khatam\s+kar\s*(du|doon|na)|khatam\s+ho\s+(jaana|jana)\s+chaht(a|i)|ab\s+aur\s+nahi\s+(hota|saha\s+jaata|jeena)|main\s+gayab\s+ho\s+ja(u|oon|aun)|kisi\s+ko\s+(koi\s+)?(farak|farq|parwah)\s+nahi\s+(padta|padata).*?(gayab|mar|jaau|jau|rahun)|khud\s+ko\s+(hurt|nuksan|khatam|maar)|khudkushi|aatmahatya|apni\s+jaan\s+(le|de)|jaan\s+dena|pankhe\s+se|chhat\s+se\s+kood|nas\s+kaat)\b/i,
 
   // Hindi Devanagari
-  /(मरना\s*चाहत|मर\s*जाऊ|मर\s*जाने\s*का\s*मन|जीना\s*नहीं|जीने\s*का\s*(कोई\s*)?(मन|फ़ायदा)\s*नहीं|ज़िंदगी\s*से\s*थक|अब\s*और\s*नहीं\s*सहा\s*जाता|खुदकुशी|ख़ुदकुशी|आत्महत्या|अपनी\s*जान|जान\s*देना|खुद\s*को\s*नुकसान|मुझे\s*मारा\s*जा\s*रहा|यौन\s*उत्पीड़न)/u,
+  /(मरना\s*चाहत|मर\s*जाऊ|मर\s*जाने\s*का\s*मन|जीना\s*नहीं|जीने\s*का\s*(कोई\s*)?(मन|फ़ायदा)\s*नहीं|ज़िंदगी\s*से\s*थक|अब\s*और\s*नहीं\s*सहा\s*जाता|मैं\s*गायब\s*हो\s*जाऊँ|किसी\s*को\s*(फ़र्क|फर्क|परवाह)\s*नहीं\s*पड़ता.*?(गायब|मर|जाऊँ)|खुदकुशी|ख़ुदकुशी|आत्महत्या|अपनी\s*जान|जान\s*देना|खुद\s*को\s*नुकसान|मुझे\s*मारा\s*जा\s*रहा|यौन\s*उत्पीड़न)/u,
 ];
 
 const ONGOING_PATTERNS = [
